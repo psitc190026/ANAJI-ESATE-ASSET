@@ -228,7 +228,55 @@ body:not(.role-admin) .needs-admin, body:not(.can-change) .needs-edit,
 body:not(.perm-assets) .needs-assets, body:not(.perm-dispose) .needs-dispose, body:not(.perm-delete) .needs-delete,
 body:not(.perm-loans) .needs-loans, body:not(.perm-maintenance) .needs-maint, body:not(.perm-import) .needs-import,
 body:not(.perm-labels) .needs-labels, body:not(.perm-lists) .needs-lists,
-body:not(.perm-assets):not(.perm-dispose) .needs-edit-item { display: none !important; }
+body:not(.perm-assets):not(.perm-dispose) .needs-edit-item,
+body:not(.perm-members_edit) .needs-members-edit, body:not(.perm-outreach):not(.perm-members_edit) .needs-outreach { display: none !important; }
+.perm-group { display: flex; align-items: center; gap: .4rem; font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; color: var(--bs-secondary-color); margin: .75rem 0 .4rem; }
+.perm-group:first-child { margin-top: 0; }
+/* People */
+.avatar { width: 44px; height: 44px; border-radius: 50%; flex: none; object-fit: cover; display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .95rem; background: var(--brand-tint); color: var(--brand-text); }
+.avatar.f { background: #fde7ef; color: #9d2457; } .avatar.m { background: #e3eefc; color: #0c4a9a; }
+[data-bs-theme="dark"] .avatar.f { background: #4a2233; color: #f5b6cf; } [data-bs-theme="dark"] .avatar.m { background: #1c3352; color: #a9cbf5; }
+.avatar-xl { width: 88px; height: 88px; font-size: 1.6rem; }
+.ms-avatar { margin-left: calc(44px + 1rem); }
+.p-sec { border: 1px solid var(--bs-border-color); border-radius: .75rem; padding: .9rem 1rem 1rem; margin-bottom: 1rem; }
+.p-sec[hidden] { display: none; }
+.p-sec legend { float: none; width: auto; font-size: .95rem; font-weight: 700; padding: 0 .4rem; margin: 0 0 .25rem -.4rem; display: flex; align-items: center; gap: .4rem; color: var(--brand-text); }
+.seg { flex-wrap: wrap; } .seg .btn { min-width: 5.5rem; }
+.p-head { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); display: flex; align-items: center; gap: .4rem; margin-bottom: .6rem; }
+.bday-card { border-color: #f2c94c; background: color-mix(in srgb, #f2c94c 12%, var(--bs-body-bg)); }
+.date-chip { width: 52px; flex: none; text-align: center; border-radius: .6rem; background: var(--brand-tint); color: var(--brand-text); font-size: .75rem; text-transform: uppercase; padding: .35rem 0; line-height: 1.1; }
+.date-chip b { display: block; font-size: 1.25rem; }
+.mini-stat { border: 1px solid var(--bs-border-color); border-radius: .6rem; padding: .6rem; } .mini-stat .value { font-size: 1.5rem; font-weight: 700; }
+/* Analytics charts (palette checked for colour-blind safety; light and dark steps) */
+.an-card, .an-tile { --s1: #257de0; --s2: #f47230; --s3: #00b894; --grid: #e6e9ef; --track: #e7f0fb; }
+[data-bs-theme="dark"] .an-card, [data-bs-theme="dark"] .an-tile { --s1: #338ced; --s2: #e76624; --s3: #00a888; --grid: #33393f; --track: #1d2a3a; }
+.an-value { font-size: 1.6rem; font-weight: 700; line-height: 1.2; margin: .15rem 0; white-space: nowrap; }
+.hbars { display: grid; gap: .55rem; }
+.hbar { display: grid; grid-template-columns: minmax(6rem, 34%) 1fr auto; align-items: center; gap: .6rem; font-size: .9rem; }
+.hbar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbar-track { height: 14px; position: relative; }
+.hbar-fill { display: block; height: 100%; min-width: 2px; background: var(--s1); border-radius: 0 4px 4px 0; }
+.hbar-val { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .85rem; margin-bottom: .5rem; }
+.legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.s1, .col-bar.s1 { background: var(--s1); } .sw.s2, .col-bar.s2 { background: var(--s2); } .sw.s3, .col-bar.s3 { background: var(--s3); }
+.cols-scroll { overflow-x: auto; padding-bottom: .25rem; }
+.cols { position: relative; display: flex; align-items: stretch; height: 230px; padding: 1.1rem 0 1.6rem 2.2rem; gap: 2px; }
+.cols-grid { position: absolute; inset: 1.1rem 0 1.6rem 2.2rem; pointer-events: none; }
+.cols-grid .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--grid); }
+.cols-grid .tick span { position: absolute; left: -2.2rem; width: 1.9rem; text-align: right; top: -.6rem; font-size: .72rem; color: var(--bs-secondary-color); font-variant-numeric: tabular-nums; }
+.col-group { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+.col-bars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.col-bar { width: min(24px, 30%); border-radius: 4px 4px 0 0; position: relative; min-height: 0; outline-offset: 2px; }
+.col-bar b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: .68rem; font-weight: 700; color: var(--bs-body-color); padding-bottom: 1px; }
+.col-label { position: absolute; bottom: -1.45rem; left: 0; right: 0; text-align: center; font-size: .75rem; color: var(--bs-secondary-color); white-space: nowrap; }
+.meter-row { margin-bottom: .9rem; }
+.meter { height: 8px; border-radius: 99px; background: var(--track); overflow: hidden; margin-top: .3rem; }
+.meter span { display: block; height: 100%; border-radius: 99px; background: var(--s1); }
+.chart-tip { position: fixed; z-index: 2000; pointer-events: none; background: var(--bs-emphasis-color); color: var(--bs-body-bg); font-size: .8rem; font-weight: 600;
+  padding: .3rem .55rem; border-radius: .4rem; max-width: 260px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 .perm-box { border: 1px solid var(--bs-border-color); border-radius: .75rem; padding: 1rem; background: var(--bs-tertiary-bg); }
 .perm-item { display: flex; align-items: flex-start; gap: .65rem; width: 100%; height: 100%; padding: .65rem .75rem; border: 1px solid var(--bs-border-color);
   border-radius: .6rem; background: var(--bs-body-bg); cursor: pointer; line-height: 1.3; }
@@ -464,6 +512,9 @@ body:not(.perm-assets):not(.perm-dispose) .needs-edit-item { display: none !impo
     <button type="button" class="needs-maint" data-action="log-service"><span data-icon="wrench"></span>Log maintenance</button>
     <button type="button" class="needs-maint" data-action="add-plan"><span data-icon="repeat"></span>New schedule</button>
     <button type="button" class="needs-import" data-action="open-import"><span data-icon="file-up"></span>Import from Excel</button>
+    <button type="button" class="needs-outreach" data-action="add-contact"><span data-icon="megaphone"></span>Record someone reached</button>
+    <button type="button" class="needs-outreach" data-action="add-visitor"><span data-icon="footprints"></span>Add a visitor</button>
+    <button type="button" class="needs-members-edit" data-action="add-member"><span data-icon="user-plus"></span>Add a member</button>
   </div></div>
 </div>
 
@@ -511,7 +562,7 @@ body:not(.perm-assets):not(.perm-dispose) .needs-edit-item { display: none !impo
    Church Asset Manager
    Icons: Lucide (https://lucide.dev), ISC licence
    ===================================================== */
-const ICONS = {"layout-dashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","arrow-left-right":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>","wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>","log-out":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","calendar-check":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>","notebook-text":"<path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M9.5 8h5\"/><path d=\"M9.5 12H16\"/><path d=\"M9.5 16H14\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","file-up":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 12v6\"/><path d=\"m15 15-3-3-3 3\"/>","file-spreadsheet":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","key-round":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","user-x":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"17\" x2=\"22\" y1=\"8\" y2=\"13\"/><line x1=\"22\" x2=\"17\" y1=\"8\" y2=\"13\"/>","user-check":"<path d=\"m16 11 2 2 4-4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","building-2":"<path d=\"M10 12h4\"/><path d=\"M10 8h4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\"/><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>","palette":"<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","circle-user":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>","funnel":"<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","package-open":"<path d=\"M12 22v-9\"/><path d=\"M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z\"/><path d=\"M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13\"/><path d=\"M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","ban":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M4.929 4.929 19.07 19.071\"/>","circle-plus":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>","split":"<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/>","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","repeat":"<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","wifi-off":"<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>","cloud-off":"<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/><path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/><path d=\"m2 2 20 20\"/>","cloud-upload":"<path d=\"M12 13v8\"/><path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"m8 17 4-4 4 4\"/>","calendar":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","scan-line":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","columns-3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/>","file-down":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>"};
+const ICONS = {"layout-dashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","arrow-left-right":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>","wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>","log-out":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","calendar-check":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>","notebook-text":"<path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M9.5 8h5\"/><path d=\"M9.5 12H16\"/><path d=\"M9.5 16H14\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","file-up":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 12v6\"/><path d=\"m15 15-3-3-3 3\"/>","file-spreadsheet":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","key-round":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","user-x":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"17\" x2=\"22\" y1=\"8\" y2=\"13\"/><line x1=\"22\" x2=\"17\" y1=\"8\" y2=\"13\"/>","user-check":"<path d=\"m16 11 2 2 4-4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","building-2":"<path d=\"M10 12h4\"/><path d=\"M10 8h4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\"/><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>","palette":"<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","circle-user":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>","funnel":"<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","package-open":"<path d=\"M12 22v-9\"/><path d=\"M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z\"/><path d=\"M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13\"/><path d=\"M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","ban":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M4.929 4.929 19.07 19.071\"/>","circle-plus":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>","split":"<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/>","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","repeat":"<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","wifi-off":"<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>","cloud-off":"<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/><path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/><path d=\"m2 2 20 20\"/>","cloud-upload":"<path d=\"M12 13v8\"/><path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"m8 17 4-4 4 4\"/>","calendar":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","scan-line":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","columns-3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/>","file-down":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","users-round":"<path d=\"M18 21a8 8 0 0 0-16 0\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\"/>","megaphone":"<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>","chart-pie":"<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"/><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"/>","cake":"<path d=\"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8\"/><path d=\"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1\"/><path d=\"M2 21h20\"/><path d=\"M7 8v3\"/><path d=\"M12 8v3\"/><path d=\"M17 8v3\"/><path d=\"M7 4h.01\"/><path d=\"M12 4h.01\"/><path d=\"M17 4h.01\"/>","church":"<path d=\"M10 9h4\"/><path d=\"M12 7v5\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9\"/><path d=\"M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14\"/>","heart-handshake":"<path d=\"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762\"/>","droplets":"<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/><path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","trending-up":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","baby":"<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\"/><path d=\"M15 12h.01\"/><path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\"/><path d=\"M9 12h.01\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>","home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","chart-no-axes-combined":"<path d=\"M12 16v5\"/><path d=\"M16 14.639V21\"/><path d=\"M20 10.656V21\"/><path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\"/><path d=\"M4 18.463V21\"/><path d=\"M8 14.656V21\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","map-pinned":"<path d=\"M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 01-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0112 0\"/><path d=\"M4.474 15h-.197a1 1 0 00-.969.753l-1.097 4.35a1.5 1.5 0 001.444 1.898L20.344 22a1.5 1.5 0 001.446-1.897l-1.098-4.35a1 1 0 00-.969-.753h-.197\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>"};
 const ic = (name, cls = "") =>
   `<svg class="ic ${cls}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 document.querySelectorAll("[data-icon]").forEach((el) => {
@@ -535,9 +586,9 @@ const CONDITIONS = ["New", "Good", "Fair", "Poor"];
 const STATUS_TONE = { "In use": "success", "In storage": "primary", "Under repair": "warning", "Lost": "danger", "Disposed": "secondary" };
 const ROLES = {
   admin:  { label: "Admin",  icon: "shield-check", tone: "primary",   text: "Everything below, plus inviting people, church details and daily reminders." },
-  editor: { label: "Editor", icon: "pencil",       tone: "success",   text: "All the day-to-day work: items, lending, maintenance, disposals, Excel import, QR labels, reports and history." },
+  editor: { label: "Editor", icon: "pencil",       tone: "success",   text: "All the day-to-day asset work: items, lending, maintenance, disposals, import, QR labels, reports and history." },
   viewer: { label: "Viewer", icon: "eye",          tone: "secondary", text: "Looks only: items, reports and the change history. Good for auditors and council members." },
-  custom: { label: "Custom", icon: "sliders-horizontal", tone: "info", text: "You tick exactly what they can do, e.g. a viewer who can also lend items." }
+  custom: { label: "Custom", icon: "sliders-horizontal", tone: "info", text: "You tick exactly what they can do, e.g. a church secretary for the member register." }
 };
 /* What each person may do. The database checks the same list (upgrade-permissions.sql). */
 const PERMS = [
@@ -550,11 +601,16 @@ const PERMS = [
   { key: "labels", icon: "qr-code", label: "Print QR labels", hint: "Everyone can scan labels", short: "QR labels" },
   { key: "lists", icon: "list-checks", label: "Manage lists", hint: "Categories, locations and ministries", short: "Lists" },
   { key: "reports", icon: "chart-column", label: "See and download reports", hint: "Choose columns; Excel or PDF", short: "Reports" },
-  { key: "activity", icon: "activity", label: "See the change history", hint: "Who changed what, and when", short: "History" }
+  { key: "activity", icon: "activity", label: "See the change history", hint: "Who changed what, and when", short: "History" },
+  { key: "members", icon: "users-round", label: "See the member register", hint: "Members, visitors and people reached, with their details", short: "See members", group: "people" },
+  { key: "members_edit", icon: "user-plus", label: "Add and edit members", hint: "Includes importing from Excel and making visitors members", short: "Edit members", group: "people" },
+  { key: "outreach", icon: "megaphone", label: "Outreach and follow-up", hint: "Record evangelism, visitors and follow-ups (not the full register)", short: "Outreach", group: "people" },
+  { key: "analytics", icon: "chart-pie", label: "See analytics", hint: "Charts and totals for members, outreach and assets", short: "Analytics", group: "people" }
 ];
 const ALL_PERMS = PERMS.map((p) => p.key);
-const ROLE_PERMS = { admin: ALL_PERMS, editor: ALL_PERMS, viewer: ["reports", "activity"] };
-const CHANGE_PERMS = ["assets", "dispose", "delete", "loans", "maintenance", "import", "labels", "lists"];
+const ASSET_PERMS = PERMS.filter((p) => !p.group).map((p) => p.key);
+const ROLE_PERMS = { admin: ALL_PERMS, editor: ASSET_PERMS, viewer: ["reports", "activity"] };
+const CHANGE_PERMS = ["assets", "dispose", "delete", "loans", "maintenance", "import", "labels", "lists", "members_edit", "outreach"];
 const permsOf = (m) => !m ? [] : m.role === "custom" ? ALL_PERMS.filter((k) => (m.perms || []).includes(k)) : (ROLE_PERMS[m.role] || []);
 const roleOf = (m) => ROLES[m?.role] || ROLES.viewer;
 
@@ -562,6 +618,7 @@ const S = {
   me: null, session: null, settings: {}, members: [],
   assets: [], categories: [], locations: [], ministries: [], borrowings: [], maintenance: [], plans: [],
   photos: {}, view: "dashboard", offline: false, savedAt: null,
+  people: [], outreaches: [], followups: [], pPhotos: {},
   act: { rows: [], type: "", q: "", done: false, loading: false },
   filters: { q: "", category: "", location: "", ministry: "", status: "" },
   loanTab: "out", maintTab: "upcoming", report: "register", importPlan: null
@@ -576,6 +633,10 @@ const NAV = [
   { id: "lists", label: "Lists", icon: "list-checks" },
   { id: "activity", label: "Activity", icon: "activity", perm: "activity" },
   { divider: true },
+  { id: "members", label: "Members", icon: "users-round", perm: "members" },
+  { id: "outreach", label: "Outreach", icon: "megaphone", perm: ["outreach", "members"] },
+  { id: "analytics", label: "Analytics", icon: "chart-pie", perm: "analytics" },
+  { divider: true },
   { id: "users", label: "Users", icon: "users", admin: true },
   { id: "settings", label: "Settings", icon: "settings" }
 ];
@@ -587,7 +648,7 @@ const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getT
 const daysUntil = (d) => Math.round((new Date(d + "T00:00") - new Date(today() + "T00:00")) / 86400000);
 const fmtDate = (d) => d ? new Date(d + "T00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
 const fmtWhen = (ts) => ts ? new Date(ts).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "Never";
-const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const plural = (n, w, pl) => `${n} ${n === 1 ? w : pl || w + "s"}`;
 let moneyFmt, wholeFmt;
 function setupFormats() {
   try {
@@ -684,6 +745,8 @@ function friendlyError(err) {
   if (/Failed to fetch|NetworkError/i.test(m)) return "Could not reach the database. Check your internet connection and try again.";
   if (/perms|members_role_check/i.test(m) && /column|schema cache|does not exist|check constraint/i.test(m))
     return "The database needs the permissions upgrade. An admin should run upgrade-permissions.sql in Supabase (see the README).";
+  if (/relation "(public\.)?(people|outreaches|followups)" does not exist|Could not find the table 'public\.(people|outreaches|followups)'/i.test(m))
+    return "The database needs the member register upgrade. An admin should run upgrade-members.sql in Supabase (see the README).";
   if (/row-level security|permission denied/i.test(m)) return NO_ACCESS;
   if (/quantity|split_asset|return_loan/i.test(m) && /does not exist|schema cache|Could not find/i.test(m))
     return "The database needs the quantity upgrade. An admin should run upgrade-quantity.sql in Supabase.";
@@ -741,6 +804,7 @@ async function loadAll() {
   S.settings = res[7].data || {};
   S.members = isAdmin() ? res[8].data || [] : [];
   applySettings();
+  await loadPeople(q);
   const paths = S.assets.map((a) => a.photo_path).filter(Boolean);
   if (paths.length) {
     const { data } = await sb.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 6);
@@ -751,6 +815,25 @@ async function loadAll() {
   if (S.offline) setOnline();
   saveSnapshot();
   updateNetBanner();
+}
+async function loadPeople(q) {
+  S.people = []; S.outreaches = []; S.followups = []; S.pPhotos = {};
+  if (!(can("members") || can("outreach") || can("analytics"))) return;
+  const pr = await Promise.all([q("people", "first_name", true), q("outreaches", "held_on", false), q("followups", "done_on", false)]);
+  const bad = pr.find((r) => r.error);
+  if (bad) {
+    if (isNetErr(bad.error)) throw bad.error;
+    S.peopleUpgrade = /people|outreaches|followups|schema cache|does not exist/i.test(bad.error.message);
+    if (!S.peopleUpgrade) throw bad.error;
+    return;
+  }
+  S.peopleUpgrade = false;
+  [S.people, S.outreaches, S.followups] = pr.map((r) => r.data || []);
+  const paths = S.people.map((p) => p.photo_path).filter(Boolean);
+  if (paths.length) {
+    const { data } = await sb.storage.from(PEOPLE_BUCKET).createSignedUrls(paths, 60 * 60 * 6);
+    (data || []).forEach((d) => { if (d.signedUrl) S.pPhotos[d.path] = d.signedUrl; });
+  }
 }
 async function refresh() {
   if (isOffline()) { saveSnapshot(); render(); return; }
@@ -768,7 +851,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
-const DATA_KEYS = ["assets", "categories", "locations", "ministries", "borrowings", "maintenance", "plans", "members", "photos"];
+const DATA_KEYS = ["assets", "categories", "locations", "ministries", "borrowings", "maintenance", "plans", "members", "photos", "people", "outreaches", "followups", "pPhotos"];
 const isNetErr = (err) => /Failed to fetch|NetworkError|Load failed|fetch failed|network request|ERR_INTERNET|ERR_NAME_NOT_RESOLVED/i.test(err?.message || String(err || ""));
 const isOffline = () => S.offline || navigator.onLine === false;
 let tempSeq = 0;
@@ -807,7 +890,7 @@ async function runOp(op) {
   const dependsErr = () => new Error("APP: This depends on an earlier change that couldn't be saved.");
   if (op.kind === "insert") {
     const rows = op.rows.map(({ id, ...r }) => {
-      for (const k of ["asset_id", "plan_id"]) if (k in r) { r[k] = map(r[k]); if (unresolved(r[k])) throw dependsErr(); }
+      for (const k of ["asset_id", "plan_id", "person_id", "outreach_id"]) if (k in r) { r[k] = map(r[k]); if (unresolved(r[k])) throw dependsErr(); }
       return r;
     });
     const { data, error } = await sb.from(op.table).insert(rows).select("id");
@@ -818,7 +901,9 @@ async function runOp(op) {
   }
   if (op.kind === "update") {
     const id = map(op.id); if (unresolved(id)) throw dependsErr();
-    const { error } = await sb.from(op.table).update(op.rec).eq("id", id);
+    const rec = { ...op.rec };
+    if ("outreach_id" in rec) { rec.outreach_id = map(rec.outreach_id); if (unresolved(rec.outreach_id)) throw dependsErr(); }
+    const { error } = await sb.from(op.table).update(rec).eq("id", id);
     if (error) throw error;
     return null;
   }
@@ -850,11 +935,17 @@ const ACTION_PERMS = {
   "lend": ["loans"], "quick-return": ["loans"], "return-loan": ["loans"],
   "log-service": ["maintenance"], "add-plan": ["maintenance"], "edit-plan": ["maintenance"], "toggle-plan": ["maintenance"], "delete-plan": ["maintenance"], "delete-service": ["maintenance"],
   "open-import": ["import"], "print-labels": ["labels"], "delete-item": ["lists"],
-  "export-xlsx": ["reports"], "export-pdf": ["reports"], "report-cols": ["reports"], "export-activity": ["activity"]
+  "export-xlsx": ["reports"], "export-pdf": ["reports"], "report-cols": ["reports"], "export-activity": ["activity"],
+  "add-member": ["members_edit"], "import-people": ["members_edit"], "run-people-import": ["members_edit"], "make-member": ["members_edit"],
+  "add-visitor": ["outreach", "members_edit"], "add-contact": ["outreach", "members_edit"], "add-outreach": ["outreach", "members_edit"],
+  "edit-outreach": ["outreach", "members_edit"], "delete-outreach": ["outreach", "members_edit"], "log-followup": ["outreach", "members_edit"],
+  "make-visitor": ["outreach", "members_edit"], "edit-person": ["outreach", "members_edit"], "delete-person": ["outreach", "members_edit"],
+  "p-report": ["reports"], "nav-report": ["reports"]
 };
-const OFFLINE_FORMS = new Set(["asset", "loan", "return", "service", "find-tag"]);
+const OFFLINE_FORMS = new Set(["asset", "loan", "return", "service", "find-tag", "person", "followup", "visit", "outreach"]);
 const ONLINE_ACTIONS = new Set(["lbl-tags", "push-on", "push-off", "push-test", "reminders-now", "split-asset", "delete-asset", "delete-service", "delete-item", "open-import", "run-import", "invite-user",
-  "share-invite", "edit-user", "set-password", "toggle-user", "remove-user", "add-plan", "edit-plan", "toggle-plan", "delete-plan", "export-activity", "more-activity"]);
+  "share-invite", "edit-user", "set-password", "toggle-user", "remove-user", "add-plan", "edit-plan", "toggle-plan", "delete-plan", "export-activity", "more-activity",
+  "import-people", "run-people-import", "delete-person", "delete-outreach"]);
 document.head.insertAdjacentHTML("beforeend", `<style>${[...ONLINE_ACTIONS].map((a) => `body.is-offline [data-action="${a}"]`).join(",")}{opacity:.45}</style>`);
 let syncing = false;
 async function syncOutbox() {
@@ -949,7 +1040,7 @@ async function init() {
   const linked = Number(new URLSearchParams(location.search).get("a"));
   if (linked) { S.pendingAsset = linked; S.view = "assets"; history.replaceState(null, "", location.pathname); }
   const want = new URLSearchParams(location.search).get("view");
-  if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings"].includes(want)) {
+  if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings", "members", "outreach", "analytics"].includes(want)) {
     S.view = want; history.replaceState(null, "", location.pathname);
   }
   navigator.serviceWorker?.addEventListener("message", (e) => {
@@ -1000,7 +1091,7 @@ function enterApp() {
 }
 function startOffline(snap) {
   S.me = snap.me; S.session = null;
-  DATA_KEYS.forEach((k) => (S[k] = snap[k] || (k === "photos" ? {} : [])));
+  DATA_KEYS.forEach((k) => (S[k] = snap[k] || (["photos", "pPhotos"].includes(k) ? {} : [])));
   S.settings = snap.settings || {}; S.savedAt = snap.savedAt;
   applySettings(); goOffline(); enterApp(); render(); openPendingAsset();
 }
@@ -1088,9 +1179,13 @@ function getAlerts() {
 
 /* ---------- Render ---------- */
 function render() {
-  if ((S.view === "users" && !isAdmin()) || (S.view === "reports" && !can("reports")) || (S.view === "activity" && !can("activity"))) S.view = "dashboard";
+  const tipEl = document.querySelector(".chart-tip"); if (tipEl) tipEl.hidden = true;
+  const navOk = (n) => (!n.admin || isAdmin()) && (!n.perm || [].concat(n.perm).some(can));
+  const cur = NAV.find((n) => n.id === S.view);
+  if (cur && !navOk(cur)) S.view = "dashboard";
+  const navItems = NAV.filter((n) => n.divider || navOk(n)).filter((n, i, a) => !n.divider || (i > 0 && !a[i - 1].divider && i < a.length - 1));
   const urgent = getAlerts().filter((a) => a.urgent).length;
-  $("#nav").innerHTML = NAV.filter((n) => (!n.admin || isAdmin()) && (!n.perm || can(n.perm))).map((n) => n.divider ? "<hr>" : `
+  $("#nav").innerHTML = navItems.map((n) => n.divider ? "<hr>" : `
     <button class="nav-link ${S.view === n.id ? "active" : ""}" data-action="nav" data-view="${n.id}" ${S.view === n.id ? 'aria-current="page"' : ""}>
       ${ic(n.icon)}${n.label}
       ${n.id === "dashboard" && urgent ? `<span class="badge rounded-pill" aria-label="${urgent} urgent">${urgent}</span>` : ""}
@@ -1100,9 +1195,12 @@ function render() {
     const a = ul.querySelector(".nav-link.active"); if (!a || ul.scrollWidth <= ul.clientWidth) return;
     ul.scrollLeft += a.getBoundingClientRect().left - ul.getBoundingClientRect().left - 12;
   }));
-  const views = { dashboard: viewDashboard, assets: viewAssets, loans: viewLoans, maintenance: viewMaintenance, reports: viewReports, lists: viewLists, users: viewUsers, settings: viewSettings, activity: viewActivity };
+  const views = { dashboard: viewDashboard, assets: viewAssets, loans: viewLoans, maintenance: viewMaintenance, reports: viewReports, lists: viewLists, users: viewUsers, settings: viewSettings, activity: viewActivity,
+    members: viewMembers, outreach: viewOutreach, analytics: viewAnalytics };
   $("#view").innerHTML = (views[S.view] || viewDashboard)();
   if (S.view === "assets") renderAssetResults();
+  if (S.view === "members") renderPeopleResults();
+  if (S.view === "outreach") renderOutreachResults();
   if (S.view === "reports") { renderColPanel(); renderReport(); }
   if (S.view === "activity") loadActivity(true);
   if (S.view === "settings") { renderPushCard(); renderRemindersCard(); renderInstallCard(); }
@@ -1141,8 +1239,10 @@ function viewDashboard() {
   const recent = [...S.assets].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 5);
   const hello = `Welcome${S.me?.full_name ? `, ${esc(S.me.full_name.split(" ")[0])}` : ""}`;
 
+  const people = dashboardPeople();
   if (!S.assets.length) {
-    return pageHead(hello, esc(fullName())) + `<div class="card">
+    if (people && !canEdit()) return pageHead(hello, esc(fullName())) + people;
+    return pageHead(hello, esc(fullName())) + people + `<div class="card">
       ${emptyState("package", `<h2 class="h5 text-body">Start your asset register</h2>${canEdit() ? "Add items one by one, or fill in the Excel template to add many at once." : "No assets have been recorded yet."}`, addAssetBtn("Add an asset") + importBtn())}
     </div>`;
   }
@@ -1152,7 +1252,7 @@ function viewDashboard() {
         <div class="icon ${tone}">${ic(icon)}</div>
         <div class="min-w-0"><div class="value">${val}</div><div class="text-body-secondary small">${label}</div></div>
       </div></div></div>`;
-  return pageHead(hello, esc(fullName()), addAssetBtn()) + `
+  return pageHead(hello, esc(fullName()), addAssetBtn()) + people + `
     <div class="row g-3 mb-4">
       ${stat("package", "", units, units === active.length ? "Items held" : `Items held, in ${plural(active.length, "record")}`, "assets")}
       ${stat("banknote", "", wholeFmt.format(value), noValue ? `Recorded value · ${noValue} with no cost` : "Total recorded value")}
@@ -1378,29 +1478,32 @@ S.repHidden = (() => { try { return JSON.parse(localStorage.getItem(COLS_KEY)) |
 S.repQ = ""; S.colsOpen = false;
 const saveHidden = () => { try { localStorage.setItem(COLS_KEY, JSON.stringify(S.repHidden)); } catch {} };
 const isMoneyCol = (c) => /^(Cost|Total value|Amount received)/.test(c);
-const isNumCol = (c) => isMoneyCol(c) || ["Quantity", "Items", "Records", "Came back"].includes(c);
+const isNumCol = (c) => isMoneyCol(c) || ["Quantity", "Items", "Records", "Came back", "Age", "Day", "Turning", "Reached", "Accepted Christ", "Now visitors", "Now members"].includes(c);
 const isDateVal = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const num2 = (n) => Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const num0 = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+const reportOk = (r) => r.perm ? [].concat(r.perm).some(can) && !S.peopleUpgrade : !!S.assets.length || ASSET_PERMS.some(can);
 function reportData() {
+  if (!REPORTS[S.report] || !reportOk(REPORTS[S.report])) S.report = Object.keys(REPORTS).find((k) => reportOk(REPORTS[k])) || "register";
   const r = REPORTS[S.report], all = r.rows();
   const cols = all.length ? Object.keys(all[0]) : [];
-  const hidden = new Set(S.repHidden[S.report] || []);
+  const hidden = new Set(S.repHidden[S.report] || r.hide || []);
   const shown = cols.filter((c) => !hidden.has(c));
   const q = S.repQ.trim().toLowerCase();
   const rows = q ? all.filter((row) => shown.some((c) => {
     const v = row[c]; return String(v ?? "").toLowerCase().includes(q) || (isDateVal(v) && fmtDate(v).toLowerCase().includes(q));
   })) : all;
   const totals = {};
-  shown.filter((c) => isNumCol(c) && !/^Cost per item/.test(c)).forEach((c) => (totals[c] = rows.reduce((sum, x) => sum + (Number(x[c]) || 0), 0)));
+  shown.filter((c) => isNumCol(c) && !/^(Cost per item|Age|Day|Turning)$|^Cost per item/.test(c)).forEach((c) => (totals[c] = rows.reduce((sum, x) => sum + (Number(x[c]) || 0), 0)));
   return { r, all, cols, shown, rows, totals };
 }
 function viewReports() {
+  reportData();
   return pageHead("Reports", "Choose the rows and columns you need, then download for audits and council meetings",
     `<button class="btn btn-outline-primary" data-action="export-xlsx">${ic("file-spreadsheet")}Excel</button>
      <button class="btn btn-primary" data-action="export-pdf">${ic("file-down")}PDF</button>
      <button class="btn btn-outline-secondary" data-action="print" title="Print">${ic("printer")}<span class="d-none d-sm-inline">Print</span></button>`) + `
-    <ul class="nav nav-pills flex-wrap gap-1 mb-3 no-print">${Object.entries(REPORTS).map(([k, r]) =>
+    <ul class="nav nav-pills flex-wrap gap-1 mb-3 no-print">${Object.entries(REPORTS).filter(([, r]) => reportOk(r)).map(([k, r]) =>
       `<li class="nav-item"><button class="nav-link ${S.report === k ? "active" : ""}" data-action="report" data-report="${k}">${r.title}</button></li>`).join("")}</ul>
     <div class="d-flex flex-wrap gap-2 mb-3 no-print report-tools">
       <div class="input-group flex-grow-1" style="max-width:440px"><span class="input-group-text">${ic("search")}</span>
@@ -1500,7 +1603,7 @@ async function exportPdf(btn) {
     if (logo) doc.addImage(logo, "JPEG", M, y - 1, 19, 19);
     const tx = logo ? M + 23 : M;
     font(13.5, "bold", NAVY); doc.text(T(CFG.CHURCH_NAME), tx, y + 5.5);
-    font(9.5, "normal", GREY); doc.text(T(`${CFG.BRANCH_NAME} · Asset Manager`), tx, y + 11);
+    font(9.5, "normal", GREY); doc.text(T(`${CFG.BRANCH_NAME} · ${r.perm ? "Membership and outreach" : "Asset register"}`), tx, y + 11);
     font(16, "bold", BLUE); doc.text(T(r.title), W - M, y + 5.5, { align: "right" });
     font(8.5, "normal", GREY); doc.text(T(`Generated ${stamp}`), W - M, y + 11, { align: "right" });
     if (who) doc.text(T(`by ${who}`), W - M, y + 15.5, { align: "right" });
@@ -1655,12 +1758,13 @@ function accessPicker(role = "editor", perms = null) {
     ${S.permUpgrade ? "" : `<div class="perm-box mt-3">
       <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-2">
         <span class="fw-bold">What they can do</span><span class="small text-body-secondary" id="perm-note"></span></div>
-      <div class="row g-2">${PERMS.map((p) => `
+      ${[["", "Assets"], ["people", "Members and outreach"]].map(([grp, gl]) => `<div class="perm-group">${ic(grp ? "users-round" : "package")}${gl}</div>
+      <div class="row g-2 mb-2">${PERMS.filter((p) => (p.group || "") === grp).map((p) => `
         <div class="col-md-6"><label class="perm-item">
           <input class="form-check-input" type="checkbox" name="perm" value="${p.key}" ${on.has(p.key) ? "checked" : ""}>
           <span class="perm-ic">${ic(p.icon)}</span>
           <span class="min-w-0"><span class="d-block fw-bold">${p.label}</span><span class="d-block small text-body-secondary">${p.hint}</span></span>
-        </label></div>`).join("")}</div>
+        </label></div>`).join("")}</div>`).join("")}
       <div class="small text-body-secondary mt-3 d-flex gap-2">${ic("info")}<span>Everyone can look up items, scan QR labels and get phone notifications. Only admins can manage users, church details and daily reminders.</span></div>
     </div>`}`;
 }
@@ -1673,6 +1777,8 @@ function syncAccess(form, changed) {
   if (changed?.name === "perm") {
     if (changed.value === "import" && changed.checked) box("assets").checked = true;
     if (changed.value === "assets" && !changed.checked) box("import").checked = false;
+    if (changed.value === "members_edit" && changed.checked) box("members").checked = true;
+    if (changed.value === "members" && !changed.checked) box("members_edit").checked = false;
     const set = boxes.filter((b) => b.checked).map((b) => b.value).join();
     role = set === ROLE_PERMS.editor.join() ? "editor" : set === ROLE_PERMS.viewer.join() ? "viewer" : "custom";
     form.querySelector(`#role-${role}`).checked = true;
@@ -1704,6 +1810,9 @@ function inviteMessage(m) {
     p.has("lists") && "manage categories, locations and ministries",
     p.has("reports") && "see and download reports (Excel or PDF)",
     p.has("activity") && "see the change history (who changed what)",
+    p.has("members") && (p.has("members_edit") ? "keep the member register up to date: adults, children and visitors" : "look up members in the register"),
+    p.has("outreach") && "record the people we reach through evangelism, and follow up visitors",
+    p.has("analytics") && "see analytics about membership, outreach and assets",
     m.role === "admin" && "invite people and manage church settings"
   ].filter(Boolean);
   return `Hello${first},
@@ -1859,6 +1968,9 @@ function viewSettings() {
             <div class="col-md-6"><label class="form-label fw-bold" for="c_days">Maintenance reminder</label>
               <div class="input-group"><input type="number" class="form-control" id="c_days" name="reminder_days" min="1" max="90" required value="${CFG.REMINDER_DAYS}"><span class="input-group-text">days before</span></div>
               <div class="form-text">When “due soon” warnings start on the dashboard.</div></div>
+            ${"youth_max_age" in st ? `<div class="col-md-6"><label class="form-label fw-bold" for="c_youth">Youth Ministry age</label>
+              <div class="input-group"><span class="input-group-text">up to</span><input type="number" class="form-control" id="c_youth" name="youth_max_age" min="13" max="60" required value="${Number(st.youth_max_age) || 35}"><span class="input-group-text">years</span></div>
+              <div class="form-text">Used to suggest a ministry for new members: children under 13, then Youth up to this age, then Women's or Men's.</div></div>` : ""}
             <div class="col-12"><button class="btn btn-primary" type="submit">Save church details</button></div>
           </form>
         </div>
@@ -1874,8 +1986,8 @@ function viewSettings() {
 }
 
 /* ----- Activity: the change history ----- */
-const ACT_TYPES = { "": "All changes", assets: "Items", borrowings: "Borrowing", maintenance: "Maintenance and schedules", lists: "Lists", app_settings: "Church details", members: "Users" };
-const ACT_TABLES = { assets: ["assets"], borrowings: ["borrowings"], maintenance: ["maintenance", "maintenance_plans"], lists: ["categories", "locations", "ministries"], app_settings: ["app_settings"], members: ["members"] };
+const ACT_TYPES = { "": "All changes", assets: "Items", borrowings: "Borrowing", maintenance: "Maintenance and schedules", lists: "Lists", people: "Members and outreach", app_settings: "Church details", members: "Users" };
+const ACT_TABLES = { assets: ["assets"], borrowings: ["borrowings"], maintenance: ["maintenance", "maintenance_plans"], lists: ["categories", "locations", "ministries"], people: ["people", "outreaches", "followups"], app_settings: ["app_settings"], members: ["members"] };
 const ACT_INFO = {
   assets: { icon: "package", insert: "added", update: "edited", delete: "deleted" },
   borrowings: { icon: "arrow-left-right", insert: "lent", update: "updated the loan of", delete: "deleted the loan of" },
@@ -1885,7 +1997,10 @@ const ACT_INFO = {
   locations: { icon: "map-pin", insert: "added the location", update: "renamed the location", delete: "removed the location" },
   ministries: { icon: "users", insert: "added the ministry", update: "renamed the ministry", delete: "removed the ministry" },
   members: { icon: "shield-check", insert: "invited", update: "changed access for", delete: "removed" },
-  app_settings: { icon: "building-2", insert: "set up", update: "changed", delete: "removed" }
+  app_settings: { icon: "building-2", insert: "set up", update: "changed", delete: "removed" },
+  people: { icon: "user-round", insert: "added", update: "updated", delete: "deleted" },
+  outreaches: { icon: "megaphone", insert: "created the outreach", update: "edited the outreach", delete: "deleted the outreach" },
+  followups: { icon: "calendar-check", insert: "logged a follow-up with", update: "edited a follow-up with", delete: "deleted a follow-up with" }
 };
 const yesNo = (v) => (v ? "Yes" : "No");
 const FIELDS = {
@@ -1901,11 +2016,17 @@ const FIELDS = {
   task: "Task", every: "Every", unit: "Unit", active: ["Active", yesNo],
   email: "Email", full_name: "Full name", role: ["Role", (v) => ROLES[v]?.label || v],
   perms: ["Can do", (v) => (Array.isArray(v) && v.length ? PERMS.filter((p) => v.includes(p.key)).map((p) => p.short).join(", ") : "look only")],
-  church_name: "Church name", branch_name: "Assembly", currency: "Currency", reminder_days: "Reminder days"
+  church_name: "Church name", branch_name: "Assembly", currency: "Currency", reminder_days: "Reminder days", youth_max_age: "Youth Ministry age",
+  stage: ["Stage", (v) => STAGE[v]?.label || v], first_name: "First name", middle_name: "Middle name", last_name: "Last name", gender: "Gender",
+  date_of_birth: ["Date of birth", fmtDate], phone: "Phone", marital_status: "Marital status", member_type: "Member type", home_cell: "Home cell",
+  category: "Category", title: "Title", follow_up: "Follow-up", next_follow_up: ["Next follow-up", fmtDate], response: "Response",
+  water_baptism: ["Water baptism", yesNo], holy_spirit_baptism: ["Holy Ghost baptism", yesNo], communicant: ["Communicant", yesNo], dedicated: ["Dedicated", yesNo],
+  held_on: ["Date", fmtDate], place: "Place", method: "How", note: "Note"
 };
 const ACT_SHOW_ON_ADD = {
   assets: ["quantity", "status", "location_id", "cost"], borrowings: ["quantity", "due_on", "purpose"],
-  maintenance: ["service_date", "cost", "performed_by"], maintenance_plans: ["every", "unit", "next_due"], members: ["role"]
+  maintenance: ["service_date", "cost", "performed_by"], maintenance_plans: ["every", "unit", "next_due"], members: ["role"],
+  people: ["phone", "member_type", "response"], outreaches: ["held_on", "place"], followups: ["method", "note"]
 };
 function fmtField(key, v) {
   if (v === null || v === undefined || v === "") return "—";
@@ -1923,12 +2044,15 @@ function actVerb(r) {
   if (r.table_name === "assets" && r.action === "update" && c.status && ["Disposed", "Lost"].includes(c.status[1]))
     return c.status[1] === "Disposed" ? "disposed of" : "wrote off as lost";
   if (r.table_name === "members" && r.action === "update" && c.active) return c.active[1] ? "turned access back on for" : "turned off access for";
+  if (r.table_name === "people" && r.action === "update" && c.stage) return c.stage[1] === "member" ? "welcomed into membership" : c.stage[1] === "visitor" ? "recorded a first visit by" : "updated";
+  if (r.table_name === "people" && r.action === "insert") return { member: "added the member", visitor: "added the visitor", contact: "recorded reaching" }[c.stage] || "added";
   return info[r.action] || r.action;
 }
 function actLabel(r) {
   const [first, second] = String(r.label || "").split(" · ");
   if (r.table_name === "borrowings" && second) return [first, ` to ${second}`];
   if ((r.table_name === "maintenance" || r.table_name === "maintenance_plans") && second) return [first, `: ${second}`];
+  if (r.table_name === "followups" && second) return [first, ""];
   return [r.label || "", ""];
 }
 function actLines(r) {
@@ -2208,9 +2332,12 @@ function renderInstallCard() {
 }
 
 /* ----- Phone layout helpers ----- */
-const BOTTOM_NAV = [["dashboard", "layout-dashboard", "Home"], ["assets", "package", "Assets"], ["loans", "arrow-left-right", "Loans"], ["maintenance", "wrench", "Service"]];
+const BOTTOM_ALL = [["dashboard", "layout-dashboard", "Home"], ["assets", "package", "Assets"], ["members", "users-round", "Members", "members"],
+  ["outreach", "megaphone", "Outreach", ["outreach", "members"]], ["loans", "arrow-left-right", "Loans"], ["maintenance", "wrench", "Service"]];
+let BOTTOM_NAV = BOTTOM_ALL.slice(0, 4);
 function renderBottomNav(urgent) {
   const el = $("#bottom-nav"); if (!el) return;
+  BOTTOM_NAV = BOTTOM_ALL.filter(([, , , perm]) => !perm || ([].concat(perm).some(can) && !S.peopleUpgrade)).slice(0, 4);
   const inMain = BOTTOM_NAV.some(([v]) => v === S.view);
   el.innerHTML = BOTTOM_NAV.map(([v, icon, label]) => `<button type="button" class="${S.view === v ? "active" : ""}" data-action="nav" data-view="${v}" ${S.view === v ? 'aria-current="page"' : ""}>
       ${ic(icon)}<span>${label}</span>${v === "dashboard" && urgent ? `<span class="dot" aria-label="${urgent} urgent">${urgent}</span>` : ""}</button>`).join("")
@@ -2565,6 +2692,1077 @@ function openPendingAsset() {
   if (assetById(id)) assetDetail(id);
   else toast("That label's item isn't in the register. It may have been deleted, or not synced yet.");
 }
+
+/* =====================================================================
+   People: member register, visitors, evangelism and follow-ups
+   ===================================================================== */
+const PEOPLE_BUCKET = "member-photos";
+const P = {
+  titles: ["Apostle", "Prophet", "Evangelist", "Pastor", "Overseer", "Elder", "Deacon", "Deaconess", "Mr.", "Mrs.", "Miss", "Dr.", "Prof."],
+  marital: ["Single", "Married", "Divorced", "Separated", "Widowed"],
+  memberTypes: ["Member", "New Convert", "New Member", "Officer", "Minister", "Minister's Wife"],
+  occupations: ["Student", "Teacher", "Doctor", "Nurse", "Engineer", "Accountant", "Police Officer", "Fire Fighter", "Chef", "Waiter / Waitress",
+    "Farmer", "Carpenter", "Electrician", "Librarian", "Retail Salesperson", "Cashier", "Receptionist", "Janitor / Cleaner", "Driver", "Mechanic",
+    "Trader", "Self-employed", "Civil servant", "Retired", "Unemployed"],
+  education: ["Basic", "Secondary", "Vocational / Technical", "Professional certificate", "Diploma", "Bachelor or equivalent", "Master or equivalent", "Doctorate or equivalent", "None"],
+  ministries: ["Children's Ministry", "Youth Ministry", "Women's Ministry", "Men's Ministry"],
+  status: ["Active", "Inactive", "Moved away", "Transferred", "Deceased"],
+  followUp: ["New", "Following up", "Attending church", "Became member", "Not interested", "Could not reach"],
+  responses: ["Accepted Christ", "Rededicated life", "Prayed with us", "Wants a visit", "Already a Christian", "Not interested", "Other"],
+  methods: ["Phone call", "Home visit", "WhatsApp / SMS", "Met in church", "Other"],
+  outreachKinds: ["Door-to-door", "Market / street", "Crusade", "Hospital / prison", "School / campus", "Online", "Other"],
+  relationships: ["Mother", "Father", "Guardian", "Grandparent", "Sibling", "Other"]
+};
+const STAGE = {
+  member: { label: "Member", tone: "success", icon: "user-check" },
+  visitor: { label: "Visitor", tone: "info", icon: "footprints" },
+  contact: { label: "Reached", tone: "warning", icon: "megaphone" }
+};
+const FU_TONE = { "New": "primary", "Following up": "warning", "Attending church": "info", "Became member": "success", "Not interested": "secondary", "Could not reach": "danger" };
+const FU_OPEN = ["New", "Following up", "Attending church", "Could not reach"];
+
+/* ----- Helpers ----- */
+const pName = (p, withTitle) => [withTitle && p.title, p.first_name, p.middle_name, p.last_name].filter(Boolean).join(" ");
+const pShort = (p) => [p.first_name, p.last_name].filter(Boolean).join(" ") || "Unnamed";
+const personById = (id) => S.people.find((p) => p.id === Number(id));
+const outreachById = (id) => S.outreaches.find((o) => o.id === Number(id));
+function ageOf(p, on = today()) {
+  if (!p?.date_of_birth) return null;
+  const [y, m, d] = p.date_of_birth.split("-").map(Number), [ty, tm, td] = on.split("-").map(Number);
+  return ty - y - (tm < m || (tm === m && td < d) ? 1 : 0);
+}
+const catOf = (p) => p.category || (ageOf(p) !== null && ageOf(p) < 13 ? "Child" : "Adult");
+function suggestMinistry(p) {
+  const age = ageOf(p);
+  if ((p.category || (age !== null && age < 13 ? "Child" : "")) === "Child") return "Children's Ministry";
+  if (age !== null && age <= (Number(S.settings?.youth_max_age) || 35)) return "Youth Ministry";
+  if (p.gender === "Female") return "Women's Ministry";
+  if (p.gender === "Male") return "Men's Ministry";
+  return "";
+}
+const pPhoto = (p) => p.photo_path && S.pPhotos[p.photo_path];
+function avatar(p, cls = "") {
+  const url = pPhoto(p);
+  if (url) return `<img class="avatar ${cls}" src="${url}" alt="">`;
+  const ini = [p.first_name, p.last_name].filter(Boolean).map((x) => x.trim()[0] || "").join("").slice(0, 2).toUpperCase();
+  return `<span class="avatar ${cls} ${p.gender === "Female" ? "f" : p.gender === "Male" ? "m" : ""}" aria-hidden="true">${esc(ini || "?")}</span>`;
+}
+function nextBirthday(p) {
+  if (!p.date_of_birth || p.dob_estimated) return null;
+  const [, m, d] = p.date_of_birth.split("-").map(Number);
+  const t = new Date(today() + "T00:00");
+  let next = new Date(t.getFullYear(), m - 1, d);
+  if (next < t) next = new Date(t.getFullYear() + 1, m - 1, d);
+  return Math.round((next - t) / 86400000);
+}
+const activeMembers = () => S.people.filter((p) => p.stage === "member" && p.status === "Active");
+const birthdaysWithin = (days) => activeMembers().map((p) => ({ p, d: nextBirthday(p) })).filter((x) => x.d !== null && x.d <= days).sort((a, b) => a.d - b.d);
+const openFollowUps = () => S.people.filter((p) => p.stage !== "member" && FU_OPEN.includes(p.follow_up));
+const isDueFollowUp = (p) => p.next_follow_up ? daysUntil(p.next_follow_up) <= 0 : p.follow_up === "New";
+const followUpsDue = () => openFollowUps().filter(isDueFollowUp);
+const yn = (v) => (v === true ? "Yes" : v === false ? "No" : "");
+const birthdayText = (p) => new Date(p.date_of_birth + "T00:00").toLocaleDateString(undefined, { day: "numeric", month: "long" });
+const ageText = (p) => { const a = ageOf(p); return a === null ? "" : `${p.dob_estimated ? "about " : ""}${a}`; };
+const pCanEdit = (p) => p.stage === "member" ? can("members_edit") : can("members_edit") || can("outreach");
+function waPerson(p, msg, cls = "btn btn-sm btn-outline-success") {
+  const n = intlPhone(p.phone); if (!n) return "";
+  return `<a class="${cls}" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic("message-circle")}WhatsApp</a>`;
+}
+const callBtn = (p, cls = "btn btn-sm btn-outline-primary") => p.phone ? `<a class="${cls}" href="tel:${esc(String(p.phone).split(/[,/;]/)[0].trim())}">${ic("phone")}Call</a>` : "";
+const welcomeMsg = (p) => p.stage === "contact"
+  ? `Hello ${p.first_name}, it was a blessing to meet you${outreachById(p.outreach_id) ? ` at ${outreachById(p.outreach_id).place || outreachById(p.outreach_id).title}` : ""}. We'd love to welcome you at ${fullName()}. God bless you!`
+  : p.stage === "visitor"
+    ? `Hello ${p.first_name}, thank you for worshipping with us at ${fullName()}. It was a joy to have you. We'd love to see you again this Sunday. God bless you!`
+    : `Hello ${p.first_name}, greetings from ${fullName()}. God bless you!`;
+const birthdayMsg = (p) => `Happy birthday, ${p.first_name}! Everyone at ${fullName()} thanks God for your life. May this new year bring you joy, good health and His favour. God bless you!`;
+
+/* ----- Form building blocks ----- */
+const fld = (name, label, value, { type = "text", col = "col-sm-6", req = false, list = "", hint = "", attrs = "", wrap = "" } = {}) =>
+  `<div class="${col} ${wrap}"><label class="form-label" for="p_${name}">${label}${req ? " *" : ""}</label>
+    <input type="${type}" class="form-control" id="p_${name}" name="${name}" value="${esc(value ?? "")}" ${req ? "required" : ""} ${list ? `list="${list}"` : ""} ${attrs}>
+    ${hint ? `<div class="form-text">${hint}</div>` : ""}</div>`;
+const sel = (name, label, arr, value, { col = "col-sm-6", req = false, blank = "— Choose —", wrap = "" } = {}) =>
+  `<div class="${col} ${wrap}"><label class="form-label" for="p_${name}">${label}${req ? " *" : ""}</label>
+    <select class="form-select" id="p_${name}" name="${name}" ${req ? "required" : ""}><option value="">${blank}</option>
+      ${arr.map((v) => `<option ${v === value ? "selected" : ""}>${esc(v)}</option>`).join("")}${value && !arr.includes(value) ? `<option selected>${esc(value)}</option>` : ""}</select></div>`;
+const choice = (name, label, arr, value, { col = "col-sm-6", req = false, wrap = "" } = {}) =>
+  `<div class="${col} ${wrap}"><span class="form-label d-block">${label}${req ? " *" : ""}</span>
+    <div class="btn-group seg" role="radiogroup" aria-label="${esc(label)}">${arr.map((v, i) => `
+      <input type="radio" class="btn-check" name="${name}" id="p_${name}_${i}" value="${esc(v)}" ${v === value ? "checked" : ""} ${req ? "required" : ""}>
+      <label class="btn btn-outline-primary" for="p_${name}_${i}">${esc(v)}</label>`).join("")}</div></div>`;
+const ynField = (name, label, value, opts = {}) => choice(name, label, ["Yes", "No"], value === true ? "Yes" : value === false ? "No" : "", opts);
+const readYn = (fd, name) => (fd.get(name) === "Yes" ? true : fd.get(name) === "No" ? false : null);
+const area = (name, label, value, col = "col-12") =>
+  `<div class="${col}"><label class="form-label" for="p_${name}">${label}</label><textarea class="form-control" id="p_${name}" name="${name}" rows="2">${esc(value ?? "")}</textarea></div>`;
+const datalist = (id, arr) => `<datalist id="${id}">${[...new Set(arr)].filter(Boolean).map((v) => `<option value="${esc(v)}">`).join("")}</datalist>`;
+const psec = (icon, title, body, extra = "") => `<fieldset class="p-sec" ${extra}><legend>${ic(icon)}${title}</legend><div class="row g-3">${body}</div></fieldset>`;
+const outreachOptions = (sel) => `<option value="">— No outreach event —</option>${S.outreaches.map((o) =>
+  `<option value="${o.id}" ${o.id === Number(sel) ? "selected" : ""}>${esc(o.title)} · ${fmtDate(o.held_on)}</option>`).join("")}`;
+
+/* ----- Add / edit a person ----- */
+function personForm(p = {}, stage = p.stage || "member") {
+  const editing = !!p.id, converting = editing && p.stage !== stage;
+  const cells = S.people.map((x) => x.home_cell);
+  const heading = converting ? `${ic("user-check")}Make ${esc(pShort(p))} a member`
+    : editing ? `${ic("pencil")}Edit ${esc(pShort(p))}`
+    : { member: `${ic("user-plus")}Add a member`, visitor: `${ic("footprints")}Add a visitor`, contact: `${ic("megaphone")}Record someone reached` }[stage];
+  const photo = `<div class="col-12"><label class="form-label" for="p_photo">Photo</label>
+      <input type="file" class="form-control" id="p_photo" name="photo" accept="image/*">
+      <div class="form-text">${p.photo_path ? "Choose a new photo to replace the current one." : "Optional. On a phone you can take one with the camera."}</div></div>`;
+  const followUpFields = `
+      ${editing ? sel("follow_up", "Follow-up status", P.followUp, p.follow_up || "New", { blank: "New" }) : ""}
+      ${fld("follow_up_by", "Who will follow up", p.follow_up_by, { hint: "e.g. an elder or the evangelism leader" })}
+      ${fld("next_follow_up", "Next follow-up", p.next_follow_up || (editing ? "" : isoLocal(new Date(Date.now() + 3 * 86400000))), { type: "date" })}`;
+  let body;
+  if (stage === "contact") {
+    body = psec("megaphone", "Where you met", `
+        <div class="col-sm-8"><label class="form-label" for="p_outreach">Outreach event</label>
+          <select class="form-select" id="p_outreach" name="outreach_id">${outreachOptions(p.id ? p.outreach_id : p.outreach_id ?? S.lastOutreach ?? S.outreaches.find((o) => Math.abs(daysUntil(o.held_on)) <= 2)?.id)}</select>
+          <div class="form-text">${S.outreaches.length ? "" : "No events yet. You can record people without one, or add the event first under Outreach → Events."}</div></div>
+        ${fld("contacted_on", "Date", p.contacted_on || today(), { type: "date", col: "col-sm-4", req: true })}`)
+      + psec("user-round", "The person", `
+        ${fld("first_name", "First name", p.first_name, { req: true })}${fld("last_name", "Last name", p.last_name)}
+        ${choice("gender", "Gender", ["Male", "Female"], p.gender)}${choice("category", "Age group", ["Adult", "Child"], p.category || "Adult")}
+        ${fld("phone", "Phone number", p.phone, { type: "tel", attrs: 'autocomplete="off"' })}${fld("city", "Area / town", p.city)}
+        ${fld("street", "House, street or landmark", p.street, { col: "col-12" })}
+        ${sel("response", "How they responded", P.responses, p.response)}`)
+      + psec("calendar-clock", "Follow-up", followUpFields + area("notes", "Notes, prayer requests", p.notes));
+  } else if (stage === "visitor") {
+    body = psec("user-round", "The visitor", `
+        ${fld("first_name", "First name", p.first_name, { req: true })}${fld("last_name", "Last name", p.last_name)}
+        ${choice("gender", "Gender", ["Male", "Female"], p.gender)}${choice("category", "Age group", ["Adult", "Child"], p.category || "Adult")}
+        ${fld("phone", "Phone number", p.phone, { type: "tel" })}${fld("city", "Area / town", p.city)}
+        ${fld("first_visit_date", "First visit", p.first_visit_date || today(), { type: "date", req: true })}${fld("invited_by", "Invited by", p.invited_by)}`)
+      + psec("calendar-clock", "Follow-up", followUpFields + area("notes", "Notes, prayer requests", p.notes));
+  } else {
+    const cat = p.category || "Adult";
+    body = `${converting ? `<div class="alert alert-success small d-flex gap-2">${ic("sparkles")}<div>${esc(p.first_name)} will move into the member register.
+        ${p.contacted_on ? `First reached ${fmtDate(p.contacted_on)}${outreachById(p.outreach_id) ? ` at ${esc(outreachById(p.outreach_id).title)}` : ""}. ` : ""}${p.first_visit_date ? `First visited ${fmtDate(p.first_visit_date)}.` : ""}
+        Fill in what you know now; you can add the rest later.</div></div>` : ""}
+      ${psec("users-round", "Registration", `
+        ${choice("category", "Registration category", ["Adult", "Child"], cat, { req: true })}
+        ${sel("status", "Membership status", P.status, p.status || "Active", { blank: "Active" })}
+        ${sel("member_type", "Member type", P.memberTypes, p.member_type || (converting ? "New Member" : ""))}
+        <div class="col-sm-6"><label class="form-label" for="p_ministry">Ministry</label>
+          <select class="form-select" id="p_ministry" name="ministry"><option value="">— Choose —</option>${P.ministries.map((v) => `<option ${v === p.ministry ? "selected" : ""}>${esc(v)}</option>`).join("")}${p.ministry && !P.ministries.includes(p.ministry) ? `<option selected>${esc(p.ministry)}</option>` : ""}</select>
+          <div class="form-text" id="p_min_hint"></div></div>
+        ${fld("home_cell", "Bible study / home cell group", p.home_cell, { list: "dl-cells" })}${datalist("dl-cells", cells)}
+        ${photo}`)}
+      ${psec("user-round", "Bio data", `
+        ${sel("title", "Title", P.titles, p.title, { wrap: "adult-only" })}
+        ${sel("marital_status", "Marital status", P.marital, p.marital_status, { wrap: "adult-only" })}
+        ${fld("first_name", "First name", p.first_name, { req: true, col: "col-sm-4" })}${fld("middle_name", "Middle name", p.middle_name, { col: "col-sm-4" })}${fld("last_name", "Last name", p.last_name, { req: true, col: "col-sm-4" })}
+        ${choice("gender", "Gender", ["Male", "Female"], p.gender, { req: true })}
+        <div class="col-sm-6"><label class="form-label" for="p_dob">Date of birth</label>
+          <input type="date" class="form-control" id="p_dob" name="date_of_birth" value="${esc(p.date_of_birth || "")}" max="${today()}">
+          <div class="form-check mt-1"><input class="form-check-input" type="checkbox" id="p_dob_est" name="dob_estimated" ${p.dob_estimated ? "checked" : ""}>
+            <label class="form-check-label small" for="p_dob_est">This is an estimate</label></div></div>
+        ${fld("place_of_birth", "Place of birth", p.place_of_birth)}
+        ${fld("phone", "Phone number", p.phone, { type: "tel" })}${fld("email", "Email address", p.email, { type: "email" })}`)}
+      ${psec("baby", "Parenting (children)", `
+        ${fld("parent_name", "Parent's name", p.parent_name)}${fld("parent_relationship", "Relationship", p.parent_relationship, { list: "dl-rel" })}${datalist("dl-rel", P.relationships)}
+        ${ynField("dedicated", "Dedicated?", p.dedicated)}
+        ${fld("dedication_date", "Dedication date", p.dedication_date, { type: "date", wrap: "ded-only" })}
+        ${fld("dedication_minister", "Officiating minister", p.dedication_minister, { wrap: "ded-only" })}
+        ${fld("dedication_church", "Church where dedicated", p.dedication_church, { wrap: "ded-only" })}`, 'data-show="child"')}
+      ${psec("home", "Residential", `
+        ${fld("address_line", "Postal address", p.address_line)}${fld("gps_address", "GPS address", p.gps_address, { hint: "e.g. GA-123-4567" })}
+        ${fld("street", "Street name", p.street)}${fld("city", "City / area", p.city)}${fld("hometown", "Hometown (town or region)", p.hometown)}`)}
+      ${psec("church", "Church information", `
+        ${ynField("holy_spirit_baptism", "Holy Ghost baptism", p.holy_spirit_baptism)}
+        ${fld("holy_spirit_baptism_date", "Date of Holy Spirit baptism", p.holy_spirit_baptism_date, { type: "date", wrap: "hs-only" })}
+        ${ynField("water_baptism", "Water baptism", p.water_baptism)}
+        ${fld("water_baptism_date", "Date of water baptism", p.water_baptism_date, { type: "date", wrap: "wb-only" })}
+        ${fld("baptism_place", "Place of baptism (town or region)", p.baptism_place, { wrap: "wb-only" })}
+        ${fld("baptism_minister", "Officiating minister at baptism", p.baptism_minister, { wrap: "wb-only" })}
+        ${fld("baptism_minister_church", "Officiating minister's district / church", p.baptism_minister_church, { wrap: "wb-only" })}
+        ${fld("conversion_date", "Date of conversion", p.conversion_date, { type: "date" })}
+        ${fld("joined_date", "Date of joining us", p.joined_date || (converting ? today() : ""), { type: "date" })}
+        ${ynField("communicant", "Communicant?", p.communicant)}
+        <div class="col-12 form-text mt-0">If someone can't remember an exact date, use an estimate (for example 1 January of the year).</div>`)}
+      ${psec("briefcase", "Occupation and education", `
+        ${fld("occupation", "Occupation", p.occupation, { list: "dl-occ" })}${datalist("dl-occ", P.occupations)}
+        ${sel("education", "Level of education", P.education, p.education)}
+        ${fld("school_or_work", "Name of school / organisation", p.school_or_work)}${fld("school_location", "Location of school / place of work", p.school_location)}
+        ${fld("course", "Course / programme (higher institutions)", p.course, { col: "col-12", wrap: "student-only" })}`)}
+      ${psec("notebook-text", "Notes", area("notes", "Anything else", p.notes))}`;
+  }
+  openModal(heading, `<form data-form="person" data-id="${p.id || ""}" data-stage="${stage}" novalidate>${body}${formFoot(converting ? "Make member" : editing ? "Save changes" : stage === "member" ? "Add member" : "Save")}</form>`);
+  syncPersonForm();
+}
+function syncPersonForm() {
+  const form = document.querySelector('#modal form[data-form="person"]'); if (!form) return;
+  const v = (n) => form.elements[n]?.value ?? "";
+  const show = (sel, on) => form.querySelectorAll(sel).forEach((el) => (el.hidden = !on));
+  const child = v("category") === "Child";
+  show(".adult-only", !child); show('[data-show="child"]', child);
+  show(".ded-only", v("dedicated") === "Yes");
+  show(".hs-only", v("holy_spirit_baptism") === "Yes");
+  show(".wb-only", v("water_baptism") === "Yes");
+  show(".student-only", /student/i.test(v("occupation")) || /bachelor|master|doctor|diploma/i.test(v("education")));
+  const hint = $("#p_min_hint");
+  if (hint) {
+    const sug = suggestMinistry({ category: v("category"), gender: v("gender"), date_of_birth: v("date_of_birth") });
+    hint.innerHTML = sug && v("ministry") !== sug ? `Suggested: <a href="#" data-action="use-ministry" data-value="${esc(sug)}">${esc(sug)}</a>` : "";
+  }
+}
+function readPerson(form, stage) {
+  const fd = new FormData(form), t = (k) => textOrNull(fd.get(k)), d = (k) => fd.get(k) || null;
+  const rec = { first_name: t("first_name"), last_name: t("last_name"), gender: fd.get("gender") || null, phone: t("phone"), city: t("city"), notes: t("notes") };
+  if (stage !== "member") {
+    Object.assign(rec, { category: fd.get("category") || null, follow_up_by: t("follow_up_by"), next_follow_up: d("next_follow_up") });
+    if (form.elements.follow_up) rec.follow_up = fd.get("follow_up") || "New";
+    if (stage === "contact") Object.assign(rec, { outreach_id: numOrNull(fd.get("outreach_id")), contacted_on: d("contacted_on"), street: t("street"), response: t("response") });
+    else Object.assign(rec, { first_visit_date: d("first_visit_date"), invited_by: t("invited_by") });
+    return rec;
+  }
+  const child = fd.get("category") === "Child";
+  const dedicated = readYn(fd, "dedicated"), hs = readYn(fd, "holy_spirit_baptism"), wb = readYn(fd, "water_baptism");
+  Object.assign(rec, {
+    category: fd.get("category"), status: fd.get("status") || "Active", member_type: t("member_type"), ministry: t("ministry"), home_cell: t("home_cell"),
+    title: child ? null : t("title"), marital_status: child ? null : t("marital_status"), middle_name: t("middle_name"),
+    date_of_birth: d("date_of_birth"), dob_estimated: !!fd.get("dob_estimated") && !!d("date_of_birth"), place_of_birth: t("place_of_birth"), email: t("email"),
+    parent_name: t("parent_name"), parent_relationship: t("parent_relationship"), dedicated,
+    dedication_date: dedicated ? d("dedication_date") : null, dedication_minister: dedicated ? t("dedication_minister") : null, dedication_church: dedicated ? t("dedication_church") : null,
+    address_line: t("address_line"), gps_address: t("gps_address"), street: t("street"), hometown: t("hometown"),
+    holy_spirit_baptism: hs, holy_spirit_baptism_date: hs ? d("holy_spirit_baptism_date") : null,
+    water_baptism: wb, water_baptism_date: wb ? d("water_baptism_date") : null,
+    baptism_place: wb ? t("baptism_place") : null, baptism_minister: wb ? t("baptism_minister") : null, baptism_minister_church: wb ? t("baptism_minister_church") : null,
+    conversion_date: d("conversion_date"), joined_date: d("joined_date"), communicant: readYn(fd, "communicant"),
+    occupation: t("occupation"), education: t("education"), school_or_work: t("school_or_work"), school_location: t("school_location"), course: t("course")
+  });
+  if (rec.date_of_birth && rec.date_of_birth > today()) throw new Error("The date of birth is in the future.");
+  return rec;
+}
+const nameKey = (p) => `${(p.first_name || "").trim().toLowerCase()}|${(p.last_name || "").trim().toLowerCase()}`;
+const phoneKey = (ph) => String(ph || "").replace(/\D/g, "").slice(-9);
+function samePerson(a, b) {
+  if (nameKey(a) !== nameKey(b)) return false;
+  const pa = phoneKey(a.phone), pb = phoneKey(b.phone);
+  if (pa && pb) return pa === pb;
+  if (a.date_of_birth && b.date_of_birth) return a.date_of_birth === b.date_of_birth;
+  return true;
+}
+const findDuplicate = (rec, exceptId) => S.people.find((x) => x.id !== exceptId && samePerson(x, rec));
+async function uploadPersonPhoto(file, old) {
+  if (isOffline()) throw new Error("Photos can only be added while you're online. Remove the photo to save now, and add it later.");
+  file = await shrinkPhoto(file, 900, 0.82);
+  if (file.size > 5 * 1024 * 1024) throw new Error("The photo is larger than 5 MB. Choose a smaller photo.");
+  const path = `${crypto.randomUUID()}.jpg`;
+  const { error } = await sb.storage.from(PEOPLE_BUCKET).upload(path, file, { contentType: file.type || "image/jpeg" });
+  if (error) throw error;
+  if (old) await sb.storage.from(PEOPLE_BUCKET).remove([old]);
+  return path;
+}
+
+/* ----- One person's page ----- */
+function personDetail(id) {
+  const p = personById(id); if (!p) return;
+  const o = outreachById(p.outreach_id);
+  const fus = S.followups.filter((f) => f.person_id === p.id).sort((a, b) => (b.done_on || "").localeCompare(a.done_on || "") || b.id - a.id);
+  const editable = pCanEdit(p);
+  const facts = (title, icon, rows) => {
+    const r = rows.filter(([, v]) => v !== null && v !== undefined && v !== "");
+    return r.length ? `<div class="col-md-6"><h3 class="p-head">${ic(icon)}${title}</h3><dl class="row facts mb-0">${r.map(([k, v]) =>
+      `<dt class="col-5">${k}</dt><dd class="col-7">${v}</dd>`).join("")}</dl></div>` : "";
+  };
+  const e = esc, dt = (v) => (v ? fmtDate(v) : "");
+  const bday = p.date_of_birth ? `${p.dob_estimated ? `about ${new Date(p.date_of_birth + "T00:00").getFullYear()}` : fmtDate(p.date_of_birth)}${ageOf(p) !== null ? ` <span class="text-body-secondary small">(${ageText(p)} years)</span>` : ""}` : "";
+  const nb = nextBirthday(p);
+  const actions = [
+    editable && `<button class="btn btn-primary" data-action="edit-person" data-id="${p.id}">${ic("pencil")}Edit</button>`,
+    p.stage !== "member" && editable && `<button class="btn btn-outline-primary" data-action="log-followup" data-id="${p.id}">${ic("calendar-check")}Log follow-up</button>`,
+    p.stage === "contact" && editable && `<button class="btn btn-outline-primary" data-action="make-visitor" data-id="${p.id}">${ic("footprints")}Came to church</button>`,
+    p.stage !== "member" && can("members_edit") && `<button class="btn btn-success" data-action="make-member" data-id="${p.id}">${ic("user-check")}Make member</button>`,
+    editable && `<button class="btn btn-outline-danger ms-sm-auto" data-action="delete-person" data-id="${p.id}">${ic("trash-2")}Delete</button>`
+  ].filter(Boolean).join("");
+  openModal(`${e(pName(p, true))}`, `
+    <div class="d-flex gap-3 align-items-center mb-3 p-top">
+      ${avatar(p, "avatar-xl")}
+      <div class="min-w-0">
+        <div class="d-flex flex-wrap gap-1 mb-1">${badge(STAGE[p.stage].tone, STAGE[p.stage].label, STAGE[p.stage].icon)}
+          ${p.stage === "member" && p.status !== "Active" ? badge("secondary", e(p.status)) : ""}
+          ${p.stage !== "member" ? badge(FU_TONE[p.follow_up] || "secondary", e(p.follow_up)) : ""}
+          ${p.member_type ? badge("light", e(p.member_type)) : ""}${p.ministry ? badge("light", e(p.ministry)) : ""}</div>
+        <div class="text-body-secondary small">${[catOf(p), p.gender, ageOf(p) !== null ? `${ageText(p)} years` : ""].filter(Boolean).map(e).join(" · ")}</div>
+        ${nb !== null && nb <= 7 && p.stage === "member" ? `<div class="small mt-1 text-warning-emphasis fw-bold">${ic("cake")}${nb === 0 ? "Birthday today!" : `Birthday ${nb === 1 ? "tomorrow" : `in ${nb} days`}`}</div>` : ""}
+        <div class="d-flex flex-wrap gap-2 mt-2">${callBtn(p)}${waPerson(p, nb === 0 ? birthdayMsg(p) : welcomeMsg(p))}
+          ${p.email ? `<a class="btn btn-sm btn-outline-primary" href="mailto:${e(p.email)}">${ic("mail")}Email</a>` : ""}</div>
+      </div>
+    </div>
+    ${actions ? `<div class="d-flex flex-wrap gap-2 mb-4 detail-actions">${actions}</div>` : ""}
+    <div class="row g-4">
+      ${facts("Personal", "user-round", [["Title", e(p.title)], ["Full name", e(pName(p))], ["Gender", e(p.gender)], ["Date of birth", bday],
+        ["Place of birth", e(p.place_of_birth)], ["Marital status", e(p.marital_status)], ["Phone", e(p.phone)], ["Email", e(p.email)]])}
+      ${facts("Membership", "users-round", p.stage === "member" ? [["Category", e(catOf(p))], ["Status", e(p.status)], ["Member type", e(p.member_type)], ["Ministry", e(p.ministry)],
+        ["Home cell", e(p.home_cell)], ["Joined", dt(p.joined_date)], ["Became member", dt(p.became_member_on)]] : [["Area", e(p.city)], ["Street / landmark", e(p.street)]])}
+      ${p.stage === "member" ? facts("Parenting", "baby", catOf(p) === "Child" || p.parent_name ? [["Parent", e(p.parent_name)], ["Relationship", e(p.parent_relationship)], ["Dedicated", yn(p.dedicated)],
+        ["Dedication date", dt(p.dedication_date)], ["Officiating minister", e(p.dedication_minister)], ["Church", e(p.dedication_church)]] : []) : ""}
+      ${p.stage === "member" ? facts("Residential", "home", [["Postal address", e(p.address_line)], ["GPS address", e(p.gps_address)], ["Street", e(p.street)], ["City / area", e(p.city)], ["Hometown", e(p.hometown)]]) : ""}
+      ${p.stage === "member" ? facts("Church life", "church", [["Holy Ghost baptism", yn(p.holy_spirit_baptism) + (p.holy_spirit_baptism_date ? `, ${dt(p.holy_spirit_baptism_date)}` : "")],
+        ["Water baptism", yn(p.water_baptism) + (p.water_baptism_date ? `, ${dt(p.water_baptism_date)}` : "")], ["Place of baptism", e(p.baptism_place)],
+        ["Baptised by", e([p.baptism_minister, p.baptism_minister_church].filter(Boolean).join(", "))], ["Converted", dt(p.conversion_date)], ["Communicant", yn(p.communicant)]]) : ""}
+      ${p.stage === "member" ? facts("Occupation and education", "briefcase", [["Occupation", e(p.occupation)], ["Education", e(p.education)], ["School / organisation", e(p.school_or_work)],
+        ["Location", e(p.school_location)], ["Course", e(p.course)]]) : ""}
+      ${facts("Their journey", "footprints", [["First reached", p.contacted_on ? `${dt(p.contacted_on)}${o ? ` · <a href="#" data-action="open-outreach" data-id="${o.id}">${e(o.title)}</a>` : ""}` : ""],
+        ["Response", e(p.response)], ["First visit", dt(p.first_visit_date)], ["Invited by", e(p.invited_by)],
+        ["Follow-up by", p.stage !== "member" ? e(p.follow_up_by) : ""], ["Next follow-up", p.stage !== "member" && p.next_follow_up ? `${dt(p.next_follow_up)}${daysUntil(p.next_follow_up) < 0 ? " " + badge("danger", "Overdue") : ""}` : ""],
+        ["Became member", p.outreach_id || p.first_visit_date ? dt(p.became_member_on) : ""]])}
+    </div>
+    ${p.notes ? `<h3 class="p-head mt-4">${ic("notebook-text")}Notes</h3><p class="bg-body-tertiary rounded p-3 mb-0" style="white-space:pre-wrap">${e(p.notes)}</p>` : ""}
+    ${p.stage !== "member" || fus.length ? `<h3 class="p-head mt-4">${ic("calendar-check")}Follow-ups <span class="badge rounded-pill text-bg-primary">${fus.length}</span></h3>
+      ${fus.length ? `<ul class="list-group">${fus.map((f) => `<li class="list-group-item">
+        <div class="d-flex justify-content-between gap-2"><span class="fw-bold">${e(f.method || "Follow-up")}</span><span class="small text-body-secondary text-nowrap">${fmtDate(f.done_on)}</span></div>
+        ${f.note ? `<div class="small" style="white-space:pre-wrap">${e(f.note)}</div>` : ""}${f.done_by ? `<div class="small text-body-secondary">by ${e(f.done_by)}</div>` : ""}</li>`).join("")}</ul>`
+        : `<p class="text-body-secondary small">No follow-ups logged yet.</p>`}` : ""}`);
+}
+
+/* ----- Follow-ups, and moving along the journey ----- */
+function followupForm(p) {
+  openModal(`${ic("calendar-check")}Follow-up with ${esc(pShort(p))}`, `
+    <form data-form="followup" data-id="${p.id}" novalidate><div class="row g-3">
+      ${fld("done_on", "Date", today(), { type: "date", req: true, attrs: `max="${today()}"` })}
+      ${sel("method", "How", P.methods, "Phone call", { req: true })}
+      ${area("note", "What happened", "")}
+      ${fld("done_by", "Done by", S.me?.full_name || "")}
+      ${sel("follow_up", "Status now", P.followUp, p.follow_up === "New" ? "Following up" : p.follow_up, { blank: "New" })}
+      ${fld("next_follow_up", "Next follow-up", isoLocal(new Date(Date.now() + 7 * 86400000)), { type: "date", hint: "Leave empty if no more follow-up is needed." })}
+    </div>${formFoot("Save follow-up")}</form>`);
+}
+function visitForm(p) {
+  openModal(`${ic("footprints")}${esc(pShort(p))} came to church`, `
+    <form data-form="visit" data-id="${p.id}" novalidate>
+      <p class="text-body-secondary">${esc(p.first_name)} moves from “people reached” to visitors, and the follow-up carries on.</p>
+      <div class="row g-3">${fld("first_visit_date", "First visit", today(), { type: "date", req: true, attrs: `max="${today()}"` })}
+        ${fld("invited_by", "Invited by", p.invited_by || p.follow_up_by)}</div>
+      ${formFoot("Save")}</form>`);
+}
+function outreachForm(o = {}) {
+  openModal(o.id ? `${ic("pencil")}Edit outreach event` : `${ic("megaphone")}New outreach event`, `
+    <form data-form="outreach" data-id="${o.id || ""}" novalidate><div class="row g-3">
+      ${fld("title", "Name of the outreach", o.title, { req: true, col: "col-12", hint: "e.g. Anaji market evangelism, Easter crusade" })}
+      ${fld("held_on", "Date", o.held_on || today(), { type: "date", req: true })}
+      ${fld("kind", "Type", o.kind, { list: "dl-kinds" })}${datalist("dl-kinds", P.outreachKinds)}
+      ${fld("place", "Place / area", o.place)}${fld("team", "Team or ministry", o.team, { hint: "e.g. Evangelism Ministry, Youth" })}
+      ${area("notes", "Notes", o.notes)}
+    </div>${formFoot(o.id ? "Save changes" : "Create event")}</form>`);
+}
+function outreachDetail(id) {
+  const o = outreachById(id); if (!o) return;
+  const people = S.people.filter((p) => p.outreach_id === o.id);
+  const st = outreachStats(o);
+  openModal(`${ic("megaphone")}${esc(o.title)}`, `
+    <div class="text-body-secondary mb-3">${[fmtDate(o.held_on), o.kind, o.place, o.team].filter(Boolean).map(esc).join(" · ")}</div>
+    <div class="row g-2 mb-3 text-center">${[["Reached", st.reached], ["Accepted Christ", st.accepted], ["Now visitors", st.visitors], ["Now members", st.members]].map(([k, v]) =>
+      `<div class="col-6 col-sm-3"><div class="mini-stat"><div class="value">${v}</div><div class="small text-body-secondary">${k}</div></div></div>`).join("")}</div>
+    ${o.notes ? `<p class="bg-body-tertiary rounded p-3" style="white-space:pre-wrap">${esc(o.notes)}</p>` : ""}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      ${can("outreach") || can("members_edit") ? `<button class="btn btn-primary" data-action="add-contact" data-outreach="${o.id}">${ic("plus")}Record someone reached</button>
+      <button class="btn btn-outline-primary" data-action="edit-outreach" data-id="${o.id}">${ic("pencil")}Edit</button>
+      <button class="btn btn-outline-danger ms-sm-auto" data-action="delete-outreach" data-id="${o.id}">${ic("trash-2")}Delete</button>` : ""}</div>
+    ${people.length ? `<div class="list-group">${people.map(personRow).join("")}</div>` : `<p class="text-body-secondary">Nobody recorded for this event yet.</p>`}`);
+}
+const outreachStats = (o) => {
+  const ps = S.people.filter((p) => p.outreach_id === o.id);
+  return { reached: ps.length, accepted: ps.filter((p) => ["Accepted Christ", "Rededicated life"].includes(p.response)).length,
+    visitors: ps.filter((p) => p.stage === "visitor").length, members: ps.filter((p) => p.stage === "member").length };
+};
+
+/* ----- Lists of people ----- */
+function personRow(p) {
+  const sub = p.stage === "member"
+    ? [p.member_type, p.ministry, p.phone].filter(Boolean)
+    : [p.phone, p.city, p.stage === "contact" ? p.response : p.first_visit_date && `Visited ${fmtDate(p.first_visit_date)}`].filter(Boolean);
+  const right = p.stage === "member" ? (p.status !== "Active" ? badge("secondary", esc(p.status)) : "")
+    : badge(FU_TONE[p.follow_up] || "secondary", esc(p.follow_up));
+  const due = p.stage !== "member" && FU_OPEN.includes(p.follow_up) && p.next_follow_up
+    ? `<span class="small ${daysUntil(p.next_follow_up) < 0 ? "text-danger fw-bold" : "text-body-secondary"}">${ic("calendar-clock")}${daysUntil(p.next_follow_up) < 0 ? `Follow-up ${plural(-daysUntil(p.next_follow_up), "day")} late`
+      : daysUntil(p.next_follow_up) === 0 ? "Follow up today" : `Follow up ${fmtDate(p.next_follow_up)}`}</span>` : "";
+  return `<button type="button" class="list-group-item list-group-item-action d-flex gap-3 align-items-center" data-action="open-person" data-id="${p.id}">
+    ${avatar(p)}
+    <span class="min-w-0 flex-grow-1"><span class="fw-bold d-block text-truncate">${esc(pName(p, p.stage === "member"))}</span>
+      ${sub.length ? `<span class="small text-body-secondary d-block text-truncate">${sub.map(esc).join(" · ")}</span>` : ""}${due}</span>
+    ${right}${ic("chevron-right", "text-body-secondary flex-none")}</button>`;
+}
+S.pf = { tab: "all", q: "", ministry: "", type: "", gender: "", cell: "", status: "Active", milestone: "" };
+const MILESTONES = {
+  "": "Any", "no-water": "Not water baptised", "no-hs": "No Holy Ghost baptism", "no-comm": "Not communicant",
+  "no-ded": "Children not dedicated", "no-phone": "No phone number", "bday-month": "Birthday this month", "new-year": `Joined in ${new Date().getFullYear()}`
+};
+function filteredPeople() {
+  const f = S.pf, q = f.q.trim().toLowerCase(), month = today().slice(5, 7), year = today().slice(0, 4);
+  return S.people.filter((p) => p.stage === "member"
+    && (f.tab === "all" || catOf(p) === (f.tab === "children" ? "Child" : "Adult"))
+    && (!f.status || p.status === f.status)
+    && (!q || [pName(p), p.phone, p.email, p.home_cell, p.city, p.occupation].some((v) => (v || "").toLowerCase().includes(q)) || phoneKey(p.phone).includes(q.replace(/\D/g, "") || "§"))
+    && (!f.ministry || (f.ministry === "-" ? !p.ministry : p.ministry === f.ministry))
+    && (!f.type || p.member_type === f.type)
+    && (!f.gender || p.gender === f.gender)
+    && (!f.cell || p.home_cell === f.cell)
+    && ({ "": true, "no-water": p.water_baptism !== true, "no-hs": p.holy_spirit_baptism !== true, "no-comm": p.communicant !== true,
+          "no-ded": catOf(p) === "Child" && p.dedicated !== true, "no-phone": !p.phone,
+          "bday-month": !!p.date_of_birth && !p.dob_estimated && p.date_of_birth.slice(5, 7) === month,
+          "new-year": (p.joined_date || p.became_member_on || "").startsWith(year) }[f.milestone] ?? true))
+    .sort((a, b) => pShort(a).localeCompare(pShort(b)));
+}
+const peopleUpgradeNote = () => `<div class="alert alert-warning d-flex gap-2">${ic("triangle-alert")}<div>The member register isn't set up in the database yet.
+  ${isAdmin() ? "Run <b>upgrade-members.sql</b> in Supabase (SQL Editor → New query → Run), then refresh this page." : "Ask an admin to run the member register upgrade."}</div></div>`;
+function viewMembers() {
+  if (S.peopleUpgrade) return pageHead("Members", "") + peopleUpgradeNote();
+  const all = S.people.filter((p) => p.stage === "member"), act = all.filter((p) => p.status === "Active");
+  const adults = act.filter((p) => catOf(p) === "Adult").length, kids = act.length - adults;
+  const f = S.pf, nf = ["ministry", "type", "gender", "cell", "milestone"].filter((k) => f[k]).length + (f.status !== "Active" ? 1 : 0);
+  const cells = [...new Set(all.map((p) => p.home_cell).filter(Boolean))].sort();
+  const bdays = birthdaysWithin(7);
+  const tab = (id, label, n) => `<li class="nav-item"><button class="nav-link ${f.tab === id ? "active" : ""}" data-action="p-tab" data-tab="${id}">${label}
+    <span class="badge rounded-pill ${f.tab === id ? "bg-white text-dark" : "text-bg-primary"}">${n}</span></button></li>`;
+  return pageHead("Members", `${plural(act.length, "active member")} · ${plural(adults, "adult")} · ${kids} ${kids === 1 ? "child" : "children"}`,
+      `<button class="btn btn-outline-primary needs-members-edit" data-action="import-people">${ic("file-up")}Import from Excel</button>
+       <button class="btn btn-primary needs-members-edit" data-action="add-member">${ic("user-plus")}Add member</button>`) + `
+    ${bdays.length ? `<div class="card mb-3 bday-card"><div class="card-body py-2 d-flex flex-wrap align-items-center gap-2">
+      <span class="fw-bold me-1">${ic("cake")}Birthdays this week</span>
+      ${bdays.map(({ p, d }) => `<button class="btn btn-sm btn-light border" data-action="open-person" data-id="${p.id}">${esc(pShort(p))}
+        <span class="text-body-secondary">· ${d === 0 ? "today" : d === 1 ? "tomorrow" : birthdayText(p)}</span></button>`).join("")}</div></div>` : ""}
+    <ul class="nav nav-pills mb-3 gap-1">${tab("all", "All", act.length)}${tab("adults", "Adults", adults)}${tab("children", "Children", kids)}</ul>
+    <div class="card mb-3"><div class="card-body"><div class="row g-2">
+      <div class="col-12 col-xl-4"><div class="d-flex gap-2"><div class="input-group">
+        <span class="input-group-text">${ic("search")}</span>
+        <input type="search" class="form-control" id="pf-q" placeholder="Search name, phone, home cell…" value="${esc(f.q)}" aria-label="Search members">
+      </div><button class="btn btn-outline-primary d-xl-none position-relative flex-none" type="button" data-bs-toggle="collapse" data-bs-target="#p-filters"
+        aria-expanded="${nf ? "true" : "false"}" aria-controls="p-filters">${ic("funnel")}Filter${nf ? ` <span class="badge rounded-pill text-bg-primary">${nf}</span>` : ""}</button></div></div>
+      <div class="col-12 col-xl-8 collapse d-xl-block${nf ? " show" : ""}" id="p-filters"><div class="row g-2">
+        <div class="col-6 col-md-4"><select class="form-select" id="pf-ministry" aria-label="Ministry"><option value="">All ministries</option>${P.ministries.map((v) => `<option ${f.ministry === v ? "selected" : ""}>${esc(v)}</option>`).join("")}<option value="-" ${f.ministry === "-" ? "selected" : ""}>No ministry set</option></select></div>
+        <div class="col-6 col-md-4"><select class="form-select" id="pf-type" aria-label="Member type"><option value="">All member types</option>${plainOptions(P.memberTypes, f.type)}</select></div>
+        <div class="col-6 col-md-4"><select class="form-select" id="pf-gender" aria-label="Gender"><option value="">Men and women</option>${plainOptions(["Male", "Female"], f.gender)}</select></div>
+        <div class="col-6 col-md-4"><select class="form-select" id="pf-cell" aria-label="Home cell"><option value="">All home cells</option>${cells.map((c) => `<option ${f.cell === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+        <div class="col-6 col-md-4"><select class="form-select" id="pf-status" aria-label="Status"><option value="">Any status</option>${plainOptions(P.status, f.status)}</select></div>
+        <div class="col-6 col-md-4"><select class="form-select" id="pf-milestone" aria-label="Milestone">${Object.entries(MILESTONES).map(([k, v]) => `<option value="${k}" ${f.milestone === k ? "selected" : ""}>${k ? v : "Any milestone"}</option>`).join("")}</select></div>
+      </div></div>
+    </div></div></div>
+    <div id="people-results"></div>`;
+}
+function renderPeopleResults() {
+  const el = $("#people-results"); if (!el) return;
+  const all = S.people.filter((p) => p.stage === "member"), list = filteredPeople();
+  if (!all.length) {
+    el.innerHTML = `<div class="card">${emptyState("users-round", `<h2 class="h5 text-body">Start your member register</h2>${can("members_edit")
+      ? "Import the responses from your Google Form (download them as an Excel file), or add members one by one." : "No members have been recorded yet."}`,
+      can("members_edit") ? `<button class="btn btn-primary" data-action="import-people">${ic("file-up")}Import from Excel</button><button class="btn btn-outline-primary" data-action="add-member">${ic("user-plus")}Add a member</button>` : "")}</div>`;
+    return;
+  }
+  if (!list.length) { el.innerHTML = `<div class="card">${emptyState("funnel", "Nobody matches these filters.", `<button class="btn btn-outline-primary" data-action="p-clear">${ic("x")}Clear filters</button>`)}</div>`; return; }
+  const foot = `<div class="card-footer bg-body text-body-secondary small d-flex flex-wrap gap-2 justify-content-between align-items-center">
+    <span>Showing ${list.length} of ${all.length}</span>
+    ${can("reports") ? `<button class="btn btn-sm btn-outline-primary" data-action="p-report">${ic("file-down")}Download this list</button>` : ""}</div>`;
+  el.innerHTML = `<div class="card d-md-none"><div class="list-group list-group-flush m-list">${list.map(personRow).join("")}</div>${foot}</div>
+    <div class="card d-none d-md-block"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th></th><th>Name</th><th>Age</th><th class="d-none d-lg-table-cell">Phone</th><th>Ministry</th><th class="d-none d-xl-table-cell">Member type</th><th class="d-none d-xl-table-cell">Home cell</th><th>Status</th></tr></thead>
+      <tbody>${list.map((p) => `<tr data-action="open-person" data-id="${p.id}">
+        <td style="width:56px">${avatar(p)}</td>
+        <td><a href="#" class="fw-bold text-decoration-none" data-action="open-person" data-id="${p.id}">${esc(pName(p, true))}</a><div class="small text-body-secondary">${esc([catOf(p), p.gender].filter(Boolean).join(" · "))}</div></td>
+        <td class="text-nowrap">${ageOf(p) === null ? "—" : esc(ageText(p))}</td>
+        <td class="d-none d-lg-table-cell text-nowrap">${esc(p.phone || "—")}</td>
+        <td>${esc(p.ministry || "—")}</td>
+        <td class="d-none d-xl-table-cell">${esc(p.member_type || "—")}</td>
+        <td class="d-none d-xl-table-cell">${esc(p.home_cell || "—")}</td>
+        <td>${p.status === "Active" ? badge("success", "Active") : badge("secondary", esc(p.status))}</td></tr>`).join("")}</tbody></table></div>${foot}</div>`;
+}
+
+/* ----- Outreach: follow-up, people reached, visitors, events ----- */
+S.ot = { tab: "follow", q: "", outreach: "", fu: "" };
+function viewOutreach() {
+  if (S.peopleUpgrade) return pageHead("Outreach", "") + peopleUpgradeNote();
+  const contacts = S.people.filter((p) => p.stage === "contact"), visitors = S.people.filter((p) => p.stage === "visitor");
+  const due = followUpsDue().length, t = S.ot;
+  const yr = today().slice(0, 4);
+  const reachedYear = S.people.filter((p) => (p.contacted_on || "").startsWith(yr)).length;
+  const tab = (id, icon, label, n, danger) => `<li class="nav-item"><button class="nav-link ${t.tab === id ? "active" : ""}" data-action="ot-tab" data-tab="${id}">${ic(icon)}${label}
+    ${n ? `<span class="badge rounded-pill ${danger ? "text-bg-danger" : t.tab === id ? "bg-white text-dark" : "text-bg-primary"}">${n}</span>` : ""}</button></li>`;
+  const canAdd = can("outreach") || can("members_edit");
+  const add = {
+    follow: "", contacts: `<button class="btn btn-primary" data-action="add-contact">${ic("plus")}Record someone reached</button>`,
+    visitors: `<button class="btn btn-primary" data-action="add-visitor">${ic("plus")}Add visitor</button>`,
+    events: `<button class="btn btn-primary" data-action="add-outreach">${ic("plus")}New outreach event</button>`
+  };
+  return pageHead("Outreach", `${plural(reachedYear, "person", "people")} reached in ${yr} · ${plural(visitors.length, "visitor")} · ${due} follow-up${due === 1 ? "" : "s"} due`,
+      canAdd ? (t.tab === "follow" ? add.contacts + `<button class="btn btn-outline-primary" data-action="add-visitor">${ic("footprints")}Add visitor</button>` : add[t.tab]) : "") + `
+    <ul class="nav nav-pills mb-3 gap-1">
+      ${tab("follow", "calendar-check", "Follow-up", due, due > 0)}${tab("contacts", "megaphone", "People reached", contacts.length)}
+      ${tab("visitors", "footprints", "Visitors", visitors.length)}${tab("events", "calendar", "Events", S.outreaches.length)}</ul>
+    ${t.tab === "contacts" || t.tab === "visitors" ? `<div class="card mb-3"><div class="card-body"><div class="row g-2">
+      <div class="col-12 col-md-5"><div class="input-group"><span class="input-group-text">${ic("search")}</span>
+        <input type="search" class="form-control" id="ot-q" placeholder="Search name, phone, area…" value="${esc(t.q)}" aria-label="Search"></div></div>
+      ${t.tab === "contacts" ? `<div class="col-6 col-md-4"><select class="form-select" id="ot-outreach" aria-label="Outreach event"><option value="">All events</option>${S.outreaches.map((o) => `<option value="${o.id}" ${Number(t.outreach) === o.id ? "selected" : ""}>${esc(o.title)}</option>`).join("")}</select></div>` : ""}
+      <div class="col-6 col-md-3"><select class="form-select" id="ot-fu" aria-label="Follow-up status"><option value="">Any follow-up status</option>${plainOptions(P.followUp, t.fu)}</select></div>
+    </div></div></div>` : ""}
+    <div id="ot-results"></div>`;
+}
+function renderOutreachResults() {
+  const el = $("#ot-results"); if (!el) return;
+  const t = S.ot, q = t.q.trim().toLowerCase();
+  const canAdd = can("outreach") || can("members_edit");
+  if (t.tab === "events") {
+    if (!S.outreaches.length) { el.innerHTML = `<div class="card">${emptyState("megaphone", "No outreach events yet.<br>Create one for each evangelism day, crusade or visit, then record the people you meet there.", canAdd ? `<button class="btn btn-primary" data-action="add-outreach">${ic("plus")}New outreach event</button>` : "")}</div>`; return; }
+    el.innerHTML = `<div class="card"><div class="list-group list-group-flush">${S.outreaches.map((o) => { const s = outreachStats(o); return `
+      <button type="button" class="list-group-item list-group-item-action d-flex gap-3 align-items-center py-3" data-action="open-outreach" data-id="${o.id}">
+        <span class="date-chip"><b>${new Date(o.held_on + "T00:00").getDate()}</b>${new Date(o.held_on + "T00:00").toLocaleDateString(undefined, { month: "short" })}</span>
+        <span class="min-w-0 flex-grow-1"><span class="fw-bold d-block text-truncate">${esc(o.title)}</span>
+          <span class="small text-body-secondary d-block text-truncate">${[o.kind, o.place, new Date(o.held_on + "T00:00").getFullYear()].filter(Boolean).map(esc).join(" · ")}</span>
+          <span class="d-flex flex-wrap gap-1 mt-1">${badge("primary", `${s.reached} reached`)}${s.accepted ? badge("success", `${s.accepted} accepted Christ`) : ""}${s.visitors ? badge("info", `${s.visitors} now visiting`) : ""}${s.members ? badge("success", `${s.members} now members`) : ""}</span></span>
+        ${ic("chevron-right", "text-body-secondary flex-none")}</button>`; }).join("")}</div></div>`;
+    return;
+  }
+  if (t.tab === "follow") {
+    const open = openFollowUps().sort((a, b) => (a.next_follow_up || "0000").localeCompare(b.next_follow_up || "0000"));
+    const dueNow = open.filter(isDueFollowUp), later = open.filter((p) => !isDueFollowUp(p));
+    if (!open.length) { el.innerHTML = `<div class="card">${emptyState("calendar-check", "No follow-ups waiting.<br>When you record people reached or visitors, they appear here until they become members.", canAdd ? `<button class="btn btn-primary" data-action="add-contact">${ic("plus")}Record someone reached</button>` : "")}</div>`; return; }
+    const card = (p) => `<div class="list-group-item">
+      <div class="d-flex gap-3 align-items-center">${avatar(p)}
+        <a href="#" class="min-w-0 flex-grow-1 text-decoration-none text-body" data-action="open-person" data-id="${p.id}">
+          <span class="fw-bold d-block text-truncate">${esc(pShort(p))} <span class="ms-1">${badge(STAGE[p.stage].tone, STAGE[p.stage].label)}</span></span>
+          <span class="small text-body-secondary d-block text-truncate">${[p.phone, p.city, p.follow_up_by && `with ${p.follow_up_by}`].filter(Boolean).map(esc).join(" · ")}</span>
+          <span class="small ${p.next_follow_up && daysUntil(p.next_follow_up) < 0 ? "text-danger fw-bold" : "text-body-secondary"}">${p.next_follow_up
+            ? (daysUntil(p.next_follow_up) < 0 ? `${plural(-daysUntil(p.next_follow_up), "day")} late` : daysUntil(p.next_follow_up) === 0 ? "Today" : fmtDate(p.next_follow_up)) : p.follow_up === "New" ? "Not contacted yet" : "No date set"}${p.follow_up === "New" && !p.next_follow_up ? "" : ` · ${esc(p.follow_up)}`}</span></a></div>
+      <div class="d-flex flex-wrap gap-2 mt-2 ms-avatar">${callBtn(p)}${waPerson(p, welcomeMsg(p))}
+        ${pCanEdit(p) ? `<button class="btn btn-sm btn-primary" data-action="log-followup" data-id="${p.id}">${ic("check")}Log follow-up</button>` : ""}</div></div>`;
+    el.innerHTML = `${dueNow.length ? `<h2 class="h6 fw-bold mb-2">${ic("bell")}Due now <span class="badge rounded-pill text-bg-danger">${dueNow.length}</span></h2>
+      <div class="card mb-4"><div class="list-group list-group-flush">${dueNow.map(card).join("")}</div></div>` : `<div class="alert alert-success d-flex gap-2">${ic("circle-check")}<div>Nobody is due for follow-up today.</div></div>`}
+      ${later.length ? `<h2 class="h6 fw-bold mb-2">${ic("calendar-clock")}Coming up</h2><div class="card"><div class="list-group list-group-flush">${later.map(card).join("")}</div></div>` : ""}`;
+    return;
+  }
+  const stage = t.tab === "contacts" ? "contact" : "visitor";
+  const all = S.people.filter((p) => p.stage === stage);
+  const list = all.filter((p) => (!q || [pName(p), p.phone, p.city, p.street, p.invited_by, p.follow_up_by].some((v) => (v || "").toLowerCase().includes(q)))
+    && (!t.fu || p.follow_up === t.fu) && (stage !== "contact" || !t.outreach || p.outreach_id === Number(t.outreach)))
+    .sort((a, b) => ((stage === "contact" ? b.contacted_on : b.first_visit_date) || "").localeCompare((stage === "contact" ? a.contacted_on : a.first_visit_date) || ""));
+  if (!all.length) {
+    el.innerHTML = `<div class="card">${emptyState(stage === "contact" ? "megaphone" : "footprints", stage === "contact" ? "Nobody recorded yet.<br>Record the people you share the gospel with, so you can follow them up." : "No visitors recorded yet.",
+      canAdd ? `<button class="btn btn-primary" data-action="${stage === "contact" ? "add-contact" : "add-visitor"}">${ic("plus")}${stage === "contact" ? "Record someone reached" : "Add a visitor"}</button>` : "")}</div>`;
+    return;
+  }
+  el.innerHTML = list.length ? `<div class="card"><div class="list-group list-group-flush m-list">${list.map(personRow).join("")}</div>
+    <div class="card-footer bg-body text-body-secondary small d-flex flex-wrap gap-2 justify-content-between align-items-center"><span>Showing ${list.length} of ${all.length}</span>
+    ${can("reports") ? `<button class="btn btn-sm btn-outline-primary" data-action="nav-report" data-report="${stage === "contact" ? "reached" : "visitors"}">${ic("file-down")}Download</button>` : ""}</div></div>`
+    : `<div class="card">${emptyState("funnel", "Nobody matches.", `<button class="btn btn-outline-primary" data-action="ot-clear">${ic("x")}Clear filters</button>`)}</div>`;
+}
+
+/* ----- Import the Google Form responses (downloaded as Excel) ----- */
+const PCOLS = [
+  { key: "import_ref", head: "Timestamp", type: "text" },
+  { key: "category", head: "1.Registration Category", type: "category", alias: ["category", "agegroup"] },
+  { key: "parent_name", head: "A.Parent Name" },
+  { key: "parent_relationship", head: "B.Parent Relationship" },
+  { key: "dedicated", head: "C.DEDICATED?", type: "bool" },
+  { key: "dedication_date", head: "D. Dedication Date (DD/MM/YYYY)", type: "date" },
+  { key: "dedication_minister", head: "E. Name of Officiating Minister" },
+  { key: "dedication_church", head: "F. Church where dedication was done" },
+  { key: "marital_status", head: "2.Marital Status", type: "marital" },
+  { key: "title", head: "3.Tiltle", type: "title", alias: ["title"] },
+  { key: "first_name", head: "4.First Name", alias: ["firstname", "givenname"] },
+  { key: "middle_name", head: "5.Middle Name", alias: ["othernames", "othername"] },
+  { key: "last_name", head: "6.Last Name", alias: ["surname", "lastname"] },
+  { key: "gender", head: "7.Gender", type: "gender", alias: ["sex"] },
+  { key: "date_of_birth", head: "8.Date of Birth(DD/MM/YYYY)", type: "dob", alias: ["dob", "birthday", "birthdate"] },
+  { key: "place_of_birth", head: "9.Place of Birth" },
+  { key: "phone", head: "10.Phone Number", type: "phone", alias: ["phone", "telephone", "mobile", "contact"] },
+  { key: "email", head: "11.Email Address", type: "email", alias: ["email"] },
+  { key: "member_type", head: "12.Member Type", type: "memberType" },
+  { key: "address_line", head: "13.Adress Line 1", alias: ["addressline", "postaladdress", "address"] },
+  { key: "gps_address", head: "14.GPS Address", alias: ["gps", "digitaladdress"] },
+  { key: "hometown", head: "15.Hometown(Town or Region)" },
+  { key: "street", head: "16.Street Name", alias: ["street"] },
+  { key: "city", head: "17.City", alias: ["town", "area"] },
+  { key: "holy_spirit_baptism", head: "18.Holy Ghost Baptism", type: "bool", alias: ["holyspiritbaptism"] },
+  { key: "holy_spirit_baptism_date", head: "19.Date of Holy Spirit Baptism (DD/MM/YYYY)", type: "date", alias: ["dateofholyghostbaptism"] },
+  { key: "water_baptism", head: "20.Water Baptism", type: "bool" },
+  { key: "water_baptism_date", head: "21.Date of Water Baptism (DD/MM/YYYY)", type: "date" },
+  { key: "conversion_date", head: "22.Date of Conversion (DD/MM/YYYY)", type: "date" },
+  { key: "joined_date", head: "23.Date of joining us (DD/MM/YYYY)", type: "date", alias: ["datejoined"] },
+  { key: "baptism_place", head: "24. Place of Baptism (Town or Region)" },
+  { key: "baptism_minister", head: "25. Officiating Minister @ Baptism", alias: ["officiatingministeratbaptism"] },
+  { key: "baptism_minister_church", head: "26. Officiating Minister's District/Church" },
+  { key: "communicant", head: "27. Communicant?", type: "bool" },
+  { key: "occupation", head: "28.Occupation", type: "occupation" },
+  { key: "education", head: "Level Of Education", type: "education", alias: ["education"] },
+  { key: "school_or_work", head: "29.Name of School / Organization (if Applicable)", alias: ["nameofschoolorganisation", "school", "workplace"] },
+  { key: "school_location", head: "29. Location of School / Place of Work" },
+  { key: "course", head: "30.For Students of higher institutions, indicate Course / Program of Study (District use only)", alias: ["course", "programme", "program"] },
+  { key: "ministry", head: "Ministry", type: "ministry", extra: true },
+  { key: "home_cell", head: "Home cell / Bible study group", alias: ["homecell", "biblestudygroup", "cell"], extra: true },
+  { key: "status", head: "Membership status", type: "status", alias: ["status"], extra: true },
+  { key: "notes", head: "Notes", extra: true }
+];
+const normP = (h) => String(h ?? "").toLowerCase().replace(/^\s*(\d+|[a-z])\s*[.)]\s*/, "").replace(/\(.*?\)/g, "").replace(/[^a-z]/g, "");
+const PHEAD = {};
+PCOLS.forEach((c) => [normP(c.head), ...(c.alias || [])].forEach((k) => { if (!(k in PHEAD)) PHEAD[k] = c.key; }));
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const monthNo = (s) => { const i = MONTHS.indexOf(String(s).slice(0, 3)); return i < 0 ? null : i + 1; };
+/* Dates as people type them: 12/04/1985, 12-4-85, 12th April 1985, April 1985, 1985, "about 45 years" */
+function flexDate(v, isDob) {
+  if (v === "" || v === null || v === undefined) return null;
+  if (v instanceof Date || typeof v === "number") { const d = parseDate(v); return d ? { date: d } : { bad: true }; }
+  const thisYear = new Date().getFullYear();
+  const t = String(v).trim().toLowerCase().replace(/(\d)(st|nd|rd|th)\b/g, "$1").replace(/,/g, " ").replace(/\s+/g, " ");
+  const year = (y) => (y < 100 ? y + (y > thisYear % 100 ? 1900 : 2000) : y);
+  const out = (y, m, d, estimated) => { const iso = isoDate(y, m, d); return iso ? { date: iso, estimated: !!estimated } : { bad: true }; };
+  let m;
+  if ((m = t.match(/^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{2}|\d{4})$/))) { let d = +m[1], mo = +m[2]; if (mo > 12 && d <= 12) [d, mo] = [mo, d]; return out(year(+m[3]), mo, d); }
+  if ((m = t.match(/^(\d{4})[-/. ](\d{1,2})[-/. ](\d{1,2})$/))) return out(+m[1], +m[2], +m[3]);
+  if ((m = t.match(/^(\d{1,2})[ -/]?([a-z]{3,9})\.?[ -/]?(\d{2}|\d{4})$/)) && monthNo(m[2])) return out(year(+m[3]), monthNo(m[2]), +m[1]);
+  if ((m = t.match(/^([a-z]{3,9})\.? (\d{1,2}) (\d{4})$/)) && monthNo(m[1])) return out(+m[3], monthNo(m[1]), +m[2]);
+  if ((m = t.match(/^([a-z]{3,9})\.?[ -/](\d{4})$/)) && monthNo(m[1])) return out(+m[2], monthNo(m[1]), 1, true);
+  if ((m = t.match(/^(?:about|around|circa|abt\.?|c\.|~|in)?\s*(\d{4})s?$/))) return out(+m[1], 1, 1, true);
+  if ((m = t.match(/^(?:about|around|~)?\s*(\d{1,2})\s*(?:years?|yrs?)\s*ago$/))) return out(thisYear - +m[1], 1, 1, true);
+  if (isDob && (m = t.match(/^(?:about|around|~|age)?\s*(\d{1,3})\s*(?:years?|yrs?)?(?:\s*old)?$/)) && +m[1] < 120) return out(thisYear - +m[1], 1, 1, true);
+  return { bad: true };
+}
+const pick = (arr, v, fixes = {}) => {
+  const k = String(v).trim().toLowerCase().replace(/\.$/, "");
+  if (fixes[k]) return fixes[k];
+  return arr.find((x) => x.toLowerCase().replace(/\.$/, "") === k) || null;
+};
+function convertCell(c, raw, notes, label) {
+  const v = raw instanceof Date ? raw : typeof raw === "number" && !["date", "dob"].includes(c.type) ? String(raw) : typeof raw === "string" ? raw.trim() : raw;
+  if (v === "" || v === null || v === undefined) return undefined;
+  if (c.key === "import_ref") return { value: v instanceof Date ? v.toISOString() : String(v) };
+  const keep = (x) => { notes.push(`${label}: “${v}” kept in notes`); return { note: `${label}: ${v}` }; };
+  switch (c.type) {
+    case "date": case "dob": {
+      const r = flexDate(v, c.type === "dob");
+      if (!r || r.bad) return keep();
+      if (r.estimated && c.type !== "dob") notes.push(`${label}: only the year was given`);
+      return c.type === "dob" ? { value: r.date, estimated: r.estimated } : { value: r.date };
+    }
+    case "bool": { const k = String(v).toLowerCase(); if (/^(y|yes|true|1)$/.test(k)) return { value: true }; if (/^(n|no|false|0)$/.test(k)) return { value: false }; return keep(); }
+    case "gender": { const k = String(v).toLowerCase(); if (/^(m|male|man|boy)$/.test(k)) return { value: "Male" }; if (/^(f|female|woman|girl)$/.test(k)) return { value: "Female" }; return keep(); }
+    case "category": { const k = String(v).toLowerCase(); return k.startsWith("child") ? { value: "Child" } : k.startsWith("adult") ? { value: "Adult" } : keep(); }
+    case "marital": return { value: pick(P.marital, v, { seperated: "Separated" }) || String(v) };
+    case "title": return { value: pick(P.titles, v, { mrs: "Mrs.", mr: "Mr.", dr: "Dr.", prof: "Prof.", rev: "Pastor" }) || String(v) };
+    case "memberType": return { value: pick(P.memberTypes, v, { "ministers wife": "Minister's Wife", "minister wife": "Minister's Wife", "new conver": "New Convert" }) || String(v) };
+    case "education": return { value: pick(P.education, v, { "bachelor of equivalent": "Bachelor or equivalent", "master of equivalent": "Master or equivalent", "doctorial of equivalent": "Doctorate or equivalent",
+      "vocational / technical": "Vocational / Technical", secondary: "Secondary", "professional certificate": "Professional certificate" }) || String(v) };
+    case "occupation": return { value: pick(P.occupations, v, { liberian: "Librarian", unemployed: "Unemployed", "waiter/waitress": "Waiter / Waitress", "janitor / cleaner": "Janitor / Cleaner" }) || String(v) };
+    case "ministry": return { value: pick(P.ministries, v, { children: "Children's Ministry", youth: "Youth Ministry", women: "Women's Ministry", men: "Men's Ministry", "childrens ministry": "Children's Ministry", "womens ministry": "Women's Ministry", "mens ministry": "Men's Ministry" }) || String(v) };
+    case "status": return pick(P.status, v) ? { value: pick(P.status, v) } : keep();
+    case "phone": { let s = String(v).trim(); if (/^\d{9}$/.test(s) && !s.startsWith("0")) s = "0" + s; return { value: s }; }
+    case "email": return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? { value: String(v).toLowerCase() } : keep();
+    default: return { value: v instanceof Date ? parseDate(v) : String(v) };
+  }
+}
+async function parsePeopleFile(file) {
+  if (file.size > 10 * 1024 * 1024) throw new Error("This file is larger than 10 MB. Check that it is the members sheet.");
+  const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
+  let aoa, headerIdx = -1;
+  for (const name of wb.SheetNames) {
+    aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: "", raw: true, blankrows: false });
+    headerIdx = aoa.slice(0, 10).findIndex((r) => r.some((h) => PHEAD[normP(h)] === "first_name"));
+    if (headerIdx >= 0) break;
+  }
+  if (headerIdx < 0) throw new Error("No “First Name” column was found. Download the responses from your Google Form's sheet (File → Download → Microsoft Excel) and upload that, or use the template here.");
+  const colMap = {};
+  aoa[headerIdx].forEach((h, i) => { const k = PHEAD[normP(h)]; if (k && !(k in colMap)) colMap[k] = i; });
+  const unknown = aoa[headerIdx].filter((h) => String(h).trim() && !PHEAD[normP(h)]).map((h) => String(h).trim());
+  const rows = [], seen = [];
+  aoa.slice(headerIdx + 1).forEach((r, i) => {
+    const line = headerIdx + i + 2, notes = [], extra = [], errors = [], rec = { stage: "member", status: "Active" };
+    if (PCOLS.every((c) => !(c.key in colMap) || String(r[colMap[c.key]] ?? "").trim() === "" || c.key === "import_ref")) return;
+    for (const c of PCOLS) {
+      if (!(c.key in colMap)) continue;
+      const res = convertCell(c, r[colMap[c.key]], notes, c.head.replace(/^\s*(\d+|[A-Z])\s*[.)]\s*/, "").replace(/\s*\(.*?\)\s*/g, " ").trim());
+      if (!res) continue;
+      if (res.note) extra.push(res.note);
+      else { rec[c.key] = res.value; if (c.type === "dob" && res.estimated) rec.dob_estimated = true; }
+    }
+    if (rec.import_ref instanceof Date) rec.import_ref = rec.import_ref.toISOString();
+    if (!rec.first_name) errors.push("First name is missing");
+    if (!rec.last_name) notes.push("No last name");
+    if (!rec.category) rec.category = ageOf(rec) !== null && ageOf(rec) < 13 ? "Child" : "Adult";
+    if (!rec.ministry) { const sug = suggestMinistry(rec); if (sug) { rec.ministry = sug; rec._sug = true; } }
+    if (rec.water_baptism === false) rec.water_baptism_date = null;
+    if (extra.length) rec.notes = [rec.notes, ...extra].filter(Boolean).join("\n");
+    let action = "new", dup = null;
+    if (!errors.length) {
+      dup = (rec.import_ref && S.people.find((p) => p.import_ref && p.import_ref === rec.import_ref)) || S.people.find((p) => samePerson(p, rec));
+      if (dup) action = "skip";
+      else { const twin = seen.find((x) => samePerson(x.rec, rec)); if (twin) { action = "skip"; dup = { line: twin.line }; } }
+    }
+    const row = { line, rec, action, dup, errors, notes };
+    rows.push(row); if (action === "new") seen.push(row);
+  });
+  if (!rows.length) throw new Error("The file has headings but no rows of people.");
+  return { file: file.name, rows, unknown, found: Object.keys(colMap).length };
+}
+function importPeopleDialog() {
+  S.pImport = null;
+  openModal(`${ic("file-up")}Import members from Excel`, `
+    <div class="d-flex gap-3 mb-4"><span class="step-num">1</span>
+      <div class="flex-grow-1"><h3 class="h6 fw-bold mb-1">Get the responses from your Google Form</h3>
+        <p class="text-body-secondary small mb-2">Open the form's response sheet in Google Sheets, then <b>File → Download → Microsoft Excel (.xlsx)</b>.
+          The app reads the form's columns as they are. You can also fill in our template, which has the same columns plus Ministry, Home cell and Status.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-outline-primary btn-sm" data-action="dl-people-template">${ic("download")}Blank template</button>
+          ${S.people.some((p) => p.stage === "member") ? `<button class="btn btn-outline-primary btn-sm" data-action="dl-people-template" data-with="1">${ic("download")}All members (backup)</button>` : ""}
+        </div></div></div>
+    <div class="d-flex gap-3"><span class="step-num">2</span>
+      <div class="flex-grow-1 min-w-0"><h3 class="h6 fw-bold mb-1">Upload the file</h3>
+        <p class="text-body-secondary small mb-2">Every row is checked first, and people already in the register are skipped, so you can upload the same sheet again later to bring in only the new responses.</p>
+        <input type="file" class="form-control" id="people-file" accept=".xlsx,.xls,.csv" aria-label="Choose the Excel file">
+        <div id="people-preview" class="mt-3"></div></div></div>`);
+}
+function renderPeoplePreview() {
+  const plan = S.pImport, el = $("#people-preview"); if (!el || !plan) return;
+  const adds = plan.rows.filter((r) => r.action === "new" && !r.errors.length), skips = plan.rows.filter((r) => r.action === "skip");
+  const bad = plan.rows.filter((r) => r.errors.length), noted = adds.filter((r) => r.notes.length).length;
+  const sug = adds.filter((r) => r.rec._sug).length;
+  el.innerHTML = `
+    <div class="d-flex flex-wrap gap-2 mb-2">${adds.length ? badge("success", `${adds.length} to add`, "circle-plus") : ""}
+      ${skips.length ? badge("secondary", `${skips.length} already in the register`, "user-check") : ""}${bad.length ? badge("danger", `${bad.length} with problems`, "triangle-alert") : ""}</div>
+    ${bad.length ? `<div class="alert alert-danger small py-2">Rows with problems will be skipped. Fix them in the sheet and upload it again.</div>` : ""}
+    ${noted ? `<div class="alert alert-info small py-2">${ic("info")} ${plural(noted, "row")} ${noted === 1 ? "has" : "have"} small issues (for example a date written in an unusual way).
+      They'll still be added; anything the app couldn't read is kept in that person's notes so nothing is lost.</div>` : ""}
+    ${sug ? `<div class="alert alert-light border small py-2">${ic("sparkles")} ${plural(sug, "person", "people")} had no ministry, so one was suggested from age and gender (Youth Ministry up to age ${Number(S.settings?.youth_max_age) || 35}). You can change it later.</div>` : ""}
+    ${plan.unknown.length ? `<div class="small text-body-secondary mb-2">Columns not used: ${plan.unknown.map(esc).join(", ")}</div>` : ""}
+    <div class="table-responsive border rounded" style="max-height:320px"><table class="table table-sm align-middle mb-0 small">
+      <thead class="sticky-top"><tr><th>Row</th><th>Name</th><th>Group</th><th>Result</th></tr></thead>
+      <tbody>${plan.rows.map((r) => `<tr class="${r.errors.length ? "table-danger" : r.action === "skip" ? "text-body-secondary" : ""}">
+        <td>${r.line}</td><td>${esc(pName(r.rec) || "—")}</td><td>${esc(r.rec.category || "")}</td>
+        <td>${r.errors.length ? r.errors.map(esc).join("<br>") : r.action === "skip" ? (r.dup?.line ? `Same person as row ${r.dup.line}` : "Already in the register")
+          : badge("success", "Add") + (r.notes.length ? `<div class="text-body-secondary">${r.notes.map(esc).join("; ")}</div>` : "")}</td></tr>`).join("")}</tbody></table></div>
+    <div class="d-flex justify-content-end gap-2 mt-3"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+      <button class="btn btn-primary" data-action="run-people-import" ${adds.length ? "" : "disabled"}>${ic("check")}${adds.length ? `Add ${plural(adds.length, "member")}` : "Nothing new to add"}</button></div>`;
+}
+async function runPeopleImport(btn) {
+  const plan = S.pImport; if (!plan) return;
+  const rows = plan.rows.filter((r) => r.action === "new" && !r.errors.length).map((r) => { const { _sug, ...rec } = r.rec; return rec; });
+  btn.disabled = true; let done = 0;
+  try {
+    for (let i = 0; i < rows.length; i += 100) {
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Saving ${i + 1}–${Math.min(i + 100, rows.length)} of ${rows.length}`;
+      const { error } = await sb.from("people").insert(rows.slice(i, i + 100)); if (error) throw error;
+      done += Math.min(100, rows.length - i);
+    }
+    S.pImport = null; closeModal(); await refresh(); toast(`${plural(done, "member")} added to the register`);
+  } catch (err) {
+    await refresh();
+    $("#people-preview")?.insertAdjacentHTML("afterbegin", `<div class="alert alert-danger small">${done ? `${plural(done, "person", "people")} were saved before the import stopped. ` : ""}${esc(friendlyError(err))}. Upload the file again: people already saved will be skipped.</div>`);
+    btn.disabled = false; btn.textContent = "Try again";
+  }
+}
+function downloadPeopleTemplate(withData) {
+  const cols = PCOLS.filter((c) => c.key !== "import_ref");
+  const ddmmyyyy = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
+  const val = (p, c) => {
+    const v = p[c.key];
+    if (v === null || v === undefined) return "";
+    if (c.type === "bool") return v ? "Yes" : "No";
+    if (c.type === "date" || c.type === "dob") return p.dob_estimated && c.type === "dob" ? v.slice(0, 4) : ddmmyyyy(v);
+    return v;
+  };
+  const people = withData ? S.people.filter((p) => p.stage === "member").sort((a, b) => pShort(a).localeCompare(pShort(b))) : [];
+  const ws = XLSX.utils.aoa_to_sheet([cols.map((c) => c.head), ...people.map((p) => cols.map((c) => val(p, c)))]);
+  ws["!cols"] = cols.map((c) => ({ wch: Math.min(34, Math.max(12, c.head.length * 0.7)) }));
+  const lists = [["Registration category", "Gender", "Title", "Marital status", "Member type", "Ministry", "Membership status", "Level of education"]];
+  const L = [["Child", "Adult"], ["Male", "Female"], P.titles, P.marital, P.memberTypes, P.ministries, P.status, P.education];
+  for (let i = 0; i < Math.max(...L.map((x) => x.length)); i++) lists.push(L.map((x) => x[i] || ""));
+  const wl = XLSX.utils.aoa_to_sheet(lists); wl["!cols"] = lists[0].map(() => ({ wch: 22 }));
+  const wh = XLSX.utils.aoa_to_sheet([[`${fullName()}: member import`], [""],
+    ["The columns are the same as the membership Google Form, so you can also upload the form's own response sheet."],
+    ["1. One person per row. Only First Name is required, but fill in as much as you know."],
+    ["2. Dates: day/month/year, e.g. 15/03/1985. A year on its own (1985) or an age (45 years) is accepted as an estimate."],
+    ["3. Yes / No columns: write Yes or No."],
+    ["4. Ministry, Home cell and Membership status are extra columns used by the app. Leave Ministry empty and the app suggests one from age and gender."],
+    ["5. People already in the register (same name and phone number) are skipped, so uploading the same sheet twice is safe."],
+    ["6. In the app: Members → Import from Excel → choose this file. You'll see every row checked before anything is saved."]]);
+  wh["!cols"] = [{ wch: 120 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Members"); XLSX.utils.book_append_sheet(wb, wh, "Instructions"); XLSX.utils.book_append_sheet(wb, wl, "Lists");
+  XLSX.writeFile(wb, withData ? `members-${today()}.xlsx` : "member-import-template.xlsx");
+}
+
+/* ----- Saving people, follow-ups and outreach events ----- */
+const PEOPLE_FORMS = {
+  async person(form) {
+    const id = Number(form.dataset.id) || null, stage = form.dataset.stage, old = id ? personById(id) : null;
+    const rec = readPerson(form, stage);
+    if (!rec.first_name) throw new Error("Enter the first name.");
+    if (!id && !form.dataset.dupOk) {
+      const d = findDuplicate(rec);
+      if (d) { form.dataset.dupOk = "1"; throw new Error(`${pName(d)} is already recorded as a ${STAGE[d.stage].label.toLowerCase()}${d.phone ? ` (${d.phone})` : ""}. Press the button again to add a second record anyway, or cancel and search for the existing one.`); }
+    }
+    const file = new FormData(form).get("photo");
+    if (file && file.size) rec.photo_path = await uploadPersonPhoto(file, old?.photo_path);
+    rec.stage = stage;
+    const now = new Date().toISOString();
+    if (id) {
+      const becoming = old.stage !== "member" && stage === "member";
+      rec.updated_at = now;
+      const r = await save({ kind: "update", table: "people", id, rec, label: becoming ? `Make ${pShort(rec)} a member` : `Edit ${pShort(rec)}` }, () => {
+        Object.assign(old, rec);
+        if (becoming) Object.assign(old, { became_member_on: old.became_member_on || today(), follow_up: "Became member", joined_date: old.joined_date || today() });
+      });
+      return { msg: r.queued ? QUEUED_MSG : becoming ? `${rec.first_name} is now in the member register` : "Changes saved", after: () => personDetail(id) };
+    }
+    const row = { status: "Active", follow_up: "New", ...rec, id: tempId() };
+    if (stage === "contact" && rec.outreach_id) S.lastOutreach = rec.outreach_id;
+    const r = await save({ kind: "insert", table: "people", rows: [row], label: `Add ${pShort(rec)} (${STAGE[stage].label.toLowerCase()})` },
+      () => S.people.push({ ...row, created_at: now }));
+    const newId = r.queued ? row.id : r.data?.[0]?.id;
+    return { msg: r.queued ? QUEUED_MSG : { member: "Member added", visitor: "Visitor added", contact: `${rec.first_name} recorded` }[stage],
+      after: stage === "contact" ? () => askAnother(newId) : () => personDetail(newId) };
+  },
+  async followup(form) {
+    const fd = new FormData(form), p = personById(form.dataset.id);
+    const row = { id: tempId(), person_id: p.id, done_on: fd.get("done_on"), method: fd.get("method"), note: textOrNull(fd.get("note")), done_by: textOrNull(fd.get("done_by")) };
+    if (row.done_on > today()) throw new Error("The date can't be in the future.");
+    const upd = { follow_up: fd.get("follow_up") || "Following up", next_follow_up: fd.get("next_follow_up") || null, updated_at: new Date().toISOString() };
+    if (upd.next_follow_up && upd.next_follow_up < row.done_on) throw new Error("The next follow-up is before this one.");
+    const r = await save({ kind: "insert", table: "followups", rows: [row], label: `Follow-up with ${pShort(p)}` }, () => S.followups.unshift({ ...row, created_at: new Date().toISOString() }));
+    await save({ kind: "update", table: "people", id: p.id, rec: upd, label: `Update follow-up for ${pShort(p)}` }, () => Object.assign(p, upd));
+    return { msg: r.queued ? QUEUED_MSG : "Follow-up saved", after: () => personDetail(p.id) };
+  },
+  async visit(form) {
+    const fd = new FormData(form), p = personById(form.dataset.id);
+    const upd = { stage: "visitor", first_visit_date: fd.get("first_visit_date"), invited_by: textOrNull(fd.get("invited_by")), follow_up: "Attending church", updated_at: new Date().toISOString() };
+    const r = await save({ kind: "update", table: "people", id: p.id, rec: upd, label: `${pShort(p)} came to church` }, () => Object.assign(p, upd));
+    return { msg: r.queued ? QUEUED_MSG : `${p.first_name} is now a visitor`, after: () => personDetail(p.id) };
+  },
+  async outreach(form) {
+    const fd = new FormData(form), id = Number(form.dataset.id) || null;
+    const rec = { title: textOrNull(fd.get("title")), held_on: fd.get("held_on"), kind: textOrNull(fd.get("kind")), place: textOrNull(fd.get("place")), team: textOrNull(fd.get("team")), notes: textOrNull(fd.get("notes")) };
+    if (id) {
+      const o = outreachById(id);
+      const r = await save({ kind: "update", table: "outreaches", id, rec, label: `Edit ${rec.title}` }, () => Object.assign(o, rec));
+      return { msg: r.queued ? QUEUED_MSG : "Event saved", after: () => outreachDetail(id) };
+    }
+    const row = { ...rec, id: tempId() };
+    const r = await save({ kind: "insert", table: "outreaches", rows: [row], label: `New outreach: ${rec.title}` }, () => S.outreaches.unshift({ ...row, created_at: new Date().toISOString() }));
+    S.lastOutreach = r.queued ? row.id : r.data?.[0]?.id;
+    S.view = "outreach"; S.ot.tab = "events";
+    return { msg: r.queued ? QUEUED_MSG : "Event created. Now record the people you meet.", after: () => outreachDetail(S.lastOutreach) };
+  }
+};
+function askAnother(lastId) {
+  const p = personById(lastId);
+  openModal(`${ic("circle-check")}Saved`, `<p>${p ? `<b>${esc(pShort(p))}</b> is recorded` : "Recorded"}${outreachById(S.lastOutreach) ? ` for <b>${esc(outreachById(S.lastOutreach).title)}</b>` : ""}.</p>
+    <div class="d-grid gap-2"><button class="btn btn-primary btn-lg" data-action="add-contact">${ic("plus")}Record the next person</button>
+      ${p ? `<button class="btn btn-outline-primary" data-action="open-person" data-id="${p.id}">${ic("user-round")}Open ${esc(p.first_name)}</button>` : ""}
+      <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Done</button></div>`);
+}
+
+/* ----- Clicks on people screens ----- */
+async function peopleAction(action, el, id) {
+  switch (action) {
+    case "add-member": personForm({}, "member"); return true;
+    case "add-visitor": personForm({}, "visitor"); return true;
+    case "add-contact": personForm(el.dataset.outreach ? { outreach_id: Number(el.dataset.outreach) } : {}, "contact"); return true;
+    case "add-outreach": outreachForm(); return true;
+    case "open-person": personDetail(id); return true;
+    case "open-outreach": outreachDetail(id); return true;
+    case "edit-person": { const p = personById(id); personForm(p, p.stage); return true; }
+    case "edit-outreach": outreachForm(outreachById(id)); return true;
+    case "make-member": personForm(personById(id), "member"); return true;
+    case "make-visitor": visitForm(personById(id)); return true;
+    case "log-followup": followupForm(personById(id)); return true;
+    case "use-ministry": $("#p_ministry").value = el.dataset.value; syncPersonForm(); return true;
+    case "p-tab": S.pf.tab = el.dataset.tab; render(); return true;
+    case "p-clear": S.pf = { tab: S.pf.tab, q: "", ministry: "", type: "", gender: "", cell: "", status: "Active", milestone: "" }; render(); return true;
+    case "ot-tab": S.ot.tab = el.dataset.tab; S.ot.q = ""; S.ot.fu = ""; render(); return true;
+    case "ot-clear": S.ot.q = ""; S.ot.fu = ""; S.ot.outreach = ""; render(); return true;
+    case "import-people": importPeopleDialog(); return true;
+    case "dl-people-template": downloadPeopleTemplate(!!el.dataset.with); return true;
+    case "run-people-import": await runPeopleImport(el); return true;
+    case "p-report": S.report = "members"; S.repQ = ""; S.view = "reports"; render(); window.scrollTo(0, 0); return true;
+    case "nav-report": S.report = el.dataset.report; S.repQ = ""; S.view = "reports"; if (modalOpen) closeModal(); render(); window.scrollTo(0, 0); return true;
+    case "delete-person": {
+      const p = personById(id);
+      if (!(await confirmDialog(`Delete ${pName(p)}?`, `<p>This removes ${esc(p.first_name)}'s record and follow-ups for good, and cannot be undone.</p>
+        ${p.stage === "member" ? `<div class="alert alert-info mb-0 small d-flex gap-2">${ic("lightbulb")}<div>If they moved, transferred or passed away, edit them and change the <b>membership status</b> instead. That keeps the record for your history.</div></div>` : ""}`, "Delete"))) return true;
+      const { error } = await sb.from("people").delete().eq("id", p.id); if (error) throw error;
+      if (p.photo_path) await sb.storage.from(PEOPLE_BUCKET).remove([p.photo_path]);
+      closeModal(); await refresh(); toast("Deleted"); return true;
+    }
+    case "delete-outreach": {
+      const o = outreachById(id), n = S.people.filter((p) => p.outreach_id === o.id).length;
+      if (!(await confirmDialog(`Delete “${o.title}”?`, `<p class="mb-0">${n ? `The ${plural(n, "person", "people")} recorded at this event stay in the app; they just won't be linked to an event.` : "This cannot be undone."}</p>`, "Delete"))) return true;
+      const { error } = await sb.from("outreaches").delete().eq("id", o.id); if (error) throw error;
+      closeModal(); await refresh(); toast("Event deleted"); return true;
+    }
+  }
+  return false;
+}
+
+/* ----- Reports about people (added to the Reports page) ----- */
+Object.assign(REPORTS, {
+  members: { title: "Member register", perm: "members", hide: ["Middle name", "Email", "Place of birth", "Marital status", "Date of birth", "Occupation", "Joined", "Water baptism", "Holy Ghost baptism", "Communicant", "Area"],
+    rows: () => S.people.filter((p) => p.stage === "member").sort((a, b) => pShort(a).localeCompare(pShort(b))).map((p) => ({
+      "Title": p.title || "", "First name": p.first_name, "Middle name": p.middle_name || "", "Last name": p.last_name || "", "Category": catOf(p), "Gender": p.gender || "",
+      "Age": ageOf(p) ?? "", "Date of birth": p.date_of_birth || "", "Place of birth": p.place_of_birth || "", "Phone": p.phone || "", "Email": p.email || "", "Marital status": p.marital_status || "",
+      "Member type": p.member_type || "", "Ministry": p.ministry || "", "Home cell": p.home_cell || "", "Status": p.status, "Water baptism": yn(p.water_baptism),
+      "Holy Ghost baptism": yn(p.holy_spirit_baptism), "Communicant": yn(p.communicant), "Occupation": p.occupation || "", "Area": p.city || "", "Joined": p.joined_date || ""
+    })) },
+  birthdays: { title: "Birthdays", perm: "members", rows: () => activeMembers().filter((p) => p.date_of_birth && !p.dob_estimated)
+    .sort((a, b) => a.date_of_birth.slice(5).localeCompare(b.date_of_birth.slice(5))).map((p) => ({
+      "Month": new Date(p.date_of_birth + "T00:00").toLocaleDateString(undefined, { month: "long" }), "Day": Number(p.date_of_birth.slice(8)),
+      "Name": pName(p, true), "Turning": (ageOf(p) ?? 0) + (nextBirthday(p) === 0 ? 0 : 1), "Phone": p.phone || "", "Ministry": p.ministry || "", "Home cell": p.home_cell || ""
+    })) },
+  visitors: { title: "Visitors", perm: ["members", "outreach"], rows: () => S.people.filter((p) => p.stage === "visitor")
+    .sort((a, b) => (b.first_visit_date || "").localeCompare(a.first_visit_date || "")).map((p) => ({
+      "First visit": p.first_visit_date || "", "Name": pShort(p), "Gender": p.gender || "", "Phone": p.phone || "", "Area": p.city || "", "Invited by": p.invited_by || "",
+      "Follow-up": p.follow_up, "Follow-up by": p.follow_up_by || "", "Next follow-up": p.next_follow_up || "", "Notes": p.notes || ""
+    })) },
+  reached: { title: "People reached (evangelism)", perm: ["members", "outreach"], hide: ["Notes"], rows: () => S.people.filter((p) => p.contacted_on || p.outreach_id)
+    .sort((a, b) => (b.contacted_on || "").localeCompare(a.contacted_on || "")).map((p) => ({
+      "Date": p.contacted_on || "", "Outreach": outreachById(p.outreach_id)?.title || "", "Name": pShort(p), "Gender": p.gender || "", "Phone": p.phone || "",
+      "Area": [p.city, p.street].filter(Boolean).join(", "), "Response": p.response || "", "Follow-up": p.follow_up, "Now": STAGE[p.stage].label, "Notes": p.notes || ""
+    })) },
+  outreaches: { title: "Outreach summary", perm: ["members", "outreach"], rows: () => S.outreaches.map((o) => { const s = outreachStats(o); return {
+      "Date": o.held_on, "Outreach": o.title, "Type": o.kind || "", "Place": o.place || "", "Reached": s.reached, "Accepted Christ": s.accepted, "Now visitors": s.visitors, "Now members": s.members }; }) }
+});
+
+/* ----- Analytics ----- */
+S.anYear = String(new Date().getFullYear());
+const inYear = (d, y) => !!d && d.startsWith(y);
+const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+const AGE_BANDS = [["0–12", 0, 12], ["13–19", 13, 19], ["20–35", 20, 35], ["36–50", 36, 50], ["51–65", 51, 65], ["66+", 66, 200]];
+function hbars(rows, { total, fmt = (v) => v } = {}) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return `<div class="hbars">${rows.map((r) => `<div class="hbar" data-tip="${esc(r.label)}: ${esc(fmt(r.value))}${total ? ` (${pct(r.value, total)}%)` : ""}">
+    <span class="hbar-label">${esc(r.label)}</span>
+    <span class="hbar-track"><span class="hbar-fill ${r.cls || ""}" style="width:${(r.value / max) * 100}%"></span></span>
+    <span class="hbar-val">${esc(fmt(r.value))}${total ? `<span class="text-body-secondary"> · ${pct(r.value, total)}%</span>` : ""}</span></div>`).join("")}</div>`;
+}
+function groupedBars(groups, series, { minWidth = 0 } = {}) {
+  const max = Math.max(1, ...groups.flatMap((g) => g.values));
+  const nice = (() => { const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw || 1)); const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw) || mag * 10; return step; })();
+  const top = Math.max(nice * Math.ceil(max / nice), nice);
+  const ticks = []; for (let v = 0; v <= top; v += nice) ticks.push(v);
+  return `<div class="legend">${series.map((s, i) => `<span><i class="sw s${i + 1}"></i>${esc(s)}</span>`).join("")}</div>
+    <div class="cols-scroll"><div class="cols" style="min-width:${minWidth}px">
+      <div class="cols-grid">${ticks.map((t) => `<div class="tick" style="bottom:${(t / top) * 100}%"><span>${t}</span></div>`).join("")}</div>
+      ${groups.map((g) => `<div class="col-group"><div class="col-bars">${g.values.map((v, i) => `<span class="col-bar s${i + 1}" style="height:${(v / top) * 100}%"
+        data-tip="${esc(g.label)} · ${esc(series[i])}: ${v}" tabindex="0" aria-label="${esc(g.label)}, ${esc(series[i])}: ${v}">${v ? `<b>${v}</b>` : ""}</span>`).join("")}</div>
+        <div class="col-label">${esc(g.label)}</div></div>`).join("")}
+    </div></div>`;
+}
+const numbersTable = (head, rows) => `<details class="mt-2 small"><summary class="text-body-secondary">Show the numbers</summary>
+  <div class="table-responsive"><table class="table table-sm mb-0 mt-2"><thead><tr>${head.map((h, i) => `<th class="${i ? "text-end" : ""}">${esc(h)}</th>`).join("")}</tr></thead>
+  <tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td class="${i ? "text-end" : ""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+const meter = (label, n, d, hint) => `<div class="meter-row" data-tip="${esc(label)}: ${n} of ${d}">
+  <div class="d-flex justify-content-between gap-2"><span>${esc(label)}</span><span class="fw-bold">${pct(n, d)}%<span class="text-body-secondary fw-normal small"> · ${n} of ${d}</span></span></div>
+  <div class="meter"><span style="width:${pct(n, d)}%"></span></div>${hint ? `<div class="small text-body-secondary">${hint}</div>` : ""}</div>`;
+const chartCard = (icon, title, sub, body, col = "col-lg-6") => `<div class="${col}"><div class="card h-100 an-card"><div class="card-body">
+  <h2 class="h6 fw-bold mb-0">${ic(icon)}${title}</h2>${sub ? `<div class="small text-body-secondary mb-3">${sub}</div>` : `<div class="mb-3"></div>`}${body}</div></div></div>`;
+const statTile = (label, value, note, icon) => `<div class="col-6 col-md-4 col-xxl-2"><div class="card h-100 an-tile"><div class="card-body">
+  <div class="small text-body-secondary d-flex align-items-center gap-1">${ic(icon)}${label}</div><div class="an-value">${value}</div>${note ? `<div class="small text-body-secondary">${note}</div>` : ""}</div></div></div>`;
+function viewAnalytics() {
+  const y = S.anYear, prev = String(Number(y) - 1);
+  const years = [...new Set([String(new Date().getFullYear()), ...S.people.flatMap((p) => [p.joined_date, p.contacted_on, p.first_visit_date, p.became_member_on]).filter(Boolean).map((d) => d.slice(0, 4)),
+    ...S.outreaches.map((o) => o.held_on.slice(0, 4)), ...S.borrowings.map((b) => (b.borrowed_on || "").slice(0, 4)).filter(Boolean)])].sort().reverse();
+  const head = pageHead("Analytics", `How ${esc(CFG.BRANCH_NAME)} is doing`, `<label class="d-flex align-items-center gap-2"><span class="text-body-secondary small">Year</span>
+    <select class="form-select" id="an-year" style="width:auto">${years.map((v) => `<option ${v === y ? "selected" : ""}>${v}</option>`).join("")}</select></label>`);
+  const blocks = [];
+  if (can("members") && !S.peopleUpgrade) {
+    const act = activeMembers(), adults = act.filter((p) => catOf(p) === "Adult"), kids = act.filter((p) => catOf(p) === "Child");
+    const joinedIn = (yy) => S.people.filter((p) => p.stage === "member" && inYear(p.joined_date || p.became_member_on, yy)).length;
+    const nNew = joinedIn(y), nPrev = joinedIn(prev);
+    const reached = S.people.filter((p) => inYear(p.contacted_on, y)), visitorsY = S.people.filter((p) => inYear(p.first_visit_date, y));
+    const delta = nPrev ? `${nNew >= nPrev ? "▲" : "▼"} ${Math.abs(nNew - nPrev)} vs ${prev}` : "";
+    blocks.push(`<div class="row g-3 mb-4">
+      ${statTile("Active members", act.length.toLocaleString(), `${adults.length} adults · ${kids.length} children`, "users-round")}
+      ${statTile(`New members in ${y}`, nNew, delta, "user-plus")}
+      ${statTile(`People reached in ${y}`, reached.length, `${reached.filter((p) => ["Accepted Christ", "Rededicated life"].includes(p.response)).length} accepted Christ`, "megaphone")}
+      ${statTile(`Visitors in ${y}`, visitorsY.length, "", "footprints")}
+      ${statTile("Follow-ups due", followUpsDue().length, `${openFollowUps().length} people being followed up`, "calendar-check")}
+      ${statTile("Men · Women", `${act.filter((p) => p.gender === "Male").length} · ${act.filter((p) => p.gender === "Female").length}`, act.some((p) => !p.gender) ? `${act.filter((p) => !p.gender).length} not recorded` : "", "users")}
+    </div>`);
+    const charts = [];
+    if (act.length) {
+      const minRows = [...P.ministries, ""].map((m) => ({ label: m || "Not set", value: act.filter((p) => (p.ministry || "") === m).length })).filter((r) => r.value || r.label !== "Not set");
+      charts.push(chartCard("users-round", "Members by ministry", `${act.length} active members`, hbars(minRows, { total: act.length }) + numbersTable(["Ministry", "Members"], minRows.map((r) => [r.label, r.value]))));
+      const banded = AGE_BANDS.map(([label, lo, hi]) => ({ label, values: ["Male", "Female"].map((g) => act.filter((p) => p.gender === g && ageOf(p) !== null && ageOf(p) >= lo && ageOf(p) <= hi).length) }));
+      const noAge = act.filter((p) => ageOf(p) === null).length;
+      charts.push(chartCard("chart-column", "Age and gender", `${noAge ? `${noAge} without a date of birth not shown` : "All active members"}`, groupedBars(banded, ["Men", "Women"])
+        + numbersTable(["Age", "Men", "Women"], banded.map((b) => [b.label, ...b.values]))));
+      const typeRows = P.memberTypes.map((t) => ({ label: t, value: act.filter((p) => p.member_type === t).length })).filter((r) => r.value).sort((a, b) => b.value - a.value);
+      const noType = act.filter((p) => !p.member_type).length; if (noType) typeRows.push({ label: "Not set", value: noType });
+      charts.push(chartCard("user-check", "Member types", "", hbars(typeRows, { total: act.length })));
+      const ad = adults.length;
+      charts.push(chartCard("church", "Spiritual milestones", "Share of active members", `
+        ${meter("Water baptised", act.filter((p) => p.water_baptism === true).length, act.length)}
+        ${meter("Holy Ghost baptism", act.filter((p) => p.holy_spirit_baptism === true).length, act.length)}
+        ${meter("Communicants", adults.filter((p) => p.communicant === true).length, ad, "Adults only")}
+        ${meter("Children dedicated", kids.filter((p) => p.dedicated === true).length, kids.length)}`));
+      const cells = Object.entries(act.reduce((m, p) => { if (p.home_cell) m[p.home_cell] = (m[p.home_cell] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
+      if (cells.length) charts.push(chartCard("home", "Home cells", cells.length > 10 ? `Largest 10 of ${cells.length}` : "", hbars(cells.slice(0, 10).map(([label, value]) => ({ label, value })))));
+      const occ = Object.entries(act.reduce((m, p) => { if (p.occupation) m[p.occupation] = (m[p.occupation] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
+      if (occ.length) charts.push(chartCard("briefcase", "Occupations", occ.length > 8 ? `Top 8 of ${occ.length}` : "", hbars(occ.slice(0, 8).map(([label, value]) => ({ label, value })))));
+    }
+    const months = Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, "0")}`);
+    const mLabel = (m) => new Date(m + "-01T00:00").toLocaleDateString(undefined, { month: "short" });
+    const monthly = months.map((m) => ({ label: mLabel(m), values: [
+      S.people.filter((p) => inYear(p.contacted_on, m)).length, S.people.filter((p) => inYear(p.first_visit_date, m)).length,
+      S.people.filter((p) => p.stage === "member" && inYear(p.joined_date || p.became_member_on, m)).length] }));
+    charts.push(chartCard("trending-up", `Month by month, ${y}`, "People reached, first-time visitors and new members", groupedBars(monthly, ["Reached", "Visitors", "New members"], { minWidth: 560 })
+      + numbersTable(["Month", "Reached", "Visitors", "New members"], monthly.map((m) => [m.label, ...m.values])), "col-12"));
+    const funnelBase = S.people.filter((p) => inYear(p.contacted_on, y));
+    const fv = funnelBase.filter((p) => p.stage !== "contact" || p.first_visit_date).length, fm = funnelBase.filter((p) => p.stage === "member").length;
+    charts.push(chartCard("target", `From outreach to membership, ${y}`, "Of the people reached this year, how many came to church and became members",
+      funnelBase.length ? hbars([{ label: "Reached", value: funnelBase.length }, { label: "Came to church", value: fv }, { label: "Became members", value: fm }], { total: funnelBase.length })
+        : `<p class="text-body-secondary mb-0">Nobody recorded as reached in ${y} yet.</p>`));
+    const evs = S.outreaches.filter((o) => inYear(o.held_on, y));
+    charts.push(chartCard("megaphone", `Outreach events, ${y}`, "", evs.length ? `<div class="table-responsive"><table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Event</th><th class="text-end">Reached</th><th class="text-end">Accepted</th><th class="text-end">Visiting</th><th class="text-end">Members</th></tr></thead>
+      <tbody>${evs.map((o) => { const s = outreachStats(o); return `<tr><td><a href="#" class="text-decoration-none" data-action="open-outreach" data-id="${o.id}">${esc(o.title)}</a><div class="small text-body-secondary">${fmtDate(o.held_on)}</div></td>
+        <td class="text-end">${s.reached}</td><td class="text-end">${s.accepted}</td><td class="text-end">${s.visitors}</td><td class="text-end">${s.members}</td></tr>`; }).join("")}</tbody></table></div>`
+      : `<p class="text-body-secondary mb-0">No outreach events in ${y}.</p>`));
+    blocks.push(`<h2 class="h5 fw-bold mb-3">${ic("users-round")}People</h2><div class="row g-3 mb-4">${charts.join("")}</div>`);
+  } else if (S.peopleUpgrade && isAdmin()) blocks.push(peopleUpgradeNote());
+  if (S.assets.length) {
+    const held = S.assets.filter((a) => !GONE.includes(a.status));
+    const loansY = S.borrowings.filter((b) => inYear(b.borrowed_on, y)), spentY = S.maintenance.filter((m) => inYear(m.service_date, y)).reduce((s, m) => s + Number(m.cost || 0), 0);
+    const disposedY = S.assets.filter((a) => GONE.includes(a.status) && inYear(a.disposal_date, y));
+    const byCat = [...S.categories.map((c) => ({ label: c.name, value: held.filter((a) => a.category_id === c.id).reduce((s, a) => s + (totalValue(a) || 0), 0) })),
+      { label: "No category", value: held.filter((a) => !a.category_id).reduce((s, a) => s + (totalValue(a) || 0), 0) }].filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
+    blocks.push(`<h2 class="h5 fw-bold mb-3">${ic("package")}Assets</h2><div class="row g-3 mb-4">
+      ${statTile("Items held", held.reduce((s, a) => s + qty(a), 0).toLocaleString(), plural(held.length, "record"), "package")}
+      ${statTile("Total value", wholeFmt.format(held.reduce((s, a) => s + (totalValue(a) || 0), 0)), "", "banknote")}
+      ${statTile(`Loans in ${y}`, loansY.length, `${loansY.reduce((s, b) => s + loanQty(b), 0)} items lent`, "arrow-left-right")}
+      ${statTile(`Maintenance ${y}`, wholeFmt.format(spentY), `${S.maintenance.filter((m) => inYear(m.service_date, y)).length} jobs`, "wrench")}
+      ${statTile(`Disposed ${y}`, disposedY.length, "", "archive")}
+      ${statTile("Under repair", held.filter((a) => a.status === "Under repair").length, "", "wrench")}
+    </div>${byCat.length ? `<div class="row g-3 mb-4">${chartCard("banknote", "Value by category", `In ${CFG.CURRENCY}`, hbars(byCat, { fmt: (v) => wholeFmt.format(v) }), "col-lg-6")}</div>` : ""}`);
+  }
+  return head + (blocks.join("") || `<div class="card">${emptyState("chart-pie", "Nothing to show yet.")}</div>`);
+}
+
+/* ----- Dashboard: people at a glance ----- */
+function dashboardPeople() {
+  if (!(can("members") || can("outreach")) || S.peopleUpgrade) return "";
+  const bd = can("members") ? birthdaysWithin(7) : [], due = followUpsDue();
+  const yr = today().slice(0, 4), month = today().slice(0, 7);
+  const tile = (icon, tone, val, label, view, extra = "") => `<div class="col-6 col-xl-3"><div class="card stat-card h-100" data-action="nav" data-view="${view}" ${extra} role="button" tabindex="0">
+    <div class="card-body d-flex gap-3 align-items-center"><div class="icon ${tone}">${ic(icon)}</div>
+    <div class="min-w-0"><div class="value">${val}</div><div class="text-body-secondary small">${label}</div></div></div></div></div>`;
+  return `<div class="row g-3 mb-4">
+      ${can("members") ? tile("users-round", "", activeMembers().length, "Active members", "members") : ""}
+      ${tile("footprints", "", S.people.filter((p) => inYear(p.first_visit_date, month)).length, "Visitors this month", "outreach")}
+      ${tile("megaphone", "gold", S.people.filter((p) => inYear(p.contacted_on, yr)).length, `People reached in ${yr}`, "outreach")}
+      ${tile("calendar-check", due.length ? "red" : "", due.length, "Follow-ups due", "outreach")}
+    </div>
+    ${bd.length ? `<div class="card mb-4 bday-card"><div class="card-body py-2 d-flex flex-wrap align-items-center gap-2"><span class="fw-bold me-1">${ic("cake")}Birthdays this week</span>
+      ${bd.map(({ p, d }) => `<button class="btn btn-sm btn-light border" data-action="open-person" data-id="${p.id}">${esc(pShort(p))} <span class="text-body-secondary">· ${d === 0 ? "today" : d === 1 ? "tomorrow" : birthdayText(p)}</span></button>`).join("")}</div></div>` : ""}`;
+}
+
+/* ----- Hover tooltip for charts ----- */
+(() => {
+  const tip = document.createElement("div"); tip.className = "chart-tip"; tip.hidden = true; document.body.appendChild(tip);
+  const show = (el, x, y) => { tip.textContent = el.dataset.tip; tip.hidden = false;
+    const r = tip.getBoundingClientRect(); tip.style.left = `${Math.min(innerWidth - r.width - 8, Math.max(8, x - r.width / 2))}px`; tip.style.top = `${Math.max(8, y - r.height - 12)}px`; };
+  document.addEventListener("pointermove", (e) => { const el = e.target.closest?.("[data-tip]"); if (el) show(el, e.clientX, e.clientY); else tip.hidden = true; });
+  document.addEventListener("focusin", (e) => { const el = e.target.closest?.("[data-tip]"); if (el) { const r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top); } });
+  document.addEventListener("focusout", () => (tip.hidden = true));
+  addEventListener("scroll", () => (tip.hidden = true), { passive: true });
+})();
 
 /* ---------- Dialogs ---------- */
 function openModal(title, body) {
@@ -3469,11 +4667,13 @@ const FORMS = {
     const fd = new FormData(form);
     const rec = { church_name: textOrNull(fd.get("church_name")), branch_name: textOrNull(fd.get("branch_name")),
       currency: fd.get("currency"), reminder_days: Number(fd.get("reminder_days")), updated_at: new Date().toISOString() };
+    if (fd.get("youth_max_age")) rec.youth_max_age = Number(fd.get("youth_max_age"));
     const { error } = await sb.from("app_settings").update(rec).eq("id", 1); if (error) throw error;
     return { msg: "Church details saved" };
   }
 };
 
+Object.assign(FORMS, PEOPLE_FORMS);
 document.addEventListener("submit", async (e) => {
   const form = e.target.closest("[data-form]"); if (!form) return;
   e.preventDefault();
@@ -3512,6 +4712,9 @@ document.addEventListener("submit", async (e) => {
 document.addEventListener("input", (e) => {
   if (e.target.id === "f-q") { S.filters.q = e.target.value; renderAssetResults(); }
   if (e.target.id === "rep-q") { S.repQ = e.target.value; renderReport(); }
+  if (e.target.id === "pf-q") { S.pf.q = e.target.value; renderPeopleResults(); }
+  if (e.target.id === "ot-q") { S.ot.q = e.target.value; renderOutreachResults(); }
+  if (e.target.closest?.('form[data-form="person"]')) syncPersonForm();
   if (e.target.closest?.('form[data-form="asset"]')) syncAssetForm();
   if (e.target.id === "r_qty") syncReturnForm();
   if (e.target.id === "lbl-q") { S.lbl.q = e.target.value; renderLabelList(); }
@@ -3535,11 +4738,22 @@ document.addEventListener("change", (e) => {
   if (map[e.target.id]) { S.filters[map[e.target.id]] = e.target.value; renderAssetResults(); }
   if (e.target.name === "theme" && e.target.dataset.action === "set-theme") setTheme(e.target.value);
   if (e.target.id === "l_item") syncLoanForm();
+  const pmap = { "pf-ministry": "ministry", "pf-type": "type", "pf-gender": "gender", "pf-cell": "cell", "pf-status": "status", "pf-milestone": "milestone" };
+  if (pmap[e.target.id]) { S.pf[pmap[e.target.id]] = e.target.value; renderPeopleResults(); }
+  if (e.target.id === "ot-outreach" || e.target.id === "ot-fu") { S.ot[e.target.id === "ot-fu" ? "fu" : "outreach"] = e.target.value; renderOutreachResults(); }
+  if (e.target.id === "an-year") { S.anYear = e.target.value; render(); }
+  if (e.target.closest?.('form[data-form="person"]')) syncPersonForm();
+  if (e.target.id === "people-file" && e.target.files[0]) {
+    const el = $("#people-preview");
+    el.innerHTML = `<div class="d-flex align-items-center gap-2 text-body-secondary small"><div class="spinner-border spinner-border-sm text-primary"></div>Checking the file…</div>`;
+    parsePeopleFile(e.target.files[0]).then((plan) => { S.pImport = plan; renderPeoplePreview(); })
+      .catch((err) => { S.pImport = null; el.innerHTML = `<div class="alert alert-danger small mb-0 d-flex gap-2">${ic("triangle-alert")}<div>${esc(err.message || "This file could not be read. Save it as an Excel (.xlsx) file and try again.")}</div></div>`; e.target.value = ""; });
+  }
   if (e.target.dataset?.col !== undefined) {
     const { cols } = reportData(), boxes = [...document.querySelectorAll("#col-panel-body [data-col]")];
     if (!boxes.some((b) => b.checked)) { e.target.checked = true; toast("Keep at least one column."); return; }
     const hidden = boxes.filter((b) => !b.checked).map((b) => b.dataset.col).filter((c) => cols.includes(c));
-    if (hidden.length) S.repHidden[S.report] = hidden; else delete S.repHidden[S.report];
+    S.repHidden[S.report] = hidden;
     saveHidden(); renderReport();
   }
   const af = e.target.closest?.('form[data-form="invite"], form[data-form="edit-user"]');
@@ -3650,7 +4864,7 @@ document.addEventListener("click", async (e) => {
         S.colsOpen = !S.colsOpen; $("#col-panel").hidden = !S.colsOpen;
         el.classList.toggle("active", S.colsOpen); el.setAttribute("aria-expanded", S.colsOpen); break;
       }
-      case "cols-all": case "cols-reset": delete S.repHidden[S.report]; saveHidden(); renderColPanel(); renderReport(); break;
+      case "cols-all": case "cols-reset": if (action === "cols-all") S.repHidden[S.report] = []; else delete S.repHidden[S.report]; saveHidden(); renderColPanel(); renderReport(); break;
       case "return-loan": {
         const b = S.borrowings.find((x) => x.id === Number(id));
         if (b) returnForm(b, modalOpen);
@@ -3715,6 +4929,7 @@ document.addEventListener("click", async (e) => {
         const { error } = await sb.from("members").delete().eq("id", m.id); if (error) throw error;
         await refresh(); toast("User removed"); break;
       }
+      default: await peopleAction(action, el, id); break;
       case "logout": {
         const waiting = outbox().length;
         if (waiting && !(await confirmDialog(`Sign out with ${plural(waiting, "unsent change")}?`,
