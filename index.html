@@ -230,6 +230,17 @@ body:not(.perm-loans) .needs-loans, body:not(.perm-maintenance) .needs-maint, bo
 body:not(.perm-labels) .needs-labels, body:not(.perm-lists) .needs-lists,
 body:not(.perm-assets):not(.perm-dispose) .needs-edit-item,
 body:not(.perm-members_edit) .needs-members-edit, body:not(.perm-outreach):not(.perm-members_edit) .needs-outreach { display: none !important; }
+body.ws-people .ws-assets-only, body.ws-assets .ws-people-only, body:not(.has-fab) .fab { display: none !important; }
+.ws-seg { display: flex; gap: 4px; padding: 4px; border-radius: .75rem; background: rgba(0,0,0,.22); margin-bottom: 1rem; }
+.ws-seg button { flex: 1; display: flex; align-items: center; justify-content: center; gap: .4rem; border: 0; border-radius: .55rem; padding: .5rem .4rem;
+  background: transparent; color: rgba(255,255,255,.8); font-weight: 700; font-size: .9rem; }
+.ws-seg button:hover { color: #fff; background: rgba(255,255,255,.08); }
+.ws-seg button.active { background: #fff; color: var(--brand, #0c4a9a); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.ws-seg button .ic { width: 1.05rem; height: 1.05rem; }
+.brandbar .brand-name { font-size: .8rem; opacity: .85; line-height: 1.1; }
+.ws-top { color: #fff; font-weight: 700; padding: 0; display: inline-flex; align-items: center; gap: .3rem; font-size: 1rem; border: 0; }
+.ws-top:hover, .ws-top:focus, .ws-top.show { color: var(--gold); }
+.ws-top .ic { width: 1rem; height: 1rem; }
 .perm-group { display: flex; align-items: center; gap: .4rem; font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; color: var(--bs-secondary-color); margin: .75rem 0 .4rem; }
 .perm-group:first-child { margin-top: 0; }
 /* People */
@@ -453,10 +464,10 @@ body:not(.perm-members_edit) .needs-members-edit, body:not(.perm-outreach):not(.
 <div id="app" hidden>
   <nav class="navbar brandbar d-lg-none sticky-top no-print">
     <div class="container-fluid">
-      <span class="navbar-brand"><img src="logo.png" alt=""><span class="js-branch">Anaji Estate Central</span></span>
+      <span class="navbar-brand"><img src="logo.png" alt=""><span class="d-flex flex-column align-items-start min-w-0"><span class="js-branch brand-name">Anaji Estate Central</span><span id="ws-top"></span></span></span>
       <span class="d-flex align-items-center gap-2 text-white">
         <span id="top-status" title="Offline"></span>
-        <button class="btn btn-sm text-white btn-icon" type="button" data-action="scan" aria-label="Scan a label" title="Scan a label"><span data-icon="scan-line"></span></button>
+        <button class="btn btn-sm text-white btn-icon ws-assets-only" type="button" data-action="scan" aria-label="Scan a label" title="Scan a label"><span data-icon="scan-line"></span></button>
         <button class="btn btn-sm text-white btn-icon" type="button" data-action="toggle-theme" aria-label="Switch light or dark mode" id="theme-btn-top"></button>
       </span>
       <span id="menu-badge" hidden></span>
@@ -476,6 +487,7 @@ body:not(.perm-members_edit) .needs-members-edit, body:not(.perm-outreach):not(.
             <strong class="js-church">The Church of Pentecost</strong>
             <span class="js-branch">Anaji Estate Central</span>
           </div>
+          <div id="ws-switch"></div>
           <nav class="nav flex-column gap-1 side-nav" id="nav"></nav>
           <div class="side-foot">
             <div class="d-flex align-items-center gap-2 mb-2">
@@ -496,7 +508,7 @@ body:not(.perm-members_edit) .needs-members-edit, body:not(.perm-outreach):not(.
 
 <!-- Phones: bottom tabs, quick-add button and sheet -->
 <nav class="bottom-nav d-lg-none no-print" id="bottom-nav" aria-label="Main"></nav>
-<button class="btn btn-primary fab d-lg-none no-print needs-edit" type="button" data-bs-toggle="offcanvas" data-bs-target="#quick-sheet" aria-controls="quick-sheet" aria-label="Quick actions">
+<button class="btn btn-primary fab d-lg-none no-print" type="button" data-bs-toggle="offcanvas" data-bs-target="#quick-sheet" aria-controls="quick-sheet" aria-label="Quick actions">
   <span data-icon="plus" data-size="1.7rem"></span></button>
 <div class="offcanvas offcanvas-bottom quick-sheet no-print" tabindex="-1" id="quick-sheet" aria-labelledby="quick-title">
   <div class="offcanvas-header pb-1">
@@ -504,17 +516,17 @@ body:not(.perm-members_edit) .needs-members-edit, body:not(.perm-outreach):not(.
     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body pt-2"><div class="quick-grid">
-    <button type="button" data-action="scan"><span data-icon="scan-line"></span>Scan a label</button>
-    <button type="button" class="needs-labels" data-action="print-labels"><span data-icon="qr-code"></span>Print labels</button>
-    <button type="button" class="needs-assets" data-action="add-asset"><span data-icon="plus"></span>Add an item</button>
-    <button type="button" class="needs-loans" data-action="lend"><span data-icon="external-link"></span>Lend an item</button>
-    <button type="button" class="needs-loans" data-action="quick-return"><span data-icon="check"></span>Record a return</button>
-    <button type="button" class="needs-maint" data-action="log-service"><span data-icon="wrench"></span>Log maintenance</button>
-    <button type="button" class="needs-maint" data-action="add-plan"><span data-icon="repeat"></span>New schedule</button>
-    <button type="button" class="needs-import" data-action="open-import"><span data-icon="file-up"></span>Import from Excel</button>
-    <button type="button" class="needs-outreach" data-action="add-contact"><span data-icon="megaphone"></span>Record someone reached</button>
-    <button type="button" class="needs-outreach" data-action="add-visitor"><span data-icon="footprints"></span>Add a visitor</button>
-    <button type="button" class="needs-members-edit" data-action="add-member"><span data-icon="user-plus"></span>Add a member</button>
+    <button type="button" class="ws-assets-only" data-action="scan"><span data-icon="scan-line"></span>Scan a label</button>
+    <button type="button" class="needs-labels ws-assets-only" data-action="print-labels"><span data-icon="qr-code"></span>Print labels</button>
+    <button type="button" class="needs-assets ws-assets-only" data-action="add-asset"><span data-icon="plus"></span>Add an item</button>
+    <button type="button" class="needs-loans ws-assets-only" data-action="lend"><span data-icon="external-link"></span>Lend an item</button>
+    <button type="button" class="needs-loans ws-assets-only" data-action="quick-return"><span data-icon="check"></span>Record a return</button>
+    <button type="button" class="needs-maint ws-assets-only" data-action="log-service"><span data-icon="wrench"></span>Log maintenance</button>
+    <button type="button" class="needs-maint ws-assets-only" data-action="add-plan"><span data-icon="repeat"></span>New schedule</button>
+    <button type="button" class="needs-import ws-assets-only" data-action="open-import"><span data-icon="file-up"></span>Import from Excel</button>
+    <button type="button" class="ws-people-only needs-outreach" data-action="add-contact"><span data-icon="megaphone"></span>Record someone reached</button>
+    <button type="button" class="ws-people-only needs-outreach" data-action="add-visitor"><span data-icon="footprints"></span>Add a visitor</button>
+    <button type="button" class="ws-people-only needs-members-edit" data-action="add-member"><span data-icon="user-plus"></span>Add a member</button>
   </div></div>
 </div>
 
@@ -626,20 +638,54 @@ const S = {
 
 const NAV = [
   { id: "dashboard", label: "Dashboard", icon: "layout-dashboard" },
-  { id: "assets", label: "Assets", icon: "package" },
-  { id: "loans", label: "Borrowing", icon: "arrow-left-right" },
-  { id: "maintenance", label: "Maintenance", icon: "wrench" },
+  { id: "assets", label: "Assets", icon: "package", ws: "assets" },
+  { id: "loans", label: "Borrowing", icon: "arrow-left-right", ws: "assets" },
+  { id: "maintenance", label: "Maintenance", icon: "wrench", ws: "assets" },
+  { id: "members", label: "Members", icon: "users-round", perm: "members", ws: "people" },
+  { id: "outreach", label: "Outreach", icon: "megaphone", perm: ["outreach", "members"], ws: "people" },
   { id: "reports", label: "Reports", icon: "chart-column", perm: "reports" },
-  { id: "lists", label: "Lists", icon: "list-checks" },
-  { id: "activity", label: "Activity", icon: "activity", perm: "activity" },
-  { divider: true },
-  { id: "members", label: "Members", icon: "users-round", perm: "members" },
-  { id: "outreach", label: "Outreach", icon: "megaphone", perm: ["outreach", "members"] },
   { id: "analytics", label: "Analytics", icon: "chart-pie", perm: "analytics" },
+  { id: "lists", label: "Lists", icon: "list-checks", ws: "assets" },
+  { id: "activity", label: "Activity", icon: "activity", perm: "activity" },
   { divider: true },
   { id: "users", label: "Users", icon: "users", admin: true },
   { id: "settings", label: "Settings", icon: "settings" }
 ];
+/* Two workspaces: assets, and membership. Each shows only its own pages, dashboard and analytics. */
+const WS = {
+  assets: { label: "Assets", icon: "package", sub: "Property, lending and maintenance" },
+  people: { label: "Membership", icon: "users-round", sub: "Members, outreach and follow-up" }
+};
+const WS_KEY = "cam-ws";
+const VIEW_WS = Object.fromEntries(NAV.filter((n) => n.ws).map((n) => [n.id, n.ws]));
+const wsList = () => ["assets", ...((can("members") || can("outreach")) && (!S.peopleUpgrade || isAdmin()) ? ["people"] : [])];
+function curWs() {
+  const list = wsList();
+  if (!list.includes(S.ws)) {
+    let saved = null; try { saved = localStorage.getItem(WS_KEY); } catch {}
+    const assetUser = ASSET_PERMS.some((k) => !["reports", "activity"].includes(k) && can(k));
+    S.ws = list.includes(saved) ? saved : list.includes("people") && !assetUser ? "people" : "assets";
+  }
+  return S.ws;
+}
+function setWs(ws) {
+  if (!wsList().includes(ws)) return;
+  S.ws = ws; try { localStorage.setItem(WS_KEY, ws); } catch {}
+  S.act.type = ""; S.act.q = "";
+  if (VIEW_WS[S.view] && VIEW_WS[S.view] !== ws) S.view = "dashboard";
+}
+function renderWsSwitch() {
+  const list = wsList(), ws = curWs();
+  document.body.classList.toggle("ws-people", ws === "people"); document.body.classList.toggle("ws-assets", ws === "assets");
+  const side = $("#ws-switch"), top = $("#ws-top");
+  if (list.length < 2) { if (side) side.innerHTML = ""; if (top) top.innerHTML = ""; return; }
+  if (side) side.innerHTML = `<div class="ws-seg" role="radiogroup" aria-label="Workspace">${list.map((k) => `
+    <button type="button" role="radio" aria-checked="${k === ws}" class="${k === ws ? "active" : ""}" data-action="set-ws" data-ws="${k}">${ic(WS[k].icon)}${WS[k].label}</button>`).join("")}</div>`;
+  if (top) top.innerHTML = `<div class="dropdown"><button class="btn btn-sm ws-top dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Switch workspace">
+      ${ic(WS[ws].icon)}<span>${WS[ws].label}</span></button>
+    <ul class="dropdown-menu">${list.map((k) => `<li><button class="dropdown-item d-flex gap-2 align-items-start py-2 ${k === ws ? "active" : ""}" data-action="set-ws" data-ws="${k}">
+      ${ic(WS[k].icon)}<span><span class="fw-bold d-block">${WS[k].label}</span><small class="${k === ws ? "" : "text-body-secondary"}">${WS[k].sub}</small></span></button></li>`).join("")}</ul></div>`;
+}
 
 /* ---------- Helpers ---------- */
 const $ = (s) => document.querySelector(s);
@@ -1038,13 +1084,13 @@ function reviewFailed() {
 /* ---------- Sign in, create account, access check ---------- */
 async function init() {
   const linked = Number(new URLSearchParams(location.search).get("a"));
-  if (linked) { S.pendingAsset = linked; S.view = "assets"; history.replaceState(null, "", location.pathname); }
+  if (linked) { S.pendingAsset = linked; S.view = "assets"; S.ws = "assets"; history.replaceState(null, "", location.pathname); }
   const want = new URLSearchParams(location.search).get("view");
   if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings", "members", "outreach", "analytics"].includes(want)) {
-    S.view = want; history.replaceState(null, "", location.pathname);
+    S.view = want; if (VIEW_WS[want]) S.ws = VIEW_WS[want]; history.replaceState(null, "", location.pathname);
   }
   navigator.serviceWorker?.addEventListener("message", (e) => {
-    if (e.data?.type === "open-view" && S.me) { S.view = e.data.view; if (modalOpen) closeModal(); closeMenu(); render(); window.scrollTo(0, 0); }
+    if (e.data?.type === "open-view" && S.me) { S.view = e.data.view; if (VIEW_WS[S.view]) S.ws = VIEW_WS[S.view]; if (modalOpen) closeModal(); closeMenu(); render(); window.scrollTo(0, 0); }
   });
   applySettings();
   if (!configured) { $("#setup-notice").hidden = false; $("#auth-forms").hidden = true; showLogin(); return; }
@@ -1180,11 +1226,15 @@ function getAlerts() {
 /* ---------- Render ---------- */
 function render() {
   const tipEl = document.querySelector(".chart-tip"); if (tipEl) tipEl.hidden = true;
-  const navOk = (n) => (!n.admin || isAdmin()) && (!n.perm || [].concat(n.perm).some(can));
+  const ws = curWs();
+  const navOk = (n) => (!n.admin || isAdmin()) && (!n.perm || [].concat(n.perm).some(can)) && (!n.ws || n.ws === ws);
   const cur = NAV.find((n) => n.id === S.view);
   if (cur && !navOk(cur)) S.view = "dashboard";
   const navItems = NAV.filter((n) => n.divider || navOk(n)).filter((n, i, a) => !n.divider || (i > 0 && !a[i - 1].divider && i < a.length - 1));
-  const urgent = getAlerts().filter((a) => a.urgent).length;
+  const urgent = ws === "people" ? (S.peopleUpgrade ? 0 : followUpsDue().length) : getAlerts().filter((a) => a.urgent).length;
+  renderWsSwitch();
+  document.title = `${WS[ws].label} · ${CFG.BRANCH_NAME}`;
+  document.body.classList.toggle("has-fab", ws === "people" ? can("members_edit") || can("outreach") : ASSET_PERMS.some((k) => !["reports", "activity"].includes(k) && can(k)));
   $("#nav").innerHTML = navItems.map((n) => n.divider ? "<hr>" : `
     <button class="nav-link ${S.view === n.id ? "active" : ""}" data-action="nav" data-view="${n.id}" ${S.view === n.id ? 'aria-current="page"' : ""}>
       ${ic(n.icon)}${n.label}
@@ -1239,10 +1289,9 @@ function viewDashboard() {
   const recent = [...S.assets].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 5);
   const hello = `Welcome${S.me?.full_name ? `, ${esc(S.me.full_name.split(" ")[0])}` : ""}`;
 
-  const people = dashboardPeople();
+  if (curWs() === "people") return viewPeopleDashboard(hello);
   if (!S.assets.length) {
-    if (people && !canEdit()) return pageHead(hello, esc(fullName())) + people;
-    return pageHead(hello, esc(fullName())) + people + `<div class="card">
+    return pageHead(hello, esc(fullName())) + `<div class="card">
       ${emptyState("package", `<h2 class="h5 text-body">Start your asset register</h2>${canEdit() ? "Add items one by one, or fill in the Excel template to add many at once." : "No assets have been recorded yet."}`, addAssetBtn("Add an asset") + importBtn())}
     </div>`;
   }
@@ -1252,7 +1301,7 @@ function viewDashboard() {
         <div class="icon ${tone}">${ic(icon)}</div>
         <div class="min-w-0"><div class="value">${val}</div><div class="text-body-secondary small">${label}</div></div>
       </div></div></div>`;
-  return pageHead(hello, esc(fullName()), addAssetBtn()) + people + `
+  return pageHead(hello, esc(fullName()), addAssetBtn()) + `
     <div class="row g-3 mb-4">
       ${stat("package", "", units, units === active.length ? "Items held" : `Items held, in ${plural(active.length, "record")}`, "assets")}
       ${stat("banknote", "", wholeFmt.format(value), noValue ? `Recorded value · ${noValue} with no cost` : "Total recorded value")}
@@ -1482,7 +1531,7 @@ const isNumCol = (c) => isMoneyCol(c) || ["Quantity", "Items", "Records", "Came 
 const isDateVal = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const num2 = (n) => Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const num0 = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
-const reportOk = (r) => r.perm ? [].concat(r.perm).some(can) && !S.peopleUpgrade : !!S.assets.length || ASSET_PERMS.some(can);
+const reportOk = (r) => r.perm ? curWs() === "people" && [].concat(r.perm).some(can) && !S.peopleUpgrade : curWs() === "assets";
 function reportData() {
   if (!REPORTS[S.report] || !reportOk(REPORTS[S.report])) S.report = Object.keys(REPORTS).find((k) => reportOk(REPORTS[k])) || "register";
   const r = REPORTS[S.report], all = r.rows();
@@ -2085,20 +2134,21 @@ function activityItem(r, compact) {
       ${lines.length ? `<ul class="small text-body-secondary mb-0 ps-3 mt-1">${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}</div>
     <span class="small text-body-secondary text-nowrap">${when}</span></div>`;
 }
+const ACT_WS = { people: ["people", "app_settings", "members"], assets: ["assets", "borrowings", "maintenance", "lists", "app_settings", "members"] };
+const actTypes = () => Object.entries(ACT_TYPES).filter(([k]) => (!k || ACT_WS[curWs()].includes(k)) && (k !== "members" || isAdmin()));
 function viewActivity() {
   return pageHead("Activity", "Every change, who made it and when. Entries can't be edited or deleted.",
       `<button class="btn btn-outline-primary" data-action="export-activity">${ic("file-spreadsheet")}Download Excel</button>`) + `
     <div class="card mb-3"><div class="card-body"><div class="row g-2">
       <div class="col-12 col-md-8"><div class="input-group"><span class="input-group-text">${ic("search")}</span>
-        <input type="search" class="form-control" id="act-q" placeholder="Search by item, borrower or person" value="${esc(S.act.q)}" aria-label="Search the activity"></div></div>
-      <div class="col-12 col-md-4"><select class="form-select" id="act-type" aria-label="Type of change">${Object.entries(ACT_TYPES)
-        .filter(([k]) => k !== "members" || isAdmin()).map(([k, v]) => `<option value="${k}" ${S.act.type === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+        <input type="search" class="form-control" id="act-q" placeholder="${curWs() === "people" ? "Search by name or who made the change" : "Search by item, borrower or person"}" value="${esc(S.act.q)}" aria-label="Search the activity"></div></div>
+      <div class="col-12 col-md-4"><select class="form-select" id="act-type" aria-label="Type of change">${actTypes().map(([k, v]) => `<option value="${k}" ${S.act.type === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
     </div></div></div>
     <div id="act-out"></div>`;
 }
 function activityQuery(from, n) {
   let q = sb.from("activity_log").select("*").order("at", { ascending: false }).range(from, from + n - 1);
-  if (S.act.type) q = q.in("table_name", ACT_TABLES[S.act.type]);
+  q = q.in("table_name", S.act.type ? ACT_TABLES[S.act.type] : actTypes().filter(([k]) => k).flatMap(([k]) => ACT_TABLES[k]));
   const term = S.act.q.replace(/[,()%*"\\:]/g, " ").trim();
   if (term) q = q.or(`label.ilike.*${term}*,user_name.ilike.*${term}*,user_email.ilike.*${term}*`);
   return q;
@@ -2337,7 +2387,10 @@ const BOTTOM_ALL = [["dashboard", "layout-dashboard", "Home"], ["assets", "packa
 let BOTTOM_NAV = BOTTOM_ALL.slice(0, 4);
 function renderBottomNav(urgent) {
   const el = $("#bottom-nav"); if (!el) return;
-  BOTTOM_NAV = BOTTOM_ALL.filter(([, , , perm]) => !perm || ([].concat(perm).some(can) && !S.peopleUpgrade)).slice(0, 4);
+  BOTTOM_NAV = curWs() === "people"
+    ? [["dashboard", "layout-dashboard", "Home"], ["members", "users-round", "Members", "members"], ["outreach", "megaphone", "Outreach", ["outreach", "members"]],
+       ["analytics", "chart-pie", "Analytics", "analytics"], ["reports", "chart-column", "Reports", "reports"]].filter(([, , , perm]) => !perm || [].concat(perm).some(can)).slice(0, 4)
+    : [["dashboard", "layout-dashboard", "Home"], ["assets", "package", "Assets"], ["loans", "arrow-left-right", "Loans"], ["maintenance", "wrench", "Service"]];
   const inMain = BOTTOM_NAV.some(([v]) => v === S.view);
   el.innerHTML = BOTTOM_NAV.map(([v, icon, label]) => `<button type="button" class="${S.view === v ? "active" : ""}" data-action="nav" data-view="${v}" ${S.view === v ? 'aria-current="page"' : ""}>
       ${ic(icon)}<span>${label}</span>${v === "dashboard" && urgent ? `<span class="dot" aria-label="${urgent} urgent">${urgent}</span>` : ""}</button>`).join("")
@@ -3568,6 +3621,7 @@ async function peopleAction(action, el, id) {
     case "p-clear": S.pf = { tab: S.pf.tab, q: "", ministry: "", type: "", gender: "", cell: "", status: "Active", milestone: "" }; render(); return true;
     case "ot-tab": S.ot.tab = el.dataset.tab; S.ot.q = ""; S.ot.fu = ""; render(); return true;
     case "ot-clear": S.ot.q = ""; S.ot.fu = ""; S.ot.outreach = ""; render(); return true;
+    case "ot-open": S.ot.tab = el.dataset.tab; S.ot.q = ""; S.ot.fu = ""; S.view = "outreach"; render(); window.scrollTo(0, 0); return true;
     case "import-people": importPeopleDialog(); return true;
     case "dl-people-template": downloadPeopleTemplate(!!el.dataset.with); return true;
     case "run-people-import": await runPeopleImport(el); return true;
@@ -3633,10 +3687,10 @@ function hbars(rows, { total, fmt = (v) => v } = {}) {
 }
 function groupedBars(groups, series, { minWidth = 0 } = {}) {
   const max = Math.max(1, ...groups.flatMap((g) => g.values));
-  const nice = (() => { const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw || 1)); const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw) || mag * 10; return step; })();
+  const nice = (() => { const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw || 1)); const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw) || mag * 10; return Math.max(1, step); })();
   const top = Math.max(nice * Math.ceil(max / nice), nice);
   const ticks = []; for (let v = 0; v <= top; v += nice) ticks.push(v);
-  return `<div class="legend">${series.map((s, i) => `<span><i class="sw s${i + 1}"></i>${esc(s)}</span>`).join("")}</div>
+  return `${series.length > 1 ? `<div class="legend">${series.map((s, i) => `<span><i class="sw s${i + 1}"></i>${esc(s)}</span>`).join("")}</div>` : ""}
     <div class="cols-scroll"><div class="cols" style="min-width:${minWidth}px">
       <div class="cols-grid">${ticks.map((t) => `<div class="tick" style="bottom:${(t / top) * 100}%"><span>${t}</span></div>`).join("")}</div>
       ${groups.map((g) => `<div class="col-group"><div class="col-bars">${g.values.map((v, i) => `<span class="col-bar s${i + 1}" style="height:${(v / top) * 100}%"
@@ -3658,10 +3712,10 @@ function viewAnalytics() {
   const y = S.anYear, prev = String(Number(y) - 1);
   const years = [...new Set([String(new Date().getFullYear()), ...S.people.flatMap((p) => [p.joined_date, p.contacted_on, p.first_visit_date, p.became_member_on]).filter(Boolean).map((d) => d.slice(0, 4)),
     ...S.outreaches.map((o) => o.held_on.slice(0, 4)), ...S.borrowings.map((b) => (b.borrowed_on || "").slice(0, 4)).filter(Boolean)])].sort().reverse();
-  const head = pageHead("Analytics", `How ${esc(CFG.BRANCH_NAME)} is doing`, `<label class="d-flex align-items-center gap-2"><span class="text-body-secondary small">Year</span>
+  const head = pageHead(curWs() === "people" ? "Membership analytics" : "Asset analytics", `How ${esc(CFG.BRANCH_NAME)} is doing`, `<label class="d-flex align-items-center gap-2"><span class="text-body-secondary small">Year</span>
     <select class="form-select" id="an-year" style="width:auto">${years.map((v) => `<option ${v === y ? "selected" : ""}>${v}</option>`).join("")}</select></label>`);
   const blocks = [];
-  if (can("members") && !S.peopleUpgrade) {
+  if (curWs() === "people" && can("members") && !S.peopleUpgrade) {
     const act = activeMembers(), adults = act.filter((p) => catOf(p) === "Adult"), kids = act.filter((p) => catOf(p) === "Child");
     const joinedIn = (yy) => S.people.filter((p) => p.stage === "member" && inYear(p.joined_date || p.became_member_on, yy)).length;
     const nNew = joinedIn(y), nPrev = joinedIn(prev);
@@ -3715,24 +3769,99 @@ function viewAnalytics() {
       <tbody>${evs.map((o) => { const s = outreachStats(o); return `<tr><td><a href="#" class="text-decoration-none" data-action="open-outreach" data-id="${o.id}">${esc(o.title)}</a><div class="small text-body-secondary">${fmtDate(o.held_on)}</div></td>
         <td class="text-end">${s.reached}</td><td class="text-end">${s.accepted}</td><td class="text-end">${s.visitors}</td><td class="text-end">${s.members}</td></tr>`; }).join("")}</tbody></table></div>`
       : `<p class="text-body-secondary mb-0">No outreach events in ${y}.</p>`));
-    blocks.push(`<h2 class="h5 fw-bold mb-3">${ic("users-round")}People</h2><div class="row g-3 mb-4">${charts.join("")}</div>`);
-  } else if (S.peopleUpgrade && isAdmin()) blocks.push(peopleUpgradeNote());
-  if (S.assets.length) {
+    blocks.push(`<div class="row g-3 mb-4">${charts.join("")}</div>`);
+  } else if (curWs() === "people" && S.peopleUpgrade && isAdmin()) blocks.push(peopleUpgradeNote());
+  else if (curWs() === "people") blocks.push(`<div class="alert alert-info">${ic("info")} Membership analytics need access to the member register. Ask an admin.</div>`);
+  if (curWs() === "assets" && S.assets.length) {
     const held = S.assets.filter((a) => !GONE.includes(a.status));
     const loansY = S.borrowings.filter((b) => inYear(b.borrowed_on, y)), spentY = S.maintenance.filter((m) => inYear(m.service_date, y)).reduce((s, m) => s + Number(m.cost || 0), 0);
     const disposedY = S.assets.filter((a) => GONE.includes(a.status) && inYear(a.disposal_date, y));
     const byCat = [...S.categories.map((c) => ({ label: c.name, value: held.filter((a) => a.category_id === c.id).reduce((s, a) => s + (totalValue(a) || 0), 0) })),
       { label: "No category", value: held.filter((a) => !a.category_id).reduce((s, a) => s + (totalValue(a) || 0), 0) }].filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
-    blocks.push(`<h2 class="h5 fw-bold mb-3">${ic("package")}Assets</h2><div class="row g-3 mb-4">
+    blocks.push(`<div class="row g-3 mb-4">
       ${statTile("Items held", held.reduce((s, a) => s + qty(a), 0).toLocaleString(), plural(held.length, "record"), "package")}
       ${statTile("Total value", wholeFmt.format(held.reduce((s, a) => s + (totalValue(a) || 0), 0)), "", "banknote")}
       ${statTile(`Loans in ${y}`, loansY.length, `${loansY.reduce((s, b) => s + loanQty(b), 0)} items lent`, "arrow-left-right")}
       ${statTile(`Maintenance ${y}`, wholeFmt.format(spentY), `${S.maintenance.filter((m) => inYear(m.service_date, y)).length} jobs`, "wrench")}
       ${statTile(`Disposed ${y}`, disposedY.length, "", "archive")}
       ${statTile("Under repair", held.filter((a) => a.status === "Under repair").length, "", "wrench")}
-    </div>${byCat.length ? `<div class="row g-3 mb-4">${chartCard("banknote", "Value by category", `In ${CFG.CURRENCY}`, hbars(byCat, { fmt: (v) => wholeFmt.format(v) }), "col-lg-6")}</div>` : ""}`);
+    </div>${assetCharts(y, held, byCat)}`);
   }
   return head + (blocks.join("") || `<div class="card">${emptyState("chart-pie", "Nothing to show yet.")}</div>`);
+}
+
+function assetCharts(y, held, byCat) {
+  const charts = [];
+  const money0 = (v) => wholeFmt.format(v);
+  if (byCat.length) charts.push(chartCard("banknote", "Value by category", `In ${CFG.CURRENCY}, items still held`, hbars(byCat, { fmt: money0 })
+    + numbersTable(["Category", `Value (${CFG.CURRENCY})`], byCat.map((r) => [r.label, money0(r.value)]))));
+  const byLoc = [...S.locations.map((l) => ({ label: l.name, value: held.filter((a) => a.location_id === l.id).reduce((s, a) => s + qty(a), 0) })),
+    { label: "No location", value: held.filter((a) => !a.location_id).reduce((s, a) => s + qty(a), 0) }].filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
+  if (byLoc.length) charts.push(chartCard("map-pin", "Items by location", "Number of items held", hbars(byLoc.slice(0, 10))));
+  const byStatus = STATUSES.map((st) => ({ label: st, value: S.assets.filter((a) => a.status === st).reduce((s, a) => s + qty(a), 0) })).filter((r) => r.value);
+  const allUnits = byStatus.reduce((s, r) => s + r.value, 0);
+  if (byStatus.length) charts.push(chartCard("layers", "Items by status", "", hbars(byStatus, { total: allUnits })));
+  const byMin = [...S.ministries.map((m) => ({ label: m.name, value: held.filter((a) => a.ministry_id === m.id).reduce((s, a) => s + (totalValue(a) || 0), 0) }))]
+    .filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
+  if (byMin.length) charts.push(chartCard("users", "Value by ministry", `In ${CFG.CURRENCY}`, hbars(byMin.slice(0, 10), { fmt: money0 })));
+  const months = Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, "0")}`);
+  const mLabel = (m) => new Date(m + "-01T00:00").toLocaleDateString(undefined, { month: "short" });
+  const loansM = months.map((m) => ({ label: mLabel(m), values: [S.borrowings.filter((b) => inYear(b.borrowed_on, m)).length] }));
+  const spendM = months.map((m) => ({ label: mLabel(m), values: [Math.round(S.maintenance.filter((x) => inYear(x.service_date, m)).reduce((s, x) => s + Number(x.cost || 0), 0))] }));
+  charts.push(chartCard("arrow-left-right", `Loans per month, ${y}`, "Number of times items were lent", groupedBars(loansM, ["Loans"], { minWidth: 420 })
+    + numbersTable(["Month", "Loans"], loansM.map((m) => [m.label, m.values[0]]))));
+  charts.push(chartCard("wrench", `Maintenance spending, ${y}`, `In ${CFG.CURRENCY}`, groupedBars(spendM, ["Spent"], { minWidth: 420 })
+    + numbersTable(["Month", `Spent (${CFG.CURRENCY})`], spendM.map((m) => [m.label, m.values[0]]))));
+  const lentCount = Object.entries(S.borrowings.filter((b) => inYear(b.borrowed_on, y)).reduce((m, b) => { m[b.asset_id] = (m[b.asset_id] || 0) + 1; return m; }, {}))
+    .map(([id, value]) => ({ label: assetName(Number(id)), value })).sort((a, b) => b.value - a.value).slice(0, 8);
+  charts.push(chartCard("repeat", `Most borrowed, ${y}`, "", lentCount.length ? hbars(lentCount) : `<p class="text-body-secondary mb-0">Nothing lent in ${y}.</p>`));
+  const costBy = Object.entries(S.maintenance.filter((m) => inYear(m.service_date, y)).reduce((m, x) => { m[x.asset_id] = (m[x.asset_id] || 0) + Number(x.cost || 0); return m; }, {}))
+    .map(([id, value]) => ({ label: assetName(Number(id)), value })).filter((r) => r.value > 0).sort((a, b) => b.value - a.value).slice(0, 8);
+  charts.push(chartCard("banknote", `Costliest to maintain, ${y}`, `In ${CFG.CURRENCY}`, costBy.length ? hbars(costBy, { fmt: money0 }) : `<p class="text-body-secondary mb-0">No maintenance costs in ${y}.</p>`));
+  return `<div class="row g-3 mb-4">${charts.join("")}</div>`;
+}
+function viewPeopleDashboard(hello) {
+  const head = (act = "") => pageHead(hello, esc(fullName()), act);
+  if (S.peopleUpgrade) return head() + peopleUpgradeNote();
+  const act = can("members_edit") ? `<button class="btn btn-primary" data-action="add-member">${ic("user-plus")}Add member</button>`
+    : can("outreach") ? `<button class="btn btn-primary" data-action="add-contact">${ic("plus")}Record someone reached</button>` : "";
+  const members = S.people.filter((p) => p.stage === "member");
+  if (can("members") && !members.length && can("members_edit")) {
+    return head(act) + dashboardPeople() + `<div class="card">${emptyState("users-round", `<h2 class="h5 text-body">Start your member register</h2>Import the responses from your Google Form, or add members one by one.`,
+      `<button class="btn btn-primary" data-action="import-people">${ic("file-up")}Import from Excel</button><button class="btn btn-outline-primary" data-action="add-member">${ic("user-plus")}Add a member</button>`)}</div>`;
+  }
+  const due = followUpsDue().sort((a, b) => (a.next_follow_up || "0000").localeCompare(b.next_follow_up || "0000"));
+  const recent = [...S.people].filter((p) => can("members") || p.stage !== "member").sort((a, b) => (b.created_at || "").localeCompare(a.created_at || "")).slice(0, 6);
+  const next = [...S.outreaches].filter((o) => o.held_on >= today()).sort((a, b) => a.held_on.localeCompare(b.held_on))[0];
+  const last = S.outreaches.filter((o) => o.held_on < today()).sort((a, b) => b.held_on.localeCompare(a.held_on))[0];
+  return head(act) + dashboardPeople() + `
+    <div class="row g-4">
+      <div class="col-lg-7"><div class="card h-100">
+        <div class="card-header">${ic("calendar-check")}<span class="me-auto">Follow-ups due</span>
+          ${due.length ? `<span class="badge text-bg-danger rounded-pill">${due.length}</span>` : ""}
+          <button class="btn btn-sm btn-outline-primary ms-2" data-action="ot-open" data-tab="follow">See all</button></div>
+        ${due.length ? `<div class="list-group list-group-flush">${due.slice(0, 6).map((p) => `<div class="list-group-item d-flex gap-3 align-items-center">
+            ${avatar(p)}<a href="#" class="min-w-0 flex-grow-1 text-decoration-none text-body" data-action="open-person" data-id="${p.id}">
+              <span class="fw-bold d-block text-truncate">${esc(pShort(p))}</span>
+              <span class="small ${p.next_follow_up && daysUntil(p.next_follow_up) < 0 ? "text-danger" : "text-body-secondary"}">${STAGE[p.stage].label} · ${p.next_follow_up
+                ? (daysUntil(p.next_follow_up) < 0 ? `${plural(-daysUntil(p.next_follow_up), "day")} late` : "today") : "not contacted yet"}${p.follow_up_by ? ` · ${esc(p.follow_up_by)}` : ""}</span></a>
+            ${pCanEdit(p) ? `<button class="btn btn-sm btn-outline-primary btn-icon flex-none" data-action="log-followup" data-id="${p.id}" aria-label="Log follow-up with ${esc(pShort(p))}" title="Log follow-up">${ic("check")}</button>` : ""}
+          </div>`).join("")}</div>`
+          : `<div class="card-body"><div class="alert alert-success mb-0 d-flex gap-2">${ic("circle-check")}<div><b>All caught up.</b> Nobody is due for follow-up today.</div></div></div>`}
+      </div></div>
+      <div class="col-lg-5 d-flex flex-column gap-4">
+        ${next || last ? `<div class="card"><div class="card-header">${ic("megaphone")}<span class="me-auto">Outreach</span>
+            <button class="btn btn-sm btn-outline-primary" data-action="ot-open" data-tab="events">Events</button></div>
+          <div class="list-group list-group-flush">${[next && ["Next", next], last && ["Last", last]].filter(Boolean).map(([k, o]) => { const st = outreachStats(o); return `
+            <button class="list-group-item list-group-item-action d-flex gap-3 align-items-center" data-action="open-outreach" data-id="${o.id}">
+              <span class="date-chip"><b>${new Date(o.held_on + "T00:00").getDate()}</b>${new Date(o.held_on + "T00:00").toLocaleDateString(undefined, { month: "short" })}</span>
+              <span class="min-w-0"><span class="small text-body-secondary d-block">${k}</span><span class="fw-bold d-block text-truncate">${esc(o.title)}</span>
+              ${k === "Last" ? `<span class="small text-body-secondary">${st.reached} reached · ${st.accepted} accepted Christ</span>` : ""}</span></button>`; }).join("")}</div></div>` : ""}
+        <div class="card flex-grow-1"><div class="card-header">${ic("history")}<span class="me-auto">Recently added</span>
+          ${can("members") ? `<button class="btn btn-sm btn-outline-primary" data-action="nav" data-view="members">See all</button>` : ""}</div>
+          ${recent.length ? `<div class="list-group list-group-flush">${recent.map(personRow).join("")}</div>` : `<div class="card-body text-body-secondary">Nobody recorded yet.</div>`}</div>
+      </div>
+    </div>`;
 }
 
 /* ----- Dashboard: people at a glance ----- */
@@ -4797,7 +4926,7 @@ document.addEventListener("click", async (e) => {
   const member = () => S.members.find((m) => m.id === Number(id));
   try {
     switch (action) {
-      case "nav": S.view = el.dataset.view; closeMenu(); if (modalOpen) closeModal(); render(); window.scrollTo(0, 0); break;
+      case "nav": S.view = el.dataset.view; if (VIEW_WS[S.view] && VIEW_WS[S.view] !== curWs()) setWs(VIEW_WS[S.view]); closeMenu(); if (modalOpen) closeModal(); render(); window.scrollTo(0, 0); break;
       case "auth-tab": {
         document.querySelectorAll("[data-action=auth-tab]").forEach((b) => b.classList.toggle("active", b === el));
         $("#signin-form").hidden = el.dataset.tab !== "signin"; $("#signup-form").hidden = el.dataset.tab !== "signup";
@@ -4929,6 +5058,7 @@ document.addEventListener("click", async (e) => {
         const { error } = await sb.from("members").delete().eq("id", m.id); if (error) throw error;
         await refresh(); toast("User removed"); break;
       }
+      case "set-ws": setWs(el.dataset.ws); closeMenu(); if (modalOpen) closeModal(); render(); window.scrollTo(0, 0); break;
       default: await peopleAction(action, el, id); break;
       case "logout": {
         const waiting = outbox().length;
