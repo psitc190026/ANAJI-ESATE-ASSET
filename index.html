@@ -991,7 +991,7 @@ const ACTION_PERMS = {
 const OFFLINE_FORMS = new Set(["asset", "loan", "return", "service", "find-tag", "person", "followup", "visit", "outreach"]);
 const ONLINE_ACTIONS = new Set(["lbl-tags", "push-on", "push-off", "push-test", "reminders-now", "split-asset", "delete-asset", "delete-service", "delete-item", "open-import", "run-import", "invite-user",
   "share-invite", "edit-user", "set-password", "toggle-user", "remove-user", "add-plan", "edit-plan", "toggle-plan", "delete-plan", "export-activity", "more-activity",
-  "import-people", "run-people-import", "delete-person", "delete-outreach"]);
+  "import-people", "run-people-import", "delete-person", "delete-outreach", "clear-data"]);
 document.head.insertAdjacentHTML("beforeend", `<style>${[...ONLINE_ACTIONS].map((a) => `body.is-offline [data-action="${a}"]`).join(",")}{opacity:.45}</style>`);
 let syncing = false;
 async function syncOutbox() {
@@ -2025,6 +2025,14 @@ function viewSettings() {
         </div>
       </div>
 
+      ${isAdmin() ? `<div class="card border-danger-subtle mb-4 danger-card">
+        <div class="card-header text-danger">${ic("triangle-alert")}Clear data and start again <span class="badge text-bg-secondary ms-auto">Admins only</span></div>
+        <div class="card-body">
+          <p class="mb-3">Removes records from the app for everyone, for example after testing or to start a new register.
+            Users, church details and notification settings are kept, so nobody is locked out. <b>This cannot be undone.</b></p>
+          <button class="btn btn-outline-danger" data-action="clear-data">${ic("trash-2")}Clear data…</button>
+        </div></div>` : ""}
+
       <div class="card">
         <div class="card-header">${ic("info")}About</div>
         <div class="card-body small text-body-secondary">
@@ -2034,9 +2042,80 @@ function viewSettings() {
     </div>`;
 }
 
+/* ----- Admins: clear data and start again ----- */
+function clearDataForm() {
+  const people = S.people.length, hasPeople = !S.peopleUpgrade && (can("members") || can("outreach"));
+  const units = S.assets.length, lists = S.categories.length + S.locations.length + S.ministries.length;
+  const box = (name, title, sub, checked = true, extra = "") => `<label class="perm-item mb-2">
+    <input class="form-check-input" type="checkbox" name="${name}" ${checked ? "checked" : ""} ${extra}>
+    <span class="min-w-0"><span class="d-block fw-bold">${title}</span><span class="d-block small text-body-secondary">${sub}</span></span></label>`;
+  openModal(`${ic("triangle-alert")}Clear data`, `
+    <form data-form="clear-data" novalidate>
+      <div class="alert alert-warning d-flex gap-2">${ic("download")}<div><b>First, download a copy.</b> Once cleared, records can't be brought back.
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          ${units ? `<button type="button" class="btn btn-sm btn-outline-dark" data-action="dl-template" data-with="1">${ic("download")}All assets (Excel)</button>` : ""}
+          ${people ? `<button type="button" class="btn btn-sm btn-outline-dark" data-action="dl-people-template" data-with="1">${ic("download")}All members (Excel)</button>` : ""}
+          ${!units && !people ? `<span class="small">There are no assets or members to download.</span>` : ""}</div></div></div>
+      <span class="form-label fw-bold d-block">What to clear</span>
+      ${box("assets", "Assets, loans and maintenance", `${plural(units, "item record")}, ${plural(S.borrowings.length, "loan")}, ${plural(S.maintenance.length, "maintenance record")}, ${plural(S.plans.length, "schedule")} and their photos`)}
+      <div class="ms-4">${box("lists", "Also the lists", `${plural(lists, "category, location and ministry", "categories, locations and ministries")}`)}</div>
+      ${hasPeople ? box("people", "Members, visitors and outreach", `${plural(people, "person", "people")}, ${plural(S.outreaches.length, "outreach event")}, ${plural(S.followups.length, "follow-up")} and their photos`) : ""}
+      ${box("history", "The change history", "Every recorded change. One entry saying who cleared the data is always kept.")}
+      <div class="small text-body-secondary mb-3 d-flex gap-2">${ic("info")}<span>Always kept: users and their access, church details, daily reminders and notification settings.</span></div>
+      <label class="form-label fw-bold" for="clr_word">Type <code>DELETE</code> to confirm</label>
+      <input class="form-control" id="clr_word" name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <div class="alert alert-danger mt-3 mb-0 js-error" hidden></div>
+      <div class="d-flex justify-content-end gap-2 mt-4 form-foot">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-danger" type="submit" id="clr_go" disabled>${ic("trash-2")}Clear selected data</button></div>
+    </form>`);
+  syncClearForm();
+}
+function syncClearForm() {
+  const f = document.querySelector('#modal form[data-form="clear-data"]'); if (!f) return;
+  const a = f.elements.assets.checked;
+  f.elements.lists.disabled = !a; if (!a) f.elements.lists.checked = false;
+  const any = ["assets", "people", "history"].some((k) => f.elements[k]?.checked);
+  $("#clr_go").disabled = !(any && f.elements.confirm.value.trim() === "DELETE");
+}
+async function removeAllFiles(bucket, known) {
+  const names = new Set(known.filter(Boolean));
+  try {
+    for (let offset = 0; offset < 20000; offset += 1000) {
+      const { data, error } = await sb.storage.from(bucket).list("", { limit: 1000, offset });
+      if (error || !data?.length) break;
+      data.forEach((f) => f.name && f.id !== null && names.add(f.name));
+      if (data.length < 1000) break;
+    }
+  } catch {}
+  const list = [...names];
+  for (let i = 0; i < list.length; i += 100) { try { await sb.storage.from(bucket).remove(list.slice(i, i + 100)); } catch {} }
+  return list.length;
+}
+const ADMIN_FORMS = {};
+ADMIN_FORMS["clear-data"] = async (form) => {
+  const f = form.elements;
+  if (f.confirm.value.trim() !== "DELETE") throw new Error("Type DELETE (in capital letters) to confirm.");
+  const pick = { assets: f.assets.checked, lists: f.lists.checked, people: !!f.people?.checked, history: f.history.checked };
+  const assetPhotos = S.assets.map((a) => a.photo_path), peoplePhotos = S.people.map((p) => p.photo_path);
+  const { data, error } = await sb.rpc("admin_clear_data", { p_assets: pick.assets, p_lists: pick.lists, p_people: pick.people, p_history: pick.history, p_confirm: "DELETE" });
+  if (error) {
+    if (/admin_clear_data|schema cache|does not exist/i.test(error.message || "")) throw new Error("The database needs one more upgrade first: run upgrade-reset.sql in Supabase (see the README), then try again.");
+    throw error;
+  }
+  if (pick.assets) await removeAllFiles(BUCKET, assetPhotos);
+  if (pick.people) await removeAllFiles(PEOPLE_BUCKET, peoplePhotos);
+  setOutbox([]); setFailed([]); S.idMap = {}; store.del(KEYS.idmap);
+  S.filters = { q: "", category: "", location: "", ministry: "", status: "" };
+  S.pf = { tab: "all", q: "", ministry: "", type: "", gender: "", cell: "", status: "Active", milestone: "" };
+  S.ot = { tab: "follow", q: "", outreach: "", fu: "" }; S.act = { rows: [], type: "", q: "", done: false, loading: false };
+  S.view = "dashboard";
+  return { msg: `Cleared: ${(data?.cleared || []).join("; ")}` };
+};
+
 /* ----- Activity: the change history ----- */
 const ACT_TYPES = { "": "All changes", assets: "Items", borrowings: "Borrowing", maintenance: "Maintenance and schedules", lists: "Lists", people: "Members and outreach", app_settings: "Church details", members: "Users" };
-const ACT_TABLES = { assets: ["assets"], borrowings: ["borrowings"], maintenance: ["maintenance", "maintenance_plans"], lists: ["categories", "locations", "ministries"], people: ["people", "outreaches", "followups"], app_settings: ["app_settings"], members: ["members"] };
+const ACT_TABLES = { assets: ["assets"], borrowings: ["borrowings"], maintenance: ["maintenance", "maintenance_plans"], lists: ["categories", "locations", "ministries"], people: ["people", "outreaches", "followups"], app_settings: ["app_settings", "reset"], members: ["members"] };
 const ACT_INFO = {
   assets: { icon: "package", insert: "added", update: "edited", delete: "deleted" },
   borrowings: { icon: "arrow-left-right", insert: "lent", update: "updated the loan of", delete: "deleted the loan of" },
@@ -2047,6 +2126,7 @@ const ACT_INFO = {
   ministries: { icon: "users", insert: "added the ministry", update: "renamed the ministry", delete: "removed the ministry" },
   members: { icon: "shield-check", insert: "invited", update: "changed access for", delete: "removed" },
   app_settings: { icon: "building-2", insert: "set up", update: "changed", delete: "removed" },
+  reset: { icon: "trash-2", insert: "cleared", update: "cleared", delete: "cleared" },
   people: { icon: "user-round", insert: "added", update: "updated", delete: "deleted" },
   outreaches: { icon: "megaphone", insert: "created the outreach", update: "edited the outreach", delete: "deleted the outreach" },
   followups: { icon: "calendar-check", insert: "logged a follow-up with", update: "edited a follow-up with", delete: "deleted a follow-up with" }
@@ -4802,7 +4882,7 @@ const FORMS = {
   }
 };
 
-Object.assign(FORMS, PEOPLE_FORMS);
+Object.assign(FORMS, PEOPLE_FORMS, ADMIN_FORMS);
 document.addEventListener("submit", async (e) => {
   const form = e.target.closest("[data-form]"); if (!form) return;
   e.preventDefault();
@@ -4842,6 +4922,7 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "f-q") { S.filters.q = e.target.value; renderAssetResults(); }
   if (e.target.id === "rep-q") { S.repQ = e.target.value; renderReport(); }
   if (e.target.id === "pf-q") { S.pf.q = e.target.value; renderPeopleResults(); }
+  if (e.target.closest?.('form[data-form="clear-data"]')) syncClearForm();
   if (e.target.id === "ot-q") { S.ot.q = e.target.value; renderOutreachResults(); }
   if (e.target.closest?.('form[data-form="person"]')) syncPersonForm();
   if (e.target.closest?.('form[data-form="asset"]')) syncAssetForm();
@@ -4871,6 +4952,7 @@ document.addEventListener("change", (e) => {
   if (pmap[e.target.id]) { S.pf[pmap[e.target.id]] = e.target.value; renderPeopleResults(); }
   if (e.target.id === "ot-outreach" || e.target.id === "ot-fu") { S.ot[e.target.id === "ot-fu" ? "fu" : "outreach"] = e.target.value; renderOutreachResults(); }
   if (e.target.id === "an-year") { S.anYear = e.target.value; render(); }
+  if (e.target.closest?.('form[data-form="clear-data"]')) syncClearForm();
   if (e.target.closest?.('form[data-form="person"]')) syncPersonForm();
   if (e.target.id === "people-file" && e.target.files[0]) {
     const el = $("#people-preview");
@@ -5058,6 +5140,7 @@ document.addEventListener("click", async (e) => {
         const { error } = await sb.from("members").delete().eq("id", m.id); if (error) throw error;
         await refresh(); toast("User removed"); break;
       }
+      case "clear-data": if (isAdmin()) clearDataForm(); break;
       case "set-ws": setWs(el.dataset.ws); closeMenu(); if (modalOpen) closeModal(); render(); window.scrollTo(0, 0); break;
       default: await peopleAction(action, el, id); break;
       case "logout": {
