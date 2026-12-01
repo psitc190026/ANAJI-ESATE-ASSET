@@ -294,6 +294,52 @@ body.ws-people .ws-assets-only, body.ws-assets .ws-people-only, body:not(.has-fa
   .steps .t { display: none; } .step-mobile { display: flex; } .step-title { display: none; }
   .step-foot .btn { flex: 1 1 auto; } .step-foot .ms-auto { display: none; }
 }
+.fbar { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin-top: .75rem; padding-top: .75rem; border-top: 1px dashed var(--bs-border-color); }
+.fbar-chips { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; flex: 1 1 auto; min-width: 0; }
+.fbar-label { font-size: .8rem; font-weight: 700; color: var(--bs-secondary-color); display: inline-flex; gap: .3rem; align-items: center; }
+.f-chip { display: inline-flex; align-items: center; gap: .3rem; max-width: 100%; border: 1px solid color-mix(in srgb, var(--brand-text) 45%, transparent); background: var(--brand-tint);
+  color: var(--brand-text); border-radius: 99px; padding: .2rem .5rem .2rem .7rem; font-size: .85rem; font-weight: 600; }
+.f-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-chip .ic { width: .95rem; height: .95rem; opacity: .75; }
+.f-chip:hover, .f-chip:focus-visible { background: var(--brand-text); color: var(--bs-body-bg); }
+.fbar-clear { margin-left: auto; white-space: nowrap; }
+@media (max-width: 575.98px) { .fbar-clear { width: 100%; } }
+.bday-chip { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid color-mix(in srgb, #f2c94c 60%, var(--bs-border-color)); background: var(--bs-body-bg);
+  color: var(--bs-body-color); border-radius: 99px; padding: .25rem .75rem; font-size: .875rem; font-weight: 600; }
+.bday-chip:hover { background: var(--bs-tertiary-bg); }
+.bday-chip .bday-when { font-weight: 400; color: var(--bs-secondary-color); }
+.bday-chip.today .bday-when { color: var(--bs-warning-text-emphasis); font-weight: 700; }
+.teen-alert { background: var(--brand-tint); border: 1px solid color-mix(in srgb, var(--brand-text) 35%, transparent); color: var(--bs-body-color); }
+.teen-alert > .ic { color: var(--brand-text); }
+@media (max-width: 575.98px) { .teen-alert .btn, .teen-btns { width: 100%; } .teen-btns .btn { flex: 1; } }
+/* Gallery */
+.celeb-card { border-color: color-mix(in srgb, #f2c94c 70%, var(--bs-border-color)); background: color-mix(in srgb, #f2c94c 9%, var(--bs-body-bg)); }
+.celeb-row { display: flex; gap: .75rem; overflow-x: auto; padding-bottom: .4rem; scroll-snap-type: x proximity; }
+.celeb { flex: 0 0 9.5rem; scroll-snap-align: start; text-align: center; background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); border-radius: .9rem; padding: .9rem .6rem; }
+.celeb.today { border-color: #d4a514; box-shadow: 0 0 0 2px color-mix(in srgb, #f2c94c 55%, transparent); }
+.celeb.past { opacity: .7; }
+.celeb-photo { position: relative; border: 0; background: none; padding: 0; margin: 0 auto .5rem; display: block; width: 76px; height: 76px; }
+.celeb-img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font-size: 1.5rem; font-weight: 700; }
+.celeb-cake { position: absolute; right: -4px; bottom: -2px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #f2c94c; color: #3d2f00; border: 2px solid var(--bs-body-bg); }
+.celeb-cake .ic { width: 15px; height: 15px; }
+.celeb-name { font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.celeb-when { font-size: .875rem; color: var(--bs-body-color); }
+.celeb.today .celeb-when { color: var(--bs-warning-text-emphasis); font-weight: 700; }
+.celeb-age { font-size: .8rem; color: var(--bs-secondary-color); }
+.gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; }
+.gal-tile { display: flex; flex-direction: column; text-align: left; border: 0; background: none; padding: 0; color: inherit; min-width: 0; }
+.gal-frame { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: .9rem; overflow: hidden; background: var(--bs-tertiary-bg); margin-bottom: .45rem; }
+.gal-img { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: clamp(1.8rem, 6vw, 2.6rem); font-weight: 700; letter-spacing: .02em; transition: transform .2s; }
+.gal-ini { background: var(--brand-tint); color: var(--brand-text); }
+.gal-ini.f { background: #fde7ef; color: #9d2457; } .gal-ini.m { background: #e3eefc; color: #0c4a9a; }
+[data-bs-theme="dark"] .gal-ini.f { background: #4a2233; color: #f5b6cf; } [data-bs-theme="dark"] .gal-ini.m { background: #1c3352; color: #a9cbf5; }
+.gal-tile:hover .gal-img { transform: scale(1.04); }
+.gal-tile:focus-visible .gal-frame { outline: 3px solid var(--brand-text); outline-offset: 2px; }
+.gal-badge { position: absolute; left: .4rem; top: .4rem; display: inline-flex; gap: .25rem; align-items: center; background: #f2c94c; color: #3d2f00; font-size: .75rem; font-weight: 700; border-radius: 99px; padding: .15rem .5rem; }
+.gal-badge .ic { width: .9rem; height: .9rem; }
+.gal-name { font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.gal-sub { font-size: .8rem; color: var(--bs-secondary-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 575.98px) { .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } .celeb { flex-basis: 8.25rem; } }
 .pager { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; }
 .pager-info { color: var(--bs-secondary-color); }
 .pager-info b { color: var(--bs-body-color); }
@@ -626,7 +672,7 @@ body.ws-people .ws-assets-only, body.ws-assets .ws-people-only, body:not(.has-fa
    Church Asset Manager
    Icons: Lucide (https://lucide.dev), ISC licence
    ===================================================== */
-const ICONS = {"award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\"/><circle cx=\"12\" cy=\"8\" r=\"6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","layout-dashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","arrow-left-right":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>","wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>","log-out":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","calendar-check":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>","notebook-text":"<path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M9.5 8h5\"/><path d=\"M9.5 12H16\"/><path d=\"M9.5 16H14\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","file-up":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 12v6\"/><path d=\"m15 15-3-3-3 3\"/>","file-spreadsheet":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","key-round":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","user-x":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"17\" x2=\"22\" y1=\"8\" y2=\"13\"/><line x1=\"22\" x2=\"17\" y1=\"8\" y2=\"13\"/>","user-check":"<path d=\"m16 11 2 2 4-4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","building-2":"<path d=\"M10 12h4\"/><path d=\"M10 8h4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\"/><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>","palette":"<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","circle-user":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>","funnel":"<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","package-open":"<path d=\"M12 22v-9\"/><path d=\"M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z\"/><path d=\"M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13\"/><path d=\"M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","ban":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M4.929 4.929 19.07 19.071\"/>","circle-plus":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>","split":"<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/>","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","repeat":"<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","wifi-off":"<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>","cloud-off":"<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/><path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/><path d=\"m2 2 20 20\"/>","cloud-upload":"<path d=\"M12 13v8\"/><path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"m8 17 4-4 4 4\"/>","calendar":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","scan-line":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","columns-3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/>","file-down":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","users-round":"<path d=\"M18 21a8 8 0 0 0-16 0\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\"/>","megaphone":"<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>","chart-pie":"<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"/><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"/>","cake":"<path d=\"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8\"/><path d=\"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1\"/><path d=\"M2 21h20\"/><path d=\"M7 8v3\"/><path d=\"M12 8v3\"/><path d=\"M17 8v3\"/><path d=\"M7 4h.01\"/><path d=\"M12 4h.01\"/><path d=\"M17 4h.01\"/>","church":"<path d=\"M10 9h4\"/><path d=\"M12 7v5\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9\"/><path d=\"M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14\"/>","heart-handshake":"<path d=\"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762\"/>","droplets":"<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/><path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","trending-up":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","baby":"<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\"/><path d=\"M15 12h.01\"/><path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\"/><path d=\"M9 12h.01\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>","home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","chart-no-axes-combined":"<path d=\"M12 16v5\"/><path d=\"M16 14.639V21\"/><path d=\"M20 10.656V21\"/><path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\"/><path d=\"M4 18.463V21\"/><path d=\"M8 14.656V21\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","map-pinned":"<path d=\"M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 01-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0112 0\"/><path d=\"M4.474 15h-.197a1 1 0 00-.969.753l-1.097 4.35a1.5 1.5 0 001.444 1.898L20.344 22a1.5 1.5 0 001.446-1.897l-1.098-4.35a1 1 0 00-.969-.753h-.197\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>"};
+const ICONS = {"images":"<path d=\"m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16\"/><path d=\"M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2\"/><circle cx=\"13\" cy=\"7\" r=\"1\" fill=\"currentColor\"/><rect x=\"8\" y=\"2\" width=\"14\" height=\"14\" rx=\"2\"/>","award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\"/><circle cx=\"12\" cy=\"8\" r=\"6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","layout-dashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","arrow-left-right":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>","wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>","log-out":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","calendar-check":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>","notebook-text":"<path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M9.5 8h5\"/><path d=\"M9.5 12H16\"/><path d=\"M9.5 16H14\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","file-up":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 12v6\"/><path d=\"m15 15-3-3-3 3\"/>","file-spreadsheet":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","key-round":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","user-x":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"17\" x2=\"22\" y1=\"8\" y2=\"13\"/><line x1=\"22\" x2=\"17\" y1=\"8\" y2=\"13\"/>","user-check":"<path d=\"m16 11 2 2 4-4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","building-2":"<path d=\"M10 12h4\"/><path d=\"M10 8h4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\"/><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>","palette":"<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","circle-user":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>","funnel":"<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","package-open":"<path d=\"M12 22v-9\"/><path d=\"M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z\"/><path d=\"M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13\"/><path d=\"M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","ban":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M4.929 4.929 19.07 19.071\"/>","circle-plus":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>","split":"<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/>","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","repeat":"<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","wifi-off":"<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>","cloud-off":"<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/><path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/><path d=\"m2 2 20 20\"/>","cloud-upload":"<path d=\"M12 13v8\"/><path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"m8 17 4-4 4 4\"/>","calendar":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","scan-line":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","columns-3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/>","file-down":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","users-round":"<path d=\"M18 21a8 8 0 0 0-16 0\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\"/>","megaphone":"<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>","chart-pie":"<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"/><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"/>","cake":"<path d=\"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8\"/><path d=\"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1\"/><path d=\"M2 21h20\"/><path d=\"M7 8v3\"/><path d=\"M12 8v3\"/><path d=\"M17 8v3\"/><path d=\"M7 4h.01\"/><path d=\"M12 4h.01\"/><path d=\"M17 4h.01\"/>","church":"<path d=\"M10 9h4\"/><path d=\"M12 7v5\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9\"/><path d=\"M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14\"/>","heart-handshake":"<path d=\"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762\"/>","droplets":"<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/><path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","trending-up":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","baby":"<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\"/><path d=\"M15 12h.01\"/><path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\"/><path d=\"M9 12h.01\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>","home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","chart-no-axes-combined":"<path d=\"M12 16v5\"/><path d=\"M16 14.639V21\"/><path d=\"M20 10.656V21\"/><path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\"/><path d=\"M4 18.463V21\"/><path d=\"M8 14.656V21\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","map-pinned":"<path d=\"M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 01-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0112 0\"/><path d=\"M4.474 15h-.197a1 1 0 00-.969.753l-1.097 4.35a1.5 1.5 0 001.444 1.898L20.344 22a1.5 1.5 0 001.446-1.897l-1.098-4.35a1 1 0 00-.969-.753h-.197\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>"};
 const ic = (name, cls = "") =>
   `<svg class="ic ${cls}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 document.querySelectorAll("[data-icon]").forEach((el) => {
@@ -694,6 +740,7 @@ const NAV = [
   { id: "loans", label: "Borrowing", icon: "arrow-left-right", ws: "assets" },
   { id: "maintenance", label: "Maintenance", icon: "wrench", ws: "assets" },
   { id: "members", label: "Members", icon: "users-round", perm: "members", ws: "people" },
+  { id: "gallery", label: "Gallery", icon: "images", perm: "members", ws: "people" },
   { id: "outreach", label: "Outreach", icon: "megaphone", perm: ["outreach", "members"], ws: "people" },
   { id: "reports", label: "Reports", icon: "chart-column", perm: "reports" },
   { id: "analytics", label: "Analytics", icon: "chart-pie", perm: "analytics" },
@@ -1038,7 +1085,7 @@ const ACTION_PERMS = {
   "add-visitor": ["outreach", "members_edit"], "add-contact": ["outreach", "members_edit"], "add-outreach": ["outreach", "members_edit"],
   "edit-outreach": ["outreach", "members_edit"], "delete-outreach": ["outreach", "members_edit"], "log-followup": ["outreach", "members_edit"],
   "make-visitor": ["outreach", "members_edit"], "edit-person": ["outreach", "members_edit"], "delete-person": ["outreach", "members_edit"],
-  "p-report": ["reports"], "nav-report": ["reports"]
+  "p-report": ["reports"], "nav-report": ["reports"], "teen-edit": ["members_edit"], "teen-move": ["members_edit"], "teen-move-all": ["members_edit"]
 };
 const OFFLINE_FORMS = new Set(["asset", "loan", "return", "service", "find-tag", "person", "followup", "visit", "outreach"]);
 const ONLINE_ACTIONS = new Set(["lbl-tags", "push-on", "push-off", "push-test", "reminders-now", "split-asset", "delete-asset", "delete-service", "delete-item", "open-import", "run-import", "invite-user",
@@ -1138,7 +1185,7 @@ async function init() {
   const linked = Number(new URLSearchParams(location.search).get("a"));
   if (linked) { S.pendingAsset = linked; S.view = "assets"; S.ws = "assets"; history.replaceState(null, "", location.pathname); }
   const want = new URLSearchParams(location.search).get("view");
-  if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings", "members", "outreach", "analytics"].includes(want)) {
+  if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings", "members", "outreach", "analytics", "gallery"].includes(want)) {
     S.view = want; if (VIEW_WS[want]) S.ws = VIEW_WS[want]; history.replaceState(null, "", location.pathname);
   }
   navigator.serviceWorker?.addEventListener("message", (e) => {
@@ -1298,10 +1345,11 @@ function render() {
     ul.scrollLeft += a.getBoundingClientRect().left - ul.getBoundingClientRect().left - 12;
   }));
   const views = { dashboard: viewDashboard, assets: viewAssets, loans: viewLoans, maintenance: viewMaintenance, reports: viewReports, lists: viewLists, users: viewUsers, settings: viewSettings, activity: viewActivity,
-    members: viewMembers, outreach: viewOutreach, analytics: viewAnalytics };
+    members: viewMembers, outreach: viewOutreach, analytics: viewAnalytics, gallery: viewGallery };
   $("#view").innerHTML = (views[S.view] || viewDashboard)();
   if (S.view === "assets") renderAssetResults();
   if (S.view === "members") renderPeopleResults();
+  if (S.view === "gallery") renderGalleryResults();
   if (S.view === "outreach") renderOutreachResults();
   if (S.view === "reports") { renderColPanel(); renderReport(); }
   if (S.view === "activity") loadActivity(true);
@@ -1401,7 +1449,7 @@ function viewAssets() {
       <div class="col-6 col-lg-3"><select class="form-select" id="f-location" aria-label="Location">${options(S.locations, Number(f.location) || null, "All locations")}</select></div>
       <div class="col-6 col-lg-3"><select class="form-select" id="f-ministry" aria-label="Ministry">${options(S.ministries, Number(f.ministry) || null, "All ministries")}</select></div>
       <div class="col-6 col-lg-3"><select class="form-select" id="f-status" aria-label="Status"><option value="">All statuses</option>${plainOptions(STATUSES, f.status)}</select></div>
-    </div></div></div></div></div>
+    </div></div></div><div class="fbar" id="asset-fbar" hidden></div></div></div>
     <div id="asset-results"></div>`;
 }
 function filteredAssets() {
@@ -1415,6 +1463,8 @@ function filteredAssets() {
 }
 function renderAssetResults() {
   const el = $("#asset-results"); if (!el) return;
+  { const f = S.filters; filterBar("asset-fbar", "assets", [["q", qChip(f.q)], ["category", f.category && nameOf(S.categories, Number(f.category))],
+    ["location", f.location && nameOf(S.locations, Number(f.location))], ["ministry", f.ministry && nameOf(S.ministries, Number(f.ministry))], ["status", f.status && `Status: ${f.status}`]]); }
   const list = filteredAssets();
   if (!S.assets.length) { el.innerHTML = `<div class="card">${emptyState("package", "No assets yet.", addAssetBtn("Add your first asset") + importBtn())}</div>`; return; }
   if (!list.length) { el.innerHTML = `<div class="card">${emptyState("funnel", "No assets match these filters.", `<button class="btn btn-outline-primary" data-action="clear-filters">${ic("x")}Clear filters</button>`)}</div>`; return; }
@@ -1438,8 +1488,11 @@ function renderAssetResults() {
 const PAGE_SIZES = [10, 25, 50, 100];
 const PAGE_KEY = "cam-page-size";
 S.pages = {};
+const GRID_SIZES = [24, 48, 96];
+const sizesFor = (key) => (key === "gallery" ? GRID_SIZES : PAGE_SIZES);
 function pageSlice(key, list, sig = "") {
-  let size = 10; try { size = Number(localStorage.getItem(PAGE_KEY)) || 10; } catch {}
+  const grid = key === "gallery";
+  let size = grid ? 24 : 10; try { size = Number(localStorage.getItem(PAGE_KEY + (grid ? "-grid" : ""))) || size; } catch {}
   const st = S.pages[key] || (S.pages[key] = { page: 1, size });
   if (st.sig !== sig) { st.sig = sig; st.page = 1; }
   if (S.printAll) return { rows: list, from: list.length ? 1 : 0, to: list.length, total: list.length, page: 1, pages: 1, size: list.length, key };
@@ -1459,11 +1512,11 @@ function pageNums(p, n) {
 }
 function pager(pg, noun, extra = "") {
   const info = `<span class="pager-info">Showing <b>${pg.from}</b> to <b>${pg.to}</b> of <b>${pg.total}</b> ${esc(noun)}</span>`;
-  if (pg.total <= PAGE_SIZES[0]) return `<div class="pager">${info}${extra ? `<div class="pager-ctrl">${extra}</div>` : ""}</div>`;
+  if (pg.total <= sizesFor(pg.key)[0]) return `<div class="pager">${info}${extra ? `<div class="pager-ctrl">${extra}</div>` : ""}</div>`;
   const btn = (page, label, attrs = "") => `<button type="button" class="page-link" data-action="page" data-pager="${pg.key}" data-page="${page}" ${attrs}>${label}</button>`;
   return `<div class="pager no-print">${info}
     <div class="pager-ctrl">${extra}
-      <select class="form-select form-select-sm pager-size" data-pager="${pg.key}" aria-label="Rows per page">${PAGE_SIZES.map((n) => `<option value="${n}" ${n === pg.size ? "selected" : ""}>${n} per page</option>`).join("")}</select>
+      <select class="form-select form-select-sm pager-size" data-pager="${pg.key}" aria-label="Rows per page">${sizesFor(pg.key).map((n) => `<option value="${n}" ${n === pg.size ? "selected" : ""}>${n} per page</option>`).join("")}</select>
       ${pg.pages > 1 ? `<nav aria-label="Pages"><ul class="pagination pagination-sm mb-0">
         <li class="page-item ${pg.page === 1 ? "disabled" : ""}">${btn(pg.page - 1, ic("chevron-left"), `aria-label="Previous page" ${pg.page === 1 ? "disabled" : ""}`)}</li>
         <li class="page-item disabled d-sm-none"><span class="page-link px-3 text-body">Page ${pg.page} of ${pg.pages}</span></li>
@@ -1472,7 +1525,25 @@ function pager(pg, noun, extra = "") {
         <li class="page-item ${pg.page === pg.pages ? "disabled" : ""}">${btn(pg.page + 1, ic("chevron-right"), `aria-label="Next page" ${pg.page === pg.pages ? "disabled" : ""}`)}</li>
       </ul></nav>` : ""}</div></div>`;
 }
-const PAGERS = { assets: () => renderAssetResults(), members: () => renderPeopleResults(), ot: () => renderOutreachResults(), report: () => renderReport(), loans: () => render() };
+const PAGERS = { assets: () => renderAssetResults(), members: () => renderPeopleResults(), ot: () => renderOutreachResults(), report: () => renderReport(), loans: () => render(), gallery: () => renderGalleryResults() };
+
+/* ----- "Filtered by" bar with a Clear all filters button ----- */
+function filterBar(id, scope, chips) {
+  const el = $("#" + id); if (!el) return;
+  chips = chips.filter(([, label]) => label);
+  el.hidden = !chips.length;
+  el.innerHTML = chips.length ? `<div class="fbar-chips"><span class="fbar-label">${ic("funnel")}Filtered by</span>
+      ${chips.map(([k, label]) => `<button type="button" class="f-chip" data-action="rm-filter" data-scope="${scope}" data-key="${k}" title="Remove this filter" aria-label="Remove filter: ${esc(label)}"><span>${esc(label)}</span>${ic("x")}</button>`).join("")}</div>
+    <button type="button" class="btn btn-sm btn-outline-danger fbar-clear" data-action="clear-all-filters" data-scope="${scope}">${ic("x")}Clear all filters</button>` : "";
+}
+const A0 = { q: "", category: "", location: "", ministry: "", status: "" };
+const FILTER_SCOPES = {
+  assets: { get: () => S.filters, def: A0, reset: () => (S.filters = { ...A0 }) },
+  members: { get: () => S.pf, def: () => PF0, reset: () => (S.pf = { ...PF0 }) },
+  ot: { get: () => S.ot, def: { q: "", fu: "", outreach: "" }, reset: () => Object.assign(S.ot, { q: "", fu: "", outreach: "" }) },
+  gallery: { get: () => S.gal, def: () => G0, reset: () => (S.gal = { ...G0, bd: S.gal.bd }) }
+};
+const qChip = (q) => (q.trim() ? `Search: “${q.trim()}”` : "");
 
 /* ----- Borrowing ----- */
 function viewLoans() {
@@ -2471,7 +2542,7 @@ async function renderPushCard() {
   if (!$("#push-body")) return;
   const when = status.enabled ? `once a day at <b>${timeText(utcToLocal(status.send_hour, status.send_minute))}</b>` : "";
   const what = `<p class="text-body-secondary">You'll get one short summary ${when || "a day"}, only when something needs attention:
-    maintenance due or overdue, and loans due back or overdue.</p>`;
+    maintenance due or overdue, loans due back or overdue${can("members") ? ", and children in the register who have turned 13" : ""}.</p>`;
   const notOnYet = !status.enabled ? `<div class="alert alert-warning small d-flex gap-2">${ic("info")}<div>Daily reminders haven't been switched on yet.${isAdmin() ? " Set them up in <b>Daily reminders</b> below." : " Ask an admin to switch them on."}</div></div>` : "";
   const msgs = {
     "ios-install": `<div class="alert alert-info d-flex gap-2 mb-0">${ic("info")}<div>On iPhone and iPad, notifications work once the app is on your Home Screen.
@@ -2495,6 +2566,9 @@ async function renderPushCard() {
         <label class="form-check-label" for="pp-m">Maintenance due and overdue</label></div>
       <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pp-l" data-push-pref="notify_loans" ${r.notify_loans !== false ? "checked" : ""}>
         <label class="form-check-label" for="pp-l">Loans due back and overdue</label></div>
+      ${can("members") ? ("notify_members" in r ? `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pp-t" data-push-pref="notify_members" ${r.notify_members !== false ? "checked" : ""}>
+        <label class="form-check-label" for="pp-t">Children who have turned 13 (to move to the ${esc(YOUTH())})</label></div>`
+        : `<div class="small text-body-secondary mt-1">${ic("info")} Children who have turned 13 are included.${isAdmin() ? " Run <b>upgrade-notify-members.sql</b> to get an on/off switch for them." : ""}</div>`) : ""}
     </div>
     <div class="d-flex flex-wrap gap-2">
       <button class="btn btn-outline-primary" data-action="push-test">${ic("send")}Send a test</button>
@@ -3419,7 +3493,7 @@ function describeFilter(f) {
 }
 const MILESTONES = {
   "": "Any", "no-water": "Not water baptised", "no-hs": "No Holy Ghost baptism", "no-comm": "Not communicant",
-  "no-ded": "Children not dedicated", "no-phone": "No phone number", "bday-month": "Birthday this month", "new-year": `Joined in ${new Date().getFullYear()}`
+  "no-ded": "Children not dedicated", "teen": "Children aged 13 or over", "no-phone": "No phone number", "bday-month": "Birthday this month", "new-year": `Joined in ${new Date().getFullYear()}`
 };
 function filteredPeople(f = S.pf) {
   const q = f.q.trim().toLowerCase(), month = today().slice(5, 7), year = today().slice(0, 4);
@@ -3433,7 +3507,7 @@ function filteredPeople(f = S.pf) {
     && (!f.title || (TITLE_GROUPS[f.title] ? TITLE_GROUPS[f.title].includes(p.title) : f.title === "-" ? !p.title : p.title === f.title))
     && (!f.cell || p.home_cell === f.cell)
     && ({ "": true, "no-water": p.water_baptism !== true, "no-hs": p.holy_spirit_baptism !== true, "no-comm": p.communicant !== true,
-          "no-ded": catOf(p) === "Child" && p.dedicated !== true, "no-phone": !p.phone,
+          "no-ded": catOf(p) === "Child" && p.dedicated !== true, "teen": isTeenChild(p), "no-phone": !p.phone,
           "bday-month": !!p.date_of_birth && !p.dob_estimated && p.date_of_birth.slice(5, 7) === month,
           "new-year": (p.joined_date || p.became_member_on || "").startsWith(year) }[f.milestone] ?? true))
     .sort((a, b) => pShort(a).localeCompare(pShort(b)));
@@ -3455,8 +3529,9 @@ function viewMembers() {
        <button class="btn btn-primary needs-members-edit" data-action="add-member">${ic("user-plus")}Add member</button>`) + `
     ${bdays.length ? `<div class="card mb-3 bday-card"><div class="card-body py-2 d-flex flex-wrap align-items-center gap-2">
       <span class="fw-bold me-1">${ic("cake")}Birthdays this week</span>
-      ${bdays.map(({ p, d }) => `<button class="btn btn-sm btn-light border" data-action="open-person" data-id="${p.id}">${esc(pShort(p))}
-        <span class="text-body-secondary">· ${d === 0 ? "today" : d === 1 ? "tomorrow" : birthdayText(p)}</span></button>`).join("")}</div></div>` : ""}
+      ${bdays.map(({ p, d }) => `<button class="bday-chip ${d === 0 ? "today" : ""}" data-action="open-person" data-id="${p.id}">${esc(pShort(p))}
+        <span class="bday-when">· ${d === 0 ? "today" : d === 1 ? "tomorrow" : birthdayText(p)}</span></button>`).join("")}</div></div>` : ""}
+    ${teenAlert()}
     <ul class="nav nav-pills mb-3 gap-1">${tab("all", "All", act.length)}${tab("adults", "Adults", adults)}${tab("children", "Children", kids)}</ul>
     <div class="card mb-3"><div class="card-body"><div class="row g-2">
       <div class="col-12 col-xl-4"><div class="d-flex gap-2"><div class="input-group">
@@ -3477,11 +3552,16 @@ function viewMembers() {
         <div class="col-6 col-md-3"><select class="form-select" id="pf-status" aria-label="Status"><option value="">Any status</option>${plainOptions(P.status, f.status)}</select></div>
         <div class="col-6 col-md-3"><select class="form-select" id="pf-milestone" aria-label="Milestone">${Object.entries(MILESTONES).map(([k, v]) => `<option value="${k}" ${f.milestone === k ? "selected" : ""}>${k ? v : "Any milestone"}</option>`).join("")}</select></div>
       </div></div>
-    </div></div></div>
+    </div><div class="fbar" id="people-fbar" hidden></div></div></div>
     <div id="people-results"></div>`;
 }
+const TITLE_LABEL = { officers: "Officers", ministers: "Ministers", "-": "No title recorded" };
 function renderPeopleResults() {
   const el = $("#people-results"); if (!el) return;
+  { const f = S.pf; filterBar("people-fbar", "members", [["tab", { adults: "Adults", children: "Children" }[f.tab]], ["q", qChip(f.q)],
+    ["title", f.title && (TITLE_LABEL[f.title] || f.title)], ["ministry", f.ministry && (f.ministry === "-" ? "No ministry set" : f.ministry)],
+    ["type", f.type], ["gender", { Male: "Men", Female: "Women" }[f.gender]], ["cell", f.cell && `Home cell: ${f.cell}`],
+    ["status", f.status !== "Active" && (f.status ? `Status: ${f.status}` : "Any status")], ["milestone", f.milestone && MILESTONES[f.milestone]]]); }
   const all = S.people.filter((p) => p.stage === "member"), list = filteredPeople();
   if (!all.length) {
     el.innerHTML = `<div class="card">${emptyState("users-round", `<h2 class="h5 text-body">Start your member register</h2>${can("members_edit")
@@ -3533,12 +3613,13 @@ function viewOutreach() {
         <input type="search" class="form-control" id="ot-q" placeholder="Search name, phone, area…" value="${esc(t.q)}" aria-label="Search"></div></div>
       ${t.tab === "contacts" ? `<div class="col-6 col-md-4"><select class="form-select" id="ot-outreach" aria-label="Outreach event"><option value="">All events</option>${S.outreaches.map((o) => `<option value="${o.id}" ${Number(t.outreach) === o.id ? "selected" : ""}>${esc(o.title)}</option>`).join("")}</select></div>` : ""}
       <div class="col-6 col-md-3"><select class="form-select" id="ot-fu" aria-label="Follow-up status"><option value="">Any follow-up status</option>${plainOptions(P.followUp, t.fu)}</select></div>
-    </div></div></div>` : ""}
+    </div><div class="fbar" id="ot-fbar" hidden></div></div></div>` : ""}
     <div id="ot-results"></div>`;
 }
 function renderOutreachResults() {
   const el = $("#ot-results"); if (!el) return;
   const t = S.ot, q = t.q.trim().toLowerCase();
+  filterBar("ot-fbar", "ot", [["q", qChip(t.q)], ["outreach", t.tab === "contacts" && t.outreach && outreachById(t.outreach)?.title], ["fu", t.fu && `Follow-up: ${t.fu}`]]);
   const canAdd = can("outreach") || can("members_edit");
   if (t.tab === "events") {
     if (!S.outreaches.length) { el.innerHTML = `<div class="card">${emptyState("megaphone", "No outreach events yet.<br>Create one for each evangelism day, crusade or visit, then record the people you meet there.", canAdd ? `<button class="btn btn-primary" data-action="add-outreach">${ic("plus")}New outreach event</button>` : "")}</div>`; return; }
@@ -3919,6 +4000,14 @@ async function peopleAction(action, el, id) {
     case "p-step": stepMove(el.closest("form"), 0, Number(el.dataset.step)); return true;
     case "p-tab": S.pf.tab = el.dataset.tab; render(); return true;
     case "p-clear": S.pf = { ...PF0, tab: S.pf.tab }; render(); return true;
+    case "rm-filter": { const sc = FILTER_SCOPES[el.dataset.scope]; if (!sc) return true; const def = typeof sc.def === "function" ? sc.def() : sc.def; sc.get()[el.dataset.key] = def[el.dataset.key] ?? ""; render(); return true; }
+    case "clear-all-filters": FILTER_SCOPES[el.dataset.scope]?.reset(); render(); return true;
+    case "gal-bd": S.gal.bd = el.dataset.bd; render(); return true;
+    case "gal-nophoto": S.gal = { ...G0, bd: S.gal.bd, photo: "no" }; render(); return true;
+    case "teens": teensDialog(); return true;
+    case "teen-edit": teenForm(id); return true;
+    case "teen-move": moveTeens([Number(id)]); return true;
+    case "teen-move-all": moveTeens(turned13().map((p) => p.id)); return true;
     case "ot-tab": S.ot.tab = el.dataset.tab; S.ot.q = ""; S.ot.fu = ""; render(); return true;
     case "ot-clear": S.ot.q = ""; S.ot.fu = ""; S.ot.outreach = ""; render(); return true;
     case "ot-open": S.ot.tab = el.dataset.tab; S.ot.q = ""; S.ot.fu = ""; S.view = "outreach"; render(); window.scrollTo(0, 0); return true;
@@ -4165,6 +4254,132 @@ function viewPeopleDashboard(hello) {
     </div>`;
 }
 
+/* ----- Children who have turned 13 ----- */
+const YOUTH = () => P.ministries.find((m) => /youth/i.test(m)) || "Youth Ministry";
+const isTeenChild = (p) => catOf(p) === "Child" && (ageOf(p) ?? 0) >= 13;
+const turned13 = () => activeMembers().filter(isTeenChild).sort((a, b) => (a.date_of_birth || "").localeCompare(b.date_of_birth || ""));
+const turned13On = (p) => { const [y, m, d] = p.date_of_birth.split("-"); return `${Number(y) + 13}-${m}-${m === "02" && d === "29" ? "28" : d}`; };
+function teenAlert() {
+  if (!can("members")) return "";
+  const t = turned13(); if (!t.length) return "";
+  const one = t.length === 1;
+  return `<div class="alert teen-alert d-flex flex-wrap gap-2 align-items-center mb-3" role="status">${ic("sparkles")}
+    <div class="flex-grow-1" style="min-width:12rem"><b>${one ? `${esc(pShort(t[0]))} has turned 13.` : `${t.length} children have turned 13.`}</b>
+      Update ${one ? "their" : "their"} details (baptism and others) and move ${one ? "them" : "them"} to the ${esc(YOUTH())}.</div>
+    <button class="btn btn-sm btn-primary text-nowrap" data-action="teens">${ic("arrow-right")}Review${one ? "" : ` all ${t.length}`}</button></div>`;
+}
+function teensDialog() {
+  const t = turned13(), edit = can("members_edit");
+  if (!t.length) { openModal(`${ic("sparkles")}Turned 13`, emptyState("circle-check", "All done. No children aged 13 or over are left in the children's register.")); return; }
+  openModal(`${ic("sparkles")}Children who have turned 13`, `
+    <p class="text-body-secondary">At 13 they move from the children's register to the ${esc(YOUTH())}.
+      ${edit ? `<b>Update details</b> opens their record on the church life step so you can check baptism and the rest. <b>Move</b> only changes their ministry and registration category.` : "Ask someone who can edit the register to update them."}</p>
+    <div class="list-group mb-3">${t.map((p) => `<div class="list-group-item d-flex flex-wrap gap-3 align-items-center py-3">${avatar(p)}
+      <div class="flex-grow-1" style="min-width:12rem"><a href="#" class="fw-bold text-decoration-none" data-action="open-person" data-id="${p.id}">${esc(pName(p))}</a>
+        <div class="small text-body-secondary">${p.dob_estimated ? "Estimated age" : `Turned 13 on ${fmtDate(turned13On(p))}`} · now ${ageText(p)} · ${esc(p.ministry || "No ministry set")}</div>
+        <div class="d-flex flex-wrap gap-1 mt-1">${badge(p.water_baptism === true ? "success" : "secondary", p.water_baptism === true ? "Water baptised" : "Not water baptised")}
+          ${badge(p.holy_spirit_baptism === true ? "success" : "secondary", p.holy_spirit_baptism === true ? "Holy Ghost baptism" : "No Holy Ghost baptism")}</div></div>
+      ${edit ? `<div class="d-flex gap-2 teen-btns"><button class="btn btn-sm btn-primary" data-action="teen-edit" data-id="${p.id}">${ic("pencil")}Update details</button>
+        <button class="btn btn-sm btn-outline-primary" data-action="teen-move" data-id="${p.id}">Move</button></div>` : ""}</div>`).join("")}</div>
+    ${edit && t.length > 1 ? `<button class="btn btn-outline-primary w-100" data-action="teen-move-all">${ic("users-round")}Move all ${t.length} to the ${esc(YOUTH())}</button>` : ""}`);
+}
+function teenForm(id) {
+  const p = personById(id); if (!p) return;
+  personForm({ ...p, category: "Adult", ministry: YOUTH() }, "member");
+  const form = document.querySelector('#modal form.stepper'); if (!form) return;
+  form.querySelector(".stepper-head").insertAdjacentHTML("afterend", `<div class="alert alert-info small d-flex gap-2">${ic("sparkles")}<div>${esc(p.first_name)} is now ${ageText(p)}.
+    Registration is set to <b>Adult</b> and ministry to <b>${esc(YOUTH())}</b>. Check baptism and the other steps, then save. Their parent and dedication details are kept.</div></div>`);
+  goStep(form, 4);
+}
+async function moveTeens(ids) {
+  let queued = false, moved = 0;
+  try {
+    for (const id of ids) {
+      const p = personById(id); if (!p) continue;
+      const rec = { category: "Adult", ministry: YOUTH(), updated_at: new Date().toISOString() };
+      const r = await save({ kind: "update", table: "people", id: p.id, rec, label: `Move ${pShort(p)} to the ${YOUTH()}` }, () => Object.assign(p, rec));
+      queued = queued || r.queued; moved++;
+    }
+  } catch (err) { toast(friendlyError(err)); }
+  if (moved) toast(queued ? QUEUED_MSG : moved === 1 ? `${pShort(personById(ids[0]))} moved to the ${YOUTH()}` : `${moved} moved to the ${YOUTH()}`);
+  render();
+  if (turned13().length) teensDialog(); else closeModal();
+}
+
+/* ----- Gallery: photos (or initials) and birthday celebrants ----- */
+const G0 = { q: "", tab: "all", photo: "", ministry: "", bd: "week" };
+S.gal = { ...G0 };
+function galPhoto(p, cls) {
+  const url = pPhoto(p), tone = p.gender === "Female" ? "f" : p.gender === "Male" ? "m" : "";
+  const ini = `<span class="${cls} gal-ini ${tone}" aria-hidden="true">${esc(pInitials(p))}</span>`;
+  return url ? `<img class="${cls}" src="${url}" alt="" loading="lazy" onerror="this.outerHTML=this.nextElementSibling.innerHTML"><template>${ini}</template>` : ini;
+}
+function celebrants(mode) {
+  if (mode === "week") return birthdaysWithin(7).map((x) => ({ ...x, past: false }));
+  const m = today().slice(5, 7), td = Number(today().slice(8, 10));
+  return activeMembers().filter((p) => p.date_of_birth && !p.dob_estimated && p.date_of_birth.slice(5, 7) === m)
+    .map((p) => { const day = Number(p.date_of_birth.slice(8, 10)); return { p, d: nextBirthday(p), day, past: day < td }; })
+    .sort((a, b) => a.day - b.day);
+}
+function viewGallery() {
+  if (S.peopleUpgrade) return pageHead("Gallery", "") + peopleUpgradeNote();
+  const g = S.gal, all = activeMembers(), withP = all.filter((p) => p.photo_path).length;
+  const cel = celebrants(g.bd), noDob = all.filter((p) => !p.date_of_birth || p.dob_estimated).length;
+  const month = new Date(today() + "T00:00").toLocaleDateString(undefined, { month: "long" });
+  const seg = (k, label) => `<button type="button" class="btn btn-sm ${g.bd === k ? "btn-primary" : "btn-outline-primary"}" data-action="gal-bd" data-bd="${k}" aria-pressed="${g.bd === k}">${label}</button>`;
+  const card = ({ p, d, past }) => {
+    const age = ageOf(p), turns = age === null ? "" : past ? `Turned ${age}` : d === 0 ? `${age} today` : `Turns ${age + 1}`;
+    const when = d === 0 ? "Today" : d === 1 ? "Tomorrow" : birthdayText(p);
+    return `<div class="celeb ${d === 0 ? "today" : ""} ${past ? "past" : ""}">
+      <button type="button" class="celeb-photo" data-action="open-person" data-id="${p.id}" aria-label="Open ${esc(pShort(p))}">${galPhoto(p, "celeb-img")}${d === 0 ? `<span class="celeb-cake">${ic("cake")}</span>` : ""}</button>
+      <div class="celeb-name">${esc(pShort(p))}</div>
+      <div class="celeb-when">${when}</div>${turns ? `<div class="celeb-age">${turns}</div>` : ""}
+      ${!past && d <= 7 ? waPerson(p, birthdayMsg(p), "btn btn-sm btn-outline-success mt-2") : ""}</div>`;
+  };
+  return pageHead("Gallery", `${plural(all.length, "member")} · ${withP} with a photo`,
+      all.length - withP && can("members_edit") ? `<button class="btn btn-outline-primary" data-action="gal-nophoto">${ic("image")}${all.length - withP} without a photo</button>` : "") + `
+    ${teenAlert()}
+    <section class="card mb-4 celeb-card"><div class="card-body">
+      <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
+        <h2 class="h5 mb-0 d-flex align-items-center gap-2">${ic("cake")}Birthday celebrants</h2>
+        <div class="btn-group" role="group" aria-label="Which birthdays">${seg("week", "Next 7 days")}${seg("month", `All of ${month}`)}</div></div>
+      ${cel.length ? `<div class="celeb-row">${cel.map(card).join("")}</div>`
+        : `<p class="text-body-secondary mb-0">No birthdays ${g.bd === "week" ? "in the next 7 days" : `in ${month}`}.</p>`}
+      ${noDob ? `<div class="small text-body-secondary mt-3">${plural(noDob, "member")} ${noDob === 1 ? "has" : "have"} no exact date of birth recorded, so ${noDob === 1 ? "their birthday" : "their birthdays"} can't show here.</div>` : ""}
+    </div></section>
+    <div class="card mb-3"><div class="card-body"><div class="row g-2">
+      <div class="col-12 col-lg-5"><div class="input-group"><span class="input-group-text">${ic("search")}</span>
+        <input type="search" class="form-control" id="gal-q" placeholder="Search name or home cell" value="${esc(g.q)}" aria-label="Search the gallery"></div></div>
+      <div class="col-6 col-sm-4 col-lg-2"><select class="form-select" id="gal-tab" aria-label="Adults or children">${[["all", "Everyone"], ["adults", "Adults"], ["children", "Children"]].map(([v, l]) => `<option value="${v}" ${g.tab === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div class="col-6 col-sm-4 col-lg-2"><select class="form-select" id="gal-photo" aria-label="Photo">${[["", "Any photo"], ["yes", "With a photo"], ["no", "Without a photo"]].map(([v, l]) => `<option value="${v}" ${g.photo === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div class="col-12 col-sm-4 col-lg-3"><select class="form-select" id="gal-ministry" aria-label="Ministry"><option value="">All ministries</option>${plainOptions(P.ministries, g.ministry)}</select></div>
+    </div><div class="fbar" id="gal-fbar" hidden></div></div></div>
+    <div id="gal-results"></div>`;
+}
+function galleryList(g = S.gal) {
+  const q = g.q.trim().toLowerCase();
+  return activeMembers().filter((p) => (g.tab === "all" || catOf(p) === (g.tab === "children" ? "Child" : "Adult"))
+    && (!g.photo || (g.photo === "yes") === !!p.photo_path) && (!g.ministry || p.ministry === g.ministry)
+    && (!q || [pName(p), p.home_cell].some((v) => (v || "").toLowerCase().includes(q))))
+    .sort((a, b) => pShort(a).localeCompare(pShort(b)));
+}
+function renderGalleryResults() {
+  const el = $("#gal-results"); if (!el) return;
+  const g = S.gal;
+  filterBar("gal-fbar", "gallery", [["q", qChip(g.q)], ["tab", { adults: "Adults", children: "Children" }[g.tab]],
+    ["photo", { yes: "With a photo", no: "Without a photo" }[g.photo]], ["ministry", g.ministry]]);
+  if (!activeMembers().length) { el.innerHTML = `<div class="card">${emptyState("images", "No members yet. Add members, with a photo if you have one, and they'll appear here.")}</div>`; return; }
+  const list = galleryList();
+  if (!list.length) { el.innerHTML = `<div class="card">${emptyState("funnel", "Nobody matches these filters.", `<button class="btn btn-outline-primary" data-action="clear-all-filters" data-scope="gallery">${ic("x")}Clear all filters</button>`)}</div>`; return; }
+  const { bd, ...sig } = g, pg = pageSlice("gallery", list, JSON.stringify(sig));
+  el.innerHTML = `<div class="card"><div class="card-body"><div class="gal-grid">${pg.rows.map((p) => { const nb = nextBirthday(p); return `
+    <button type="button" class="gal-tile" data-action="open-person" data-id="${p.id}">
+      <span class="gal-frame">${galPhoto(p, "gal-img")}${nb === 0 ? `<span class="gal-badge">${ic("cake")}Birthday</span>` : ""}</span>
+      <span class="gal-name">${esc(pName(p, true))}</span>
+      <span class="gal-sub">${esc(p.ministry || catOf(p))}</span></button>`; }).join("")}</div></div>
+    <div class="card-footer bg-body small">${pager(pg, list.length === activeMembers().length ? "members" : "members (filtered)")}</div></div>`;
+}
+
 /* ----- Dashboard: people at a glance ----- */
 function dashboardPeople() {
   if (!(can("members") || can("outreach")) || S.peopleUpgrade) return "";
@@ -4180,7 +4395,8 @@ function dashboardPeople() {
       ${tile("calendar-check", due.length ? "red" : "", due.length, "Follow-ups due", "outreach")}
     </div>
     ${bd.length ? `<div class="card mb-4 bday-card"><div class="card-body py-2 d-flex flex-wrap align-items-center gap-2"><span class="fw-bold me-1">${ic("cake")}Birthdays this week</span>
-      ${bd.map(({ p, d }) => `<button class="btn btn-sm btn-light border" data-action="open-person" data-id="${p.id}">${esc(pShort(p))} <span class="text-body-secondary">· ${d === 0 ? "today" : d === 1 ? "tomorrow" : birthdayText(p)}</span></button>`).join("")}</div></div>` : ""}`;
+      ${bd.map(({ p, d }) => `<button class="bday-chip ${d === 0 ? "today" : ""}" data-action="open-person" data-id="${p.id}">${esc(pShort(p))} <span class="bday-when">· ${d === 0 ? "today" : d === 1 ? "tomorrow" : birthdayText(p)}</span></button>`).join("")}</div></div>` : ""}
+    ${teenAlert()}`;
 }
 
 /* ----- Hover tooltip for charts ----- */
@@ -5152,6 +5368,7 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "f-q") { S.filters.q = e.target.value; renderAssetResults(); }
   if (e.target.id === "rep-q") { S.repQ = e.target.value; renderReport(); }
   if (e.target.id === "pf-q") { S.pf.q = e.target.value; renderPeopleResults(); }
+  if (e.target.id === "gal-q") { S.gal.q = e.target.value; renderGalleryResults(); }
   if (e.target.closest?.('form[data-form="clear-data"]')) syncClearForm();
   if (e.target.id === "ot-q") { S.ot.q = e.target.value; renderOutreachResults(); }
   if (e.target.closest?.('form[data-form="person"]')) syncPersonForm();
@@ -5180,13 +5397,18 @@ document.addEventListener("change", (e) => {
   if (e.target.id === "l_item") syncLoanForm();
   const pmap = { "pf-ministry": "ministry", "pf-type": "type", "pf-gender": "gender", "pf-cell": "cell", "pf-status": "status", "pf-milestone": "milestone", "pf-title": "title" };
   if (pmap[e.target.id]) { S.pf[pmap[e.target.id]] = e.target.value; renderPeopleResults(); }
+  const gmap = { "gal-tab": "tab", "gal-photo": "photo", "gal-ministry": "ministry" };
+  if (gmap[e.target.id]) { S.gal[gmap[e.target.id]] = e.target.value; renderGalleryResults(); }
   if (e.target.id === "ot-outreach" || e.target.id === "ot-fu") { S.ot[e.target.id === "ot-fu" ? "fu" : "outreach"] = e.target.value; renderOutreachResults(); }
   if (e.target.id === "an-year") { S.anYear = e.target.value; render(); }
   if (e.target.closest?.('form[data-form="clear-data"]')) syncClearForm();
   if (e.target.classList?.contains("pager-size")) {
     const size = Number(e.target.value), key = e.target.dataset.pager;
-    try { localStorage.setItem(PAGE_KEY, size); } catch {}
-    Object.values(S.pages).forEach((st) => { st.size = size; st.page = 1; });
+    if (key === "gallery") { try { localStorage.setItem(PAGE_KEY + "-grid", size); } catch {} Object.assign(S.pages.gallery, { size, page: 1 }); }
+    else {
+      try { localStorage.setItem(PAGE_KEY, size); } catch {}
+      Object.entries(S.pages).forEach(([k, st]) => { if (k !== "gallery") { st.size = size; st.page = 1; } });
+    }
     PAGERS[key]?.();
   }
   if (e.target.closest?.('form[data-form="person"]')) syncPersonForm();
