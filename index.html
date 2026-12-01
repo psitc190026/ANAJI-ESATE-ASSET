@@ -1692,27 +1692,27 @@ function viewMaintenance() {
 
 /* ----- Reports ----- */
 const REPORTS = {
-  register: { title: "Asset register", rows: () => S.assets.map((a) => ({
+  register: { noun: "Asset records", title: "Asset register", rows: () => S.assets.map((a) => ({
     "Asset tag": a.asset_tag || "", "Name": a.name, "Quantity": qty(a), "Category": nameOf(S.categories, a.category_id),
     "Location": nameOf(S.locations, a.location_id), "Ministry": nameOf(S.ministries, a.ministry_id),
     "Status": a.status, "Condition": a.condition, "Serial number": a.serial_number || "",
     "Purchase date": a.purchase_date || "", [`Cost per item (${CFG.CURRENCY})`]: a.cost === null ? "" : Number(a.cost),
     [`Total value (${CFG.CURRENCY})`]: totalValue(a) === null ? "" : totalValue(a)
   })) },
-  ministry: { title: "Assets by ministry", rows: () => groupBy("ministry_id", S.ministries, "Ministry") },
-  location: { title: "Assets by location", rows: () => groupBy("location_id", S.locations, "Location") },
-  loans: { title: "Borrowing history", rows: () => S.borrowings.map((b) => ({
+  ministry: { noun: "Ministries", title: "Assets by ministry", rows: () => groupBy("ministry_id", S.ministries, "Ministry") },
+  location: { noun: "Locations", title: "Assets by location", rows: () => groupBy("location_id", S.locations, "Location") },
+  loans: { noun: "Loans", title: "Borrowing history", rows: () => S.borrowings.map((b) => ({
     "Item": assetName(b.asset_id), "Quantity": loanQty(b), "Borrower": b.borrower_name, "Phone": b.borrower_phone || "",
     "Purpose": b.purpose || "", "Borrowed": b.borrowed_on, "Due back": b.due_on || "", "Returned": b.returned_on || "Not yet",
     "Came back": b.returned_on ? (b.returned_quantity ?? loanQty(b)) : ""
   })) },
-  disposals: { title: "Disposals and write-offs", rows: () => S.assets.filter((a) => ["Disposed", "Lost"].includes(a.status))
+  disposals: { noun: "Items", title: "Disposals and write-offs", rows: () => S.assets.filter((a) => ["Disposed", "Lost"].includes(a.status))
     .sort((x, y) => (y.disposal_date || "").localeCompare(x.disposal_date || "")).map((a) => ({
     "Date": a.disposal_date || "", "Item": a.name, "Asset tag": a.asset_tag || "", "Quantity": qty(a), "Status": a.status,
     "How": a.disposal_method || "", "Reason": a.disposal_reason || "", "Approved by": a.disposal_approved_by || "",
     [`Amount received (${CFG.CURRENCY})`]: a.disposal_amount ?? "", [`Total value (${CFG.CURRENCY})`]: totalValue(a) ?? ""
   })) },
-  maintenance: { title: "Maintenance costs", rows: () => S.maintenance.map((m) => ({
+  maintenance: { noun: "Services", title: "Maintenance costs", rows: () => S.maintenance.map((m) => ({
     "Date": m.service_date, "Item": assetName(m.asset_id), "Work done": m.description,
     "Done by": m.performed_by || "", [`Cost (${CFG.CURRENCY})`]: m.cost === null ? "" : Number(m.cost), "Next service": m.next_due || ""
   })) }
@@ -1736,7 +1736,7 @@ const isNumCol = (c) => isMoneyCol(c) || ["Quantity", "Items", "Records", "Came 
 const isDateVal = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const num2 = (n) => Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const num0 = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
-const reportOk = (r) => r.perm ? curWs() === "people" && [].concat(r.perm).some(can) && !S.peopleUpgrade : curWs() === "assets";
+const reportOk = (r) => (r.when ? r.when() : true) && (r.perm ? curWs() === "people" && [].concat(r.perm).some(can) && !S.peopleUpgrade : curWs() === "assets");
 function reportData() {
   if (!REPORTS[S.report] || !reportOk(REPORTS[S.report])) S.report = Object.keys(REPORTS).find((k) => reportOk(REPORTS[k])) || "register";
   const r = REPORTS[S.report], all = r.rows();
@@ -1768,6 +1768,9 @@ function viewReports() {
         ${ic("columns-3")}Columns <span class="badge rounded-pill text-bg-primary" id="col-count"></span></button>
     </div>
     ${S.report === "members" ? repFilterCard() : ""}
+    ${S.report === "review" && lastReview() ? `<div class="d-flex flex-wrap align-items-center gap-2 mb-3 no-print"><span class="small fw-bold">${esc(lastReview().title)}:</span>
+      ${[["", "Everyone"], ["not", lastReview().closed_at ? "Not confirmed" : "Not yet confirmed"], ["confirmed", "Confirmed"], ["excused", "Excused"]].map(([v, l]) =>
+        `<button class="btn btn-sm ${S.rvRep === v ? "btn-primary" : "btn-outline-primary"}" data-action="rv-rep" data-which="${v}">${l}</button>`).join("")}</div>` : ""}
     ${S.report === "members" && S.repMembers ? `<div class="alert alert-info d-flex flex-wrap gap-2 align-items-center py-2 no-print">${ic("funnel")}
       <span class="me-auto"><b>Only:</b> ${esc(describeFilter(S.repMembers))}</span>
       <button class="btn btn-sm btn-outline-primary" data-action="rep-members-all">Show all members</button></div>` : ""}
@@ -1799,13 +1802,13 @@ function renderReport() {
   if (!all.length) { el.innerHTML = `<div class="card">${emptyState("file-text", "No records for this report yet.")}</div>`; return; }
   if (!rows.length) { el.innerHTML = `<div class="card">${emptyState("search", `No rows match “${esc(S.repQ)}”.`)}</div>`; return; }
   const hasTotals = Object.keys(totals).length > 0;
-  const pg = pageSlice("report", rows, `${S.report}|${S.repQ}|${JSON.stringify(S.repMembers)}|${JSON.stringify(S.repF)}`);
+  const pg = pageSlice("report", rows, `${S.report}|${S.repQ}|${JSON.stringify(S.repMembers)}|${JSON.stringify(S.repF)}|${S.rvRep}`);
   el.innerHTML = `<p class="small text-body-secondary d-md-none no-print">${ic("arrow-left-right")} Swipe the table sideways to see every column.</p>
     <div class="card"><div class="table-responsive"><table class="table table-striped align-middle mb-0 report-table">
     <thead><tr>${shown.map((c) => `<th class="${isNumCol(c) ? "text-end" : ""}">${esc(c)}</th>`).join("")}</tr></thead>
     <tbody>${pg.rows.map((r) => `<tr>${shown.map((c) => `<td class="${String(r[c] ?? "").length > 40 ? "long" : ""} ${isNumCol(c) ? "text-end" : ""}">${reportCell(c, r[c])}</td>`).join("")}</tr>`).join("")}</tbody>
     ${hasTotals ? `<tfoot class="table-group-divider"><tr>${shown.map((c, i) => `<td class="fw-bold ${isNumCol(c) ? "text-end text-nowrap" : ""}">${c in totals ? (isMoneyCol(c) ? money(totals[c]) : num0(totals[c])) : i === 0 ? "Total" : ""}</td>`).join("")}</tr></tfoot>` : ""}
-  </table></div><div class="card-footer bg-body small">${pager(pg, rows.length === all.length ? "rows" : `rows (filtered from ${all.length})`, `<span class="text-body-secondary text-nowrap">${shown.length} of ${plural(cols.length, "column")}</span>`)}</div></div>`;
+  </table></div><div class="card-footer bg-body small">${pager(pg, rows.length === all.length ? reportNoun().toLowerCase() : `${reportNoun().toLowerCase()} (filtered from ${all.length})`, `<span class="text-body-secondary text-nowrap">${shown.length} of ${plural(cols.length, "column")}</span>`)}</div></div>`;
 }
 function exportXlsx() {
   const { r, shown, rows, totals } = reportData();
@@ -1873,7 +1876,7 @@ async function exportPdf(btn) {
     y += 21; accent(y); y += 6;
 
     // Summary tiles
-    const tiles = [["Rows", rows.length === all.length ? String(rows.length) : `${rows.length} of ${all.length}`]];
+    const tiles = [[reportNoun(), rows.length === all.length ? String(rows.length) : `${rows.length} of ${all.length}`]];
     for (const [c, v] of Object.entries(totals)) tiles.push([c.replace(/\s*\(.*\)$/, ""), isMoneyCol(c) ? `${CFG.CURRENCY} ${num2(v)}` : num0(v)]);
     const shownTiles = tiles.slice(0, 5), gap = 4;
     const tw = Math.min(52, (W - 2 * M - gap * (shownTiles.length - 1)) / shownTiles.length);
@@ -1888,6 +1891,7 @@ async function exportPdf(btn) {
     const notes = [];
     if (S.report === "members" && S.repMembers) notes.push(describeFilter(S.repMembers));
     if (S.report === "members" && Object.values(S.repF).some(Boolean)) notes.push(REP_FIELDS.filter(([k]) => S.repF[k]).map(([k, label]) => `${label}: ${repFValueLabel(k, S.repF[k])}`).join(" · "));
+    if (S.report === "review" && lastReview()) notes.push(`${lastReview().title}${S.rvRep ? `: ${reportNoun().toLowerCase()} only` : ""}`);
     if (S.repQ.trim()) notes.push(`Rows matching “${S.repQ.trim()}”`);
     if (shown.length < cols.length) notes.push(`${shown.length} of ${cols.length} columns`);
     if (notes.length) { font(8, "italic", GREY); doc.text(T(notes.join(" · ")), M, y); y += 4; }
@@ -4100,6 +4104,8 @@ async function peopleAction(action, el, id) {
     case "rv-late": reviewLate(Number(id)); return true;
     case "rv-inactive": markInactive([Number(id)]); return true;
     case "rv-inactive-all": markInactive(null); return true;
+    case "rv-rep": S.rvRep = el.dataset.which; renderReport(); render(); return true;
+    case "rv-export": S.report = "review"; S.rvRep = el.dataset.which || ""; S.repQ = ""; S.repMembers = null; closeModal(); S.view = "reports"; render(); window.scrollTo(0, 0); return true;
     case "rv-show-list": S.pf = { ...PF0, status: "Not confirmed" }; closeModal(); S.view = "members"; render(); return true;
     case "clear-all-filters": FILTER_SCOPES[el.dataset.scope]?.reset(); render(); return true;
     case "gal-bd": S.gal.bd = el.dataset.bd; render(); return true;
@@ -4192,6 +4198,46 @@ function repFilterCard() {
       <div class="fbar" id="rep-fbar" hidden></div></div></div>`;
 }
 
+/* ----- What the rows are called on the PDF ("Traders", "Female elders", "Not confirmed"…) ----- */
+const TITLE_PLURAL = { Elder: "Elders", Deacon: "Deacons", Deaconess: "Deaconesses", Apostle: "Apostles", Prophet: "Prophets", Evangelist: "Evangelists", Pastor: "Pastors", Overseer: "Overseers" };
+function pluralWord(text) {
+  const t = String(text).trim(); if (!t) return t;
+  const words = t.split(/\s+/), last = words.pop();
+  const pl = /(s|x|z|ch|sh)$/i.test(last) ? last + "es" : /[^aeiou]y$/i.test(last) ? last.slice(0, -1) + "ies" : last + "s";
+  const out = [...words, pl].join(" ");
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
+function reportNoun() {
+  const r = REPORTS[S.report] || {};
+  if (S.report === "review") return { not: lastReview()?.closed_at ? "Not confirmed" : "Not yet confirmed", confirmed: "Confirmed", excused: "Excused" }[S.rvRep] || "Members";
+  if (S.report !== "members") return r.noun || "Rows";
+  const f = S.repF, m = S.repMembers || {};
+  const occ = f.occupation && f.occupation !== NONE ? repFValueLabel("occupation", f.occupation) : "";
+  const title = f.title && f.title !== NONE ? f.title : m.title && m.title !== "-" ? m.title : "";
+  const cat = f.category ? repFValueLabel("category", f.category) : m.tab === "children" ? "Child" : m.tab === "adults" ? "Adult" : "";
+  const gender = f.gender ? repFValueLabel("gender", f.gender) : m.gender || "";
+  const status = f.status ? repFValueLabel("status", f.status) : m.status && m.status !== "Active" ? m.status : "";
+  let head = occ ? pluralWord(occ) : title === "officers" ? "Officers" : title === "ministers" ? "Ministers" : TITLE_PLURAL[title] || (cat === "Child" ? "Children" : cat === "Adult" ? "Adults" : "Members");
+  if (gender && ["Members", "Adults", "Children"].includes(head)) head = head === "Children" ? (gender === "Female" ? "Girls" : "Boys") : gender === "Female" ? "Women" : "Men";
+  else if (gender) head = `${gender} ${head.toLowerCase()}`;
+  if (status && status !== "Active") head = `${status} ${head.toLowerCase()}`;
+  head = head.charAt(0).toUpperCase() + head.slice(1);
+  return head.length > 30 ? "Members" : head;
+}
+S.rvRep = "";
+function reviewReportRows() {
+  const r = lastReview(); if (!r) return [];
+  const cm = checkMap();
+  const pool = S.people.filter((p) => p.stage === "member" && !isNewSince(p, r) && (!RV_OUT.includes(p.status) || cm.has(p.id)));
+  const res = (p) => { const c = cm.get(p.id); return c ? (c.result === "excused" ? "Excused" : "Confirmed") : r.closed_at ? "Not confirmed" : "Not yet confirmed"; };
+  return pool.filter((p) => !S.rvRep || { not: !cm.has(p.id), confirmed: cm.get(p.id)?.result === "confirmed", excused: cm.get(p.id)?.result === "excused" }[S.rvRep])
+    .sort((a, b) => pShort(a).localeCompare(pShort(b))).map((p) => { const c = cm.get(p.id); return {
+      "Name": pName(p, true), "Category": catOf(p), "Gender": p.gender || "", "Age": ageOf(p) ?? "", "Phone": p.phone || "", "Home cell": p.home_cell || "",
+      "Ministry": p.ministry || "", "Status now": p.status, "Review result": res(p),
+      ...(S.rvRep === "not" ? {} : { "Reason": c?.reason || "", "How": c?.method || "", "Confirmed by": c?.checked_by_name || "", "Date": c?.checked_at ? c.checked_at.slice(0, 10) : "" }),
+      "Parent": catOf(p) === "Child" ? p.parent_name || "" : "" }; });
+}
+
 /* ----- Reports about people (added to the Reports page) ----- */
 Object.assign(REPORTS, {
   members: { title: "Member register", perm: "members", hide: ["Middle name", "Email", "Place of birth", "Marital status", "Date of birth", "Occupation", "Education", "School / organisation", "Hometown", "Joined", "Water baptism", "Holy Ghost baptism", "Communicant", "Area"],
@@ -4202,22 +4248,23 @@ Object.assign(REPORTS, {
       "Holy Ghost baptism": yn(p.holy_spirit_baptism), "Communicant": yn(p.communicant), "Occupation": p.occupation || "", "Education": p.education || "", "School / organisation": p.school_or_work || "",
       "Area": p.city || "", "Hometown": p.hometown || "", "Joined": p.joined_date || ""
     })) },
-  birthdays: { title: "Birthdays", perm: "members", rows: () => activeMembers().filter((p) => p.date_of_birth && !p.dob_estimated)
+  birthdays: { noun: "Celebrants", title: "Birthdays", perm: "members", rows: () => activeMembers().filter((p) => p.date_of_birth && !p.dob_estimated)
     .sort((a, b) => a.date_of_birth.slice(5).localeCompare(b.date_of_birth.slice(5))).map((p) => ({
       "Month": new Date(p.date_of_birth + "T00:00").toLocaleDateString(undefined, { month: "long" }), "Day": Number(p.date_of_birth.slice(8)),
       "Name": pName(p, true), "Turning": (ageOf(p) ?? 0) + (nextBirthday(p) === 0 ? 0 : 1), "Phone": p.phone || "", "Ministry": p.ministry || "", "Home cell": p.home_cell || ""
     })) },
-  visitors: { title: "Visitors", perm: ["members", "outreach"], rows: () => S.people.filter((p) => p.stage === "visitor")
+  visitors: { noun: "Visitors", title: "Visitors", perm: ["members", "outreach"], rows: () => S.people.filter((p) => p.stage === "visitor")
     .sort((a, b) => (b.first_visit_date || "").localeCompare(a.first_visit_date || "")).map((p) => ({
       "First visit": p.first_visit_date || "", "Name": pShort(p), "Gender": p.gender || "", "Phone": p.phone || "", "Area": p.city || "", "Invited by": p.invited_by || "",
       "Follow-up": p.follow_up, "Follow-up by": p.follow_up_by || "", "Next follow-up": p.next_follow_up || "", "Notes": p.notes || ""
     })) },
-  reached: { title: "People reached (evangelism)", perm: ["members", "outreach"], hide: ["Notes"], rows: () => S.people.filter((p) => p.contacted_on || p.outreach_id)
+  reached: { noun: "People reached", title: "People reached (evangelism)", perm: ["members", "outreach"], hide: ["Notes"], rows: () => S.people.filter((p) => p.contacted_on || p.outreach_id)
     .sort((a, b) => (b.contacted_on || "").localeCompare(a.contacted_on || "")).map((p) => ({
       "Date": p.contacted_on || "", "Outreach": outreachById(p.outreach_id)?.title || "", "Name": pShort(p), "Gender": p.gender || "", "Phone": p.phone || "",
       "Area": [p.city, p.street].filter(Boolean).join(", "), "Response": p.response || "", "Follow-up": p.follow_up, "Now": STAGE[p.stage].label, "Notes": p.notes || ""
     })) },
-  outreaches: { title: "Outreach summary", perm: ["members", "outreach"], rows: () => S.outreaches.map((o) => { const s = outreachStats(o); return {
+  review: { noun: "Members", title: "Membership review", perm: "members", when: () => !S.reviewUpgrade && !!lastReview(), hide: ["Category", "Gender", "Age", "Ministry", "How", "Parent"], rows: reviewReportRows },
+  outreaches: { noun: "Events", title: "Outreach summary", perm: ["members", "outreach"], rows: () => S.outreaches.map((o) => { const s = outreachStats(o); return {
       "Date": o.held_on, "Outreach": o.title, "Type": o.kind || "", "Place": o.place || "", "Reached": s.reached, "Accepted Christ": s.accepted, "Now visitors": s.visitors, "Now members": s.members }; }) }
 });
 
@@ -4530,6 +4577,8 @@ function viewReview() {
   const hist = history.length ? `<div class="card mt-4"><div class="card-header">${ic("history")}Past reviews</div><div class="list-group list-group-flush">
     ${history.map((x) => { const res = x.result || {}; return `<div class="list-group-item py-3"><div class="d-flex flex-wrap justify-content-between gap-2">
       <b>${esc(x.title)}</b><span class="small text-body-secondary">${fmtDate(x.started_at.slice(0, 10))} to ${fmtDate(x.closed_at.slice(0, 10))}${x.closed_by ? ` · closed by ${esc(x.closed_by)}` : ""}</span></div>
+      ${x === lastReview() && can("reports") ? `<div class="d-flex flex-wrap gap-2 my-2"><button class="btn btn-sm btn-outline-primary" data-action="rv-export" data-which="not">${ic("file-down")}Export not confirmed</button>
+        <button class="btn btn-sm btn-outline-secondary" data-action="rv-export" data-which="">${ic("file-spreadsheet")}Export the full list</button></div>` : ""}
       <div class="d-flex flex-wrap gap-1 mt-1">${badge("success", `${res.confirmed ?? 0} confirmed`)}${badge("warning", `${res.excused ?? 0} excused`)}${badge("secondary", `${res.not_confirmed ?? 0} not confirmed`)}${res.made_active ? badge("info", `${res.made_active} made active again`) : ""}</div></div>`; }).join("")}</div></div>` : "";
   if (!r) {
     const due = reviewDue(), months = Number(S.settings?.review_every_months ?? 12);
@@ -4574,6 +4623,8 @@ function renderReviewResults() {
     <div class="progress-stacked rv-bar" role="img" aria-label="${conf} confirmed, ${exc} excused, ${todo} not yet">
       <div class="progress" style="width:${base.length ? (conf / base.length) * 100 : 0}%"><div class="progress-bar bg-success"></div></div>
       <div class="progress" style="width:${base.length ? (exc / base.length) * 100 : 0}%"><div class="progress-bar bg-warning"></div></div></div>
+    ${can("reports") ? `<div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-sm btn-outline-primary" data-action="rv-export" data-which="not">${ic("file-down")}Export not yet confirmed (${todo})</button>
+      <button class="btn btn-sm btn-outline-secondary" data-action="rv-export" data-which="">${ic("file-spreadsheet")}Export the full list</button></div>` : ""}
     ${cellRows.length > 1 ? `<details class="mt-3"><summary class="small fw-bold">By home cell</summary><div class="rv-cells mt-2">${cellRows.map(([k, v]) => `
       <div class="rv-cell"><span class="text-truncate">${esc(k)}</span><span class="small text-body-secondary text-nowrap">${v.done} of ${v.n}</span>
         <div class="progress" style="height:6px"><div class="progress-bar bg-success" style="width:${(v.done / v.n) * 100}%"></div></div></div>`).join("")}</div></details>` : ""}
@@ -4729,6 +4780,7 @@ function unconfirmedDialog() {
       ${admin ? `<div class="d-flex gap-2"><button class="btn btn-sm btn-success" data-action="rv-late" data-id="${p.id}">${ic("check")}They came</button>
         <button class="btn btn-sm btn-outline-secondary" data-action="rv-inactive" data-id="${p.id}">Inactive</button></div>` : ""}</div>`).join("")}</div>
     <div class="d-flex flex-wrap gap-2">${admin ? `<button class="btn btn-danger" data-action="rv-inactive-all">${ic("user-x")}Mark all ${list.length} inactive</button>` : ""}
+      ${can("reports") ? `<button class="btn btn-outline-primary" data-action="rv-export" data-which="not">${ic("file-down")}Export (Excel or PDF)</button>` : ""}
       <button class="btn btn-outline-primary" data-action="rv-show-list">${ic("users-round")}Show them in the Members list</button></div>`);
 }
 async function reviewLate(id) {
