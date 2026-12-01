@@ -294,6 +294,12 @@ body.ws-people .ws-assets-only, body.ws-assets .ws-people-only, body:not(.has-fa
   .steps .t { display: none; } .step-mobile { display: flex; } .step-title { display: none; }
   .step-foot .btn { flex: 1 1 auto; } .step-foot .ms-auto { display: none; }
 }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .5rem; margin-top: .6rem; }
+.filter-grid .span-2 { grid-column: span 2; }
+@media (max-width: 575.98px) { .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#rep-filters .filter-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .75rem; margin-top: 0; }
+@media (max-width: 575.98px) { #rep-filters .filter-grid { grid-template-columns: 1fr 1fr; } }
+.hbar-fill.warn { background: #e0a400; }
 .fbar { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin-top: .75rem; padding-top: .75rem; border-top: 1px dashed var(--bs-border-color); }
 .fbar-chips { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; flex: 1 1 auto; min-width: 0; }
 .fbar-label { font-size: .8rem; font-weight: 700; color: var(--bs-secondary-color); display: inline-flex; gap: .3rem; align-items: center; }
@@ -1576,7 +1582,8 @@ const FILTER_SCOPES = {
   assets: { get: () => S.filters, def: A0, reset: () => (S.filters = { ...A0 }) },
   members: { get: () => S.pf, def: () => PF0, reset: () => (S.pf = { ...PF0 }) },
   ot: { get: () => S.ot, def: { q: "", fu: "", outreach: "" }, reset: () => Object.assign(S.ot, { q: "", fu: "", outreach: "" }) },
-  gallery: { get: () => S.gal, def: () => G0, reset: () => (S.gal = { ...G0, bd: S.gal.bd }) }
+  gallery: { get: () => S.gal, def: () => G0, reset: () => (S.gal = { ...G0, bd: S.gal.bd }) },
+  report: { get: () => S.repF, def: {}, reset: () => (S.repF = {}) }
 };
 const qChip = (q) => (q.trim() ? `Search: “${q.trim()}”` : "");
 
@@ -1755,9 +1762,12 @@ function viewReports() {
     <div class="d-flex flex-wrap gap-2 mb-3 no-print report-tools">
       <div class="input-group flex-grow-1" style="max-width:440px"><span class="input-group-text">${ic("search")}</span>
         <input class="form-control" id="rep-q" type="search" placeholder="Filter rows: a name, place, status…" aria-label="Filter rows" value="${esc(S.repQ)}"></div>
+      ${S.report === "members" ? `<button class="btn btn-outline-primary ${S.repFOpen ? "active" : ""}" data-action="rep-filters" aria-expanded="${!!S.repFOpen}" aria-controls="rep-filters">
+        ${ic("funnel")}Filter members <span class="badge rounded-pill text-bg-primary" id="rep-f-count">${Object.values(S.repF).filter(Boolean).length || ""}</span></button>` : ""}
       <button class="btn btn-outline-primary ${S.colsOpen ? "active" : ""}" data-action="report-cols" aria-expanded="${S.colsOpen}" aria-controls="col-panel">
         ${ic("columns-3")}Columns <span class="badge rounded-pill text-bg-primary" id="col-count"></span></button>
     </div>
+    ${S.report === "members" ? repFilterCard() : ""}
     ${S.report === "members" && S.repMembers ? `<div class="alert alert-info d-flex flex-wrap gap-2 align-items-center py-2 no-print">${ic("funnel")}
       <span class="me-auto"><b>Only:</b> ${esc(describeFilter(S.repMembers))}</span>
       <button class="btn btn-sm btn-outline-primary" data-action="rep-members-all">Show all members</button></div>` : ""}
@@ -1781,11 +1791,15 @@ const reportCell = (c, v) => isMoneyCol(c) ? (v === "" || v === null || v === un
 function renderReport() {
   const { all, cols, shown, rows, totals } = reportData();
   const el = $("#report-out");
+  if (S.report === "members") {
+    filterBar("rep-fbar", "report", REP_FIELDS.filter(([k]) => S.repF[k]).map(([k, label]) => [k, `${label}: ${repFValueLabel(k, S.repF[k])}`]));
+    const n = Object.values(S.repF).filter(Boolean).length, badgeEl = $("#rep-f-count"); if (badgeEl) badgeEl.textContent = n || "";
+  }
   $("#col-count").textContent = cols.length ? `${shown.length}/${cols.length}` : "";
   if (!all.length) { el.innerHTML = `<div class="card">${emptyState("file-text", "No records for this report yet.")}</div>`; return; }
   if (!rows.length) { el.innerHTML = `<div class="card">${emptyState("search", `No rows match “${esc(S.repQ)}”.`)}</div>`; return; }
   const hasTotals = Object.keys(totals).length > 0;
-  const pg = pageSlice("report", rows, `${S.report}|${S.repQ}|${JSON.stringify(S.repMembers)}`);
+  const pg = pageSlice("report", rows, `${S.report}|${S.repQ}|${JSON.stringify(S.repMembers)}|${JSON.stringify(S.repF)}`);
   el.innerHTML = `<p class="small text-body-secondary d-md-none no-print">${ic("arrow-left-right")} Swipe the table sideways to see every column.</p>
     <div class="card"><div class="table-responsive"><table class="table table-striped align-middle mb-0 report-table">
     <thead><tr>${shown.map((c) => `<th class="${isNumCol(c) ? "text-end" : ""}">${esc(c)}</th>`).join("")}</tr></thead>
@@ -1873,6 +1887,7 @@ async function exportPdf(btn) {
     y += 18;
     const notes = [];
     if (S.report === "members" && S.repMembers) notes.push(describeFilter(S.repMembers));
+    if (S.report === "members" && Object.values(S.repF).some(Boolean)) notes.push(REP_FIELDS.filter(([k]) => S.repF[k]).map(([k, label]) => `${label}: ${repFValueLabel(k, S.repF[k])}`).join(" · "));
     if (S.repQ.trim()) notes.push(`Rows matching “${S.repQ.trim()}”`);
     if (shown.length < cols.length) notes.push(`${shown.length} of ${cols.length} columns`);
     if (notes.length) { font(8, "italic", GREY); doc.text(T(notes.join(" · ")), M, y); y += 4; }
@@ -2311,7 +2326,7 @@ ADMIN_FORMS["clear-data"] = async (form) => {
   if (pick.people) await removeAllFiles(PEOPLE_BUCKET, peoplePhotos);
   setOutbox([]); setFailed([]); S.idMap = {}; store.del(KEYS.idmap);
   S.filters = { q: "", category: "", location: "", ministry: "", status: "" };
-  S.pf = { ...PF0 }; S.repMembers = null;
+  S.pf = { ...PF0 }; S.repMembers = null; S.repF = {};
   S.ot = { tab: "follow", q: "", outreach: "", fu: "" }; S.act = { rows: [], type: "", q: "", done: false, loading: false };
   S.view = "dashboard";
   return { msg: `Cleared: ${(data?.cleared || []).join("; ")}` };
@@ -3584,47 +3599,42 @@ function viewMembers() {
   const f = S.pf, nf = ["ministry", "type", "gender", "cell", "milestone", "title", "age", "bmonth"].filter((k) => f[k]).length + (f.status !== "Active" ? 1 : 0);
   const titleCounts = (t) => S.people.filter((p) => p.stage === "member" && p.status === "Active" && (TITLE_GROUPS[t] ? TITLE_GROUPS[t].includes(p.title) : p.title === t)).length;
   const cells = [...new Set(all.map((p) => p.home_cell).filter(Boolean))].sort();
-  const bdays = birthdaysWithin(7);
   const tab = (id, label, n) => `<li class="nav-item"><button class="nav-link ${f.tab === id ? "active" : ""}" data-action="p-tab" data-tab="${id}">${label}
     <span class="badge rounded-pill ${f.tab === id ? "bg-white text-dark" : "text-bg-primary"}">${n}</span></button></li>`;
   return pageHead("Members", `${plural(act.length, "active member")} · ${plural(adults, "adult")} · ${kids} ${kids === 1 ? "child" : "children"}`,
       `<button class="btn btn-outline-primary needs-members-edit" data-action="import-people">${ic("file-up")}Import from Excel</button>
        <button class="btn btn-primary needs-members-edit" data-action="add-member">${ic("user-plus")}Add member</button>`) + `
-    ${bdays.length ? `<div class="card mb-3 bday-card"><div class="card-body py-2 d-flex flex-wrap align-items-center gap-2">
-      <span class="fw-bold me-1">${ic("cake")}Birthdays this week</span>
-      ${bdays.map(({ p, d }) => `<button class="bday-chip ${d === 0 ? "today" : ""}" data-action="open-person" data-id="${p.id}">${esc(pShort(p))}
-        <span class="bday-when">· ${d === 0 ? "today" : d === 1 ? "tomorrow" : birthdayText(p)}</span></button>`).join("")}</div></div>` : ""}
     ${reviewAlerts()}${teenAlert()}
     <ul class="nav nav-pills mb-3 gap-1">${tab("all", "All", act.length)}${tab("adults", "Adults", adults)}${tab("children", "Children", kids)}</ul>
-    <div class="card mb-3"><div class="card-body"><div class="row g-2">
-      <div class="col-12 col-xl-4"><div class="d-flex gap-2"><div class="input-group">
+    <div class="card mb-3 filter-card"><div class="card-body">
+      <div class="d-flex gap-2"><div class="input-group">
         <span class="input-group-text">${ic("search")}</span>
         <input type="search" class="form-control" id="pf-q" placeholder="Search name, phone, home cell…" value="${esc(f.q)}" aria-label="Search members">
-      </div><button class="btn btn-outline-primary d-xl-none position-relative flex-none" type="button" data-bs-toggle="collapse" data-bs-target="#p-filters"
-        aria-expanded="${nf ? "true" : "false"}" aria-controls="p-filters">${ic("funnel")}Filter${nf ? ` <span class="badge rounded-pill text-bg-primary">${nf}</span>` : ""}</button></div></div>
-      <div class="col-12 col-xl-8 collapse d-xl-block${nf ? " show" : ""}" id="p-filters"><div class="row g-2">
-        <div class="col-6 col-md-3"><select class="form-select" id="pf-title" aria-label="Title"><option value="">All titles</option>
+      </div><button class="btn btn-outline-primary d-lg-none position-relative flex-none" type="button" data-bs-toggle="collapse" data-bs-target="#p-filters"
+        aria-expanded="${nf ? "true" : "false"}" aria-controls="p-filters">${ic("funnel")}Filter${nf ? ` <span class="badge rounded-pill text-bg-primary">${nf}</span>` : ""}</button></div>
+      <div class="collapse d-lg-block${nf ? " show" : ""}" id="p-filters"><div class="filter-grid">
+        <div><select class="form-select" id="pf-title" aria-label="Title"><option value="">All titles</option>
           <option value="officers" ${f.title === "officers" ? "selected" : ""}>Officers: elders, deacons, deaconesses (${titleCounts("officers")})</option>
           <option value="ministers" ${f.title === "ministers" ? "selected" : ""}>Ministers: pastors, overseers… (${titleCounts("ministers")})</option>
           <optgroup label="One title">${P.titles.filter((t) => f.title === t || titleCounts(t)).map((t) => `<option value="${esc(t)}" ${f.title === t ? "selected" : ""}>${esc(t)} (${titleCounts(t)})</option>`).join("")}</optgroup>
           <option value="-" ${f.title === "-" ? "selected" : ""}>No title recorded</option></select></div>
-        <div class="col-6 col-md-3"><select class="form-select" id="pf-ministry" aria-label="Ministry"><option value="">All ministries</option>${P.ministries.map((v) => `<option ${f.ministry === v ? "selected" : ""}>${esc(v)}</option>`).join("")}<option value="-" ${f.ministry === "-" ? "selected" : ""}>No ministry set</option></select></div>
-        <div class="col-6 col-md-3"><select class="form-select" id="pf-type" aria-label="Member type"><option value="">All member types</option>${plainOptions(P.memberTypes, f.type)}</select></div>
-        <div class="col-6 col-md-3"><select class="form-select" id="pf-gender" aria-label="Gender"><option value="">Men and women</option>${plainOptions(["Male", "Female"], f.gender)}</select></div>
-        <div class="col-6 col-md-3"><select class="form-select" id="pf-cell" aria-label="Home cell"><option value="">All home cells</option>${cells.map((c) => `<option ${f.cell === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
-        <div class="col-6 col-md-3"><select class="form-select" id="pf-status" aria-label="Status"><option value="">Any status</option>${plainOptions(P.status, f.status)}</select></div>
-        <div class="col-6 col-md-3"><select class="form-select" id="pf-milestone" aria-label="Milestone">${Object.entries(MILESTONES).map(([k, v]) => `<option value="${k}" ${f.milestone === k ? "selected" : ""}>${k ? v : "Any milestone"}</option>`).join("")}</select></div>
-        <div class="col-6 col-md-3"><select class="form-select" id="pf-age" aria-label="Age group"><option value="">Any age</option>
+        <div><select class="form-select" id="pf-ministry" aria-label="Ministry"><option value="">All ministries</option>${P.ministries.map((v) => `<option ${f.ministry === v ? "selected" : ""}>${esc(v)}</option>`).join("")}<option value="-" ${f.ministry === "-" ? "selected" : ""}>No ministry set</option></select></div>
+        <div><select class="form-select" id="pf-type" aria-label="Member type"><option value="">All member types</option>${plainOptions(P.memberTypes, f.type)}</select></div>
+        <div><select class="form-select" id="pf-gender" aria-label="Gender"><option value="">Men and women</option>${plainOptions(["Male", "Female"], f.gender)}</select></div>
+        <div><select class="form-select" id="pf-cell" aria-label="Home cell"><option value="">All home cells</option>${cells.map((c) => `<option ${f.cell === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+        <div><select class="form-select" id="pf-status" aria-label="Status"><option value="">Any status</option>${plainOptions(P.status, f.status)}</select></div>
+        <div><select class="form-select" id="pf-milestone" aria-label="Milestone">${Object.entries(MILESTONES).map(([k, v]) => `<option value="${k}" ${f.milestone === k ? "selected" : ""}>${k ? v : "Any milestone"}</option>`).join("")}</select></div>
+        <div><select class="form-select" id="pf-age" aria-label="Age group"><option value="">Any age</option>
           ${Object.entries(ageGroups()).map(([k, [label]]) => `<option value="${k}" ${f.age === k ? "selected" : ""}>${label}</option>`).join("")}
           <option value="custom" ${f.age === "custom" ? "selected" : ""}>Custom age range…</option><option value="nodob" ${f.age === "nodob" ? "selected" : ""}>No date of birth</option></select></div>
-        <div class="col-6 col-md-3"><select class="form-select" id="pf-bmonth" aria-label="Birth month"><option value="">Any birth month</option>
+        <div><select class="form-select" id="pf-bmonth" aria-label="Birth month"><option value="">Any birth month</option>
           ${MONTH_NAMES.map((m, i) => `<option value="${i + 1}" ${Number(f.bmonth) === i + 1 ? "selected" : ""}>Born in ${m}</option>`).join("")}</select></div>
-        ${f.age === "custom" ? `<div class="col-12 col-md-6"><div class="input-group"><span class="input-group-text">Age from</span>
+        ${f.age === "custom" ? `<div class="span-2"><div class="input-group"><span class="input-group-text">Age from</span>
           <input type="number" class="form-control" id="pf-amin" min="0" max="120" inputmode="numeric" value="${esc(f.amin)}" aria-label="Youngest age" placeholder="0">
           <span class="input-group-text">to</span><input type="number" class="form-control" id="pf-amax" min="0" max="120" inputmode="numeric" value="${esc(f.amax)}" aria-label="Oldest age" placeholder="any">
           <span class="input-group-text">years</span></div></div>` : ""}
       </div></div>
-    </div><div class="fbar" id="people-fbar" hidden></div></div></div>
+      <div class="fbar" id="people-fbar" hidden></div></div></div>
     <div id="people-results"></div>`;
 }
 const TITLE_LABEL = { officers: "Officers", ministers: "Ministers", "-": "No title recorded" };
@@ -4106,6 +4116,7 @@ async function peopleAction(action, el, id) {
     case "run-people-import": await runPeopleImport(el); return true;
     case "p-report": S.repMembers = { ...S.pf }; S.report = "members"; S.repQ = ""; S.view = "reports"; render(); window.scrollTo(0, 0); return true;
     case "rep-members-all": S.repMembers = null; render(); return true;
+    case "rep-filters": S.repFOpen = !S.repFOpen; render(); if (S.repFOpen) $("#rep-filters")?.scrollIntoView({ block: "nearest" }); return true;
     case "nav-report": S.report = el.dataset.report; S.repQ = ""; S.view = "reports"; if (modalOpen) closeModal(); render(); window.scrollTo(0, 0); return true;
     case "delete-person": {
       const p = personById(id);
@@ -4125,14 +4136,71 @@ async function peopleAction(action, el, id) {
   return false;
 }
 
+/* ----- Filters for the member register report: by any detail taken at registration ----- */
+S.repF = {}; S.repFOpen = false;
+const ynText = (v) => (v === true ? "Yes" : v === false ? "No" : "");
+let NA;
+const REP_FIELDS = [
+  ["occupation", "Occupation", (p) => p.occupation], ["education", "Education", (p) => p.education], ["marital_status", "Marital status", (p) => p.marital_status],
+  ["title", "Title", (p) => p.title], ["gender", "Gender", (p) => p.gender], ["category", "Category", (p) => catOf(p)], ["age", "Age group", null],
+  ["ministry", "Ministry", (p) => p.ministry], ["member_type", "Member type", (p) => p.member_type], ["home_cell", "Home cell", (p) => p.home_cell],
+  ["status", "Status", (p) => p.status], ["water", "Water baptism", (p) => ynText(p.water_baptism)], ["hs", "Holy Ghost baptism", (p) => ynText(p.holy_spirit_baptism)],
+  ["communicant", "Communicant", (p) => ynText(p.communicant)], ["dedicated", "Child dedicated", (p) => (catOf(p) === "Child" ? ynText(p.dedicated) : NA)],
+  ["city", "Area", (p) => p.city], ["hometown", "Hometown", (p) => p.hometown], ["school", "School / organisation", (p) => p.school_or_work]
+];
+const NONE = "__none"; NA = Symbol("not applicable");
+const repKey = (v) => String(v ?? "").trim().toLowerCase();
+function repFValueLabel(k, v) {
+  if (v === NONE) return "Not recorded";
+  if (k === "age") return v === "nodob" ? "No date of birth" : ageGroups()[v]?.[0] || v;
+  if (k === "title" && TITLE_LABEL[v]) return TITLE_LABEL[v];
+  const f = REP_FIELDS.find(([key]) => key === k), hit = f && S.people.find((p) => p.stage === "member" && f[2](p) !== NA && repKey(f[2](p)) === v);
+  return hit ? String(f[2](hit)).trim() : v;
+}
+function repFOk(p) {
+  for (const [k, , get] of REP_FIELDS) {
+    const want = S.repF[k]; if (!want) continue;
+    if (k === "age") { if (!ageOk(p, { age: want })) return false; continue; }
+    if (k === "title" && TITLE_GROUPS[want]) { if (!TITLE_GROUPS[want].includes(p.title)) return false; continue; }
+    const v = get(p);
+    if (v === NA) return false;
+    if (want === NONE ? repKey(v) !== "" : repKey(v) !== want) return false;
+  }
+  return true;
+}
+function repFilterCard() {
+  const base = (S.repMembers ? filteredPeople(S.repMembers) : S.people.filter((p) => p.stage === "member"));
+  const field = ([k, label, get]) => {
+    let opts;
+    if (k === "age") opts = [...Object.entries(ageGroups()).map(([v, [l]]) => [v, l, base.filter((p) => ageOk(p, { age: v })).length]), ["nodob", "No date of birth", base.filter((p) => ageOf(p) === null).length]];
+    else {
+      const m = new Map(); let none = 0;
+      base.forEach((p) => { const v = get(p); if (v === NA) return; const key = repKey(v); if (!key) { none++; return; } const e = m.get(key) || [key, String(v).trim(), 0]; e[2]++; m.set(key, e); });
+      opts = [...m.values()].sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
+      if (k === "title") opts = [["officers", "Officers: elders, deacons, deaconesses", base.filter((p) => TITLE_GROUPS.officers.includes(p.title)).length],
+        ["ministers", "Ministers: pastors, overseers…", base.filter((p) => TITLE_GROUPS.ministers.includes(p.title)).length], ...opts];
+      if (none) opts.push([NONE, "Not recorded", none]);
+    }
+    if (!opts.length && !S.repF[k]) return "";
+    return `<div><label class="form-label small fw-bold mb-1" for="rf-${k}">${label}</label><select class="form-select form-select-sm" id="rf-${k}" data-rep-f="${k}">
+      <option value="">Any</option>${opts.map(([v, l, n]) => `<option value="${esc(v)}" ${S.repF[k] === v ? "selected" : ""}>${esc(l)} (${n})</option>`).join("")}</select></div>`;
+  };
+  return `<div class="card mb-3 no-print" id="rep-filters" ${S.repFOpen || Object.values(S.repF).some(Boolean) ? "" : "hidden"}><div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div><div class="fw-bold">Filter members by their registration details</div><div class="small text-body-secondary">Only the members who match every choice are shown and exported.</div></div></div>
+      <div class="filter-grid">${REP_FIELDS.map(field).join("")}</div>
+      <div class="fbar" id="rep-fbar" hidden></div></div></div>`;
+}
+
 /* ----- Reports about people (added to the Reports page) ----- */
 Object.assign(REPORTS, {
-  members: { title: "Member register", perm: "members", hide: ["Middle name", "Email", "Place of birth", "Marital status", "Date of birth", "Occupation", "Joined", "Water baptism", "Holy Ghost baptism", "Communicant", "Area"],
-    rows: () => (S.repMembers ? filteredPeople(S.repMembers) : S.people.filter((p) => p.stage === "member")).sort((a, b) => pShort(a).localeCompare(pShort(b))).map((p) => ({
+  members: { title: "Member register", perm: "members", hide: ["Middle name", "Email", "Place of birth", "Marital status", "Date of birth", "Occupation", "Education", "School / organisation", "Hometown", "Joined", "Water baptism", "Holy Ghost baptism", "Communicant", "Area"],
+    rows: () => (S.repMembers ? filteredPeople(S.repMembers) : S.people.filter((p) => p.stage === "member")).filter(repFOk).sort((a, b) => pShort(a).localeCompare(pShort(b))).map((p) => ({
       "Title": p.title || "", "First name": p.first_name, "Middle name": p.middle_name || "", "Last name": p.last_name || "", "Category": catOf(p), "Gender": p.gender || "",
       "Age": ageOf(p) ?? "", "Date of birth": p.date_of_birth || "", "Place of birth": p.place_of_birth || "", "Phone": p.phone || "", "Email": p.email || "", "Marital status": p.marital_status || "",
       "Member type": p.member_type || "", "Ministry": p.ministry || "", "Home cell": p.home_cell || "", "Status": p.status, "Water baptism": yn(p.water_baptism),
-      "Holy Ghost baptism": yn(p.holy_spirit_baptism), "Communicant": yn(p.communicant), "Occupation": p.occupation || "", "Area": p.city || "", "Joined": p.joined_date || ""
+      "Holy Ghost baptism": yn(p.holy_spirit_baptism), "Communicant": yn(p.communicant), "Occupation": p.occupation || "", "Education": p.education || "", "School / organisation": p.school_or_work || "",
+      "Area": p.city || "", "Hometown": p.hometown || "", "Joined": p.joined_date || ""
     })) },
   birthdays: { title: "Birthdays", perm: "members", rows: () => activeMembers().filter((p) => p.date_of_birth && !p.dob_estimated)
     .sort((a, b) => a.date_of_birth.slice(5).localeCompare(b.date_of_birth.slice(5))).map((p) => ({
@@ -4228,9 +4296,10 @@ function viewAnalytics() {
         ${meter("Children dedicated", kids.filter((p) => p.dedicated === true).length, kids.length)}`));
       const cells = Object.entries(act.reduce((m, p) => { if (p.home_cell) m[p.home_cell] = (m[p.home_cell] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
       if (cells.length) charts.push(chartCard("home", "Home cells", cells.length > 10 ? `Largest 10 of ${cells.length}` : "", hbars(cells.slice(0, 10).map(([label, value]) => ({ label, value })))));
-      const occ = Object.entries(act.reduce((m, p) => { if (p.occupation) m[p.occupation] = (m[p.occupation] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
+      const occ = Object.values(act.reduce((m, p) => { const v = (p.occupation || "").trim(), k = v.toLowerCase(); if (k) { m[k] ||= [v, 0]; m[k][1]++; } return m; }, {})).sort((a, b) => b[1] - a[1]);
       if (occ.length) charts.push(chartCard("briefcase", "Occupations", occ.length > 8 ? `Top 8 of ${occ.length}` : "", hbars(occ.slice(0, 8).map(([label, value]) => ({ label, value })))));
     }
+    charts.push(...peopleExtraCharts(act, adults, kids));
     const months = Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, "0")}`);
     const mLabel = (m) => new Date(m + "-01T00:00").toLocaleDateString(undefined, { month: "short" });
     const monthly = months.map((m) => ({ label: mLabel(m), values: [
@@ -4270,6 +4339,52 @@ function viewAnalytics() {
   return head + (blocks.join("") || `<div class="card">${emptyState("chart-pie", "Nothing to show yet.")}</div>`);
 }
 
+function peopleExtraCharts(act, adults, kids) {
+  const charts = [], members = S.people.filter((p) => p.stage === "member");
+  // Membership status (all members, not only active)
+  const stRows = P.status.map((st) => ({ label: st, value: members.filter((p) => p.status === st).length, cls: st === "Not confirmed" ? "warn" : "" })).filter((r) => r.value);
+  if (stRows.length) charts.push(chartCard("users-round", "Membership status", `All ${members.length} members in the register`, hbars(stRows, { total: members.length })
+    + (stRows.some((r) => r.label === "Not confirmed") && isAdmin() ? `<button class="btn btn-sm btn-outline-warning mt-3" data-action="rv-unconfirmed">${ic("user-x")}See who isn't confirmed</button>` : "")));
+  // Membership review
+  if (!S.reviewUpgrade) {
+    const r = lastReview();
+    if (r) {
+      const cm = checkMap(), base = reviewPool().filter((p) => !isNewSince(p, r));
+      const conf = base.filter((p) => cm.get(p.id)?.result === "confirmed").length, exc = base.filter((p) => cm.get(p.id)?.result === "excused").length;
+      const res = r.closed_at ? r.result || {} : null;
+      const cells = {}; base.forEach((p) => { const k = p.home_cell || "No home cell"; (cells[k] ||= { n: 0, d: 0 }).n++; if (cm.has(p.id)) cells[k].d++; });
+      const cellRows = Object.entries(cells).map(([label, v]) => ({ label, value: pct(v.d, v.n) })).sort((a, b) => a.value - b.value).slice(0, 8);
+      charts.push(chartCard("clipboard-check", r.title, r.closed_at ? `Closed ${fmtDate(r.closed_at.slice(0, 10))}` : `Open since ${fmtDate(r.started_at.slice(0, 10))}`,
+        (res ? `${meter("Confirmed", res.confirmed ?? conf, (res.confirmed ?? conf) + (res.excused ?? exc) + (res.not_confirmed ?? 0))}
+              ${meter("Excused", res.excused ?? exc, (res.confirmed ?? conf) + (res.excused ?? exc) + (res.not_confirmed ?? 0))}
+              <div class="small text-body-secondary mt-2">${res.not_confirmed ?? 0} marked Not confirmed when it closed${res.made_active ? ` · ${res.made_active} made active again` : ""}</div>`
+             : `${meter("Confirmed or excused so far", conf + exc, base.length)}`)
+        + (cellRows.length > 1 ? `<div class="fw-bold small mt-3 mb-2">Confirmed by home cell (lowest first)</div>${hbars(cellRows, { fmt: (v) => `${v}%` })}` : "")));
+    }
+  }
+  // How complete the register is
+  if (act.length) charts.push(chartCard("list-checks", "How complete the register is", "Share of active members with each detail recorded", `
+    ${meter("Photo", act.filter((p) => p.photo_path).length, act.length)}
+    ${meter("Exact date of birth", act.filter((p) => p.date_of_birth && !p.dob_estimated).length, act.length)}
+    ${meter("Phone number", act.filter((p) => p.phone).length, act.length)}
+    ${meter("Home cell", act.filter((p) => p.home_cell).length, act.length)}
+    ${meter("Occupation", adults.filter((p) => p.occupation).length, adults.length, "Adults only")}
+    ${turned13().length ? `<div class="small mt-2">${ic("sparkles")} ${plural(turned13().length, "child", "children")} aged 13+ still in the children's register. <a href="#" data-action="teens">Review</a></div>` : ""}`));
+  // Birthdays by month
+  const withDob = act.filter((p) => p.date_of_birth && !p.dob_estimated);
+  if (withDob.length) {
+    const bm = MONTH_NAMES.map((m, i) => ({ label: m.slice(0, 3), values: [withDob.filter((p) => Number(p.date_of_birth.slice(5, 7)) === i + 1).length] }));
+    charts.push(chartCard("cake", "Birthdays by month", `${withDob.length} active members with an exact date of birth`, groupedBars(bm, ["Birthdays"], { minWidth: 420 })
+      + numbersTable(["Month", "Birthdays"], bm.map((m) => [m.label, m.values[0]]))));
+  }
+  // Education and marital status
+  const tally = (list, get) => Object.values(list.reduce((m, p) => { const v = (get(p) || "").trim(), k = v.toLowerCase(); if (k) { m[k] ||= { label: v, value: 0 }; m[k].value++; } return m; }, {})).sort((a, b) => b.value - a.value);
+  const edu = tally(adults, (p) => p.education);
+  if (edu.length) charts.push(chartCard("graduation-cap", "Level of education", `Adults · ${adults.filter((p) => !p.education).length} not recorded`, hbars(edu.slice(0, 8), { total: adults.length })));
+  const mar = tally(adults, (p) => p.marital_status);
+  if (mar.length) charts.push(chartCard("heart-handshake", "Marital status", `Adults · ${adults.filter((p) => !p.marital_status).length} not recorded`, hbars(mar, { total: adults.length })));
+  return charts;
+}
 function assetCharts(y, held, byCat) {
   const charts = [];
   const money0 = (v) => wholeFmt.format(v);
@@ -5807,6 +5922,7 @@ document.addEventListener("change", (e) => {
   if (pmap[e.target.id]) { S.pf[pmap[e.target.id]] = e.target.value; renderPeopleResults(); }
   if (e.target.id === "pf-age") { S.pf.age = e.target.value; if (S.pf.age !== "custom") { S.pf.amin = ""; S.pf.amax = ""; } render(); if (S.pf.age === "custom") $("#pf-amin")?.focus(); }
   if (e.target.id === "pf-bmonth") { S.pf.bmonth = e.target.value; renderPeopleResults(); }
+  if (e.target.dataset?.repF) { S.repF[e.target.dataset.repF] = e.target.value; renderReport(); renderColPanel(); }
   if (e.target.id === "rv-method") { S.rv.method = e.target.value; try { localStorage.setItem("cam-rv-method", S.rv.method); } catch {} }
   const gmap = { "gal-tab": "tab", "gal-photo": "photo", "gal-ministry": "ministry" };
   if (gmap[e.target.id]) { S.gal[gmap[e.target.id]] = e.target.value; renderGalleryResults(); }
