@@ -2,7 +2,7 @@
    The app's own files: network first (so updates arrive), saved copy when offline.
    Libraries and fonts: saved copy first. Item photos: saved after first view.
    Database requests are never cached here; the app keeps its own saved copy of the data. */
-const VERSION = "cam-v17";
+const VERSION = "cam-v18";
 const APP_FILES = ["./", "./index.html", "./config.js", "./logo.png", "./apple-touch-icon.png",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "./manifest.webmanifest"];
 const LIBS = [
@@ -97,13 +97,13 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = new URL(event.notification.data?.url || "./", self.registration.scope);
-  const view = url.searchParams.get("view");
+  const view = url.searchParams.get("view"), open = url.searchParams.get("open");
   event.waitUntil((async () => {
     const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const app = open.find((c) => c.url.startsWith(self.registration.scope));
     if (app) {
       await app.focus();
-      if (view) app.postMessage({ type: "open-view", view });
+      if (view) app.postMessage({ type: "open-view", view, open });
       return;
     }
     await self.clients.openWindow(url.href);
