@@ -28,6 +28,7 @@ Hosted free on GitHub Pages, with data stored in Supabase.
 | `upgrade-review.sql` | Adds the yearly membership review and the "Not confirmed" status (run after `upgrade-reset.sql`) |
 | `upgrade-notify-members.sql` | Adds the on/off switch for "children who have turned 13" notifications (run after `upgrade-reset.sql`) |
 | `upgrade-messages-calls.sql` | Adds group messages, check-up calls and the birthday notification switch (run after `upgrade-review.sql`) |
+| `upgrade-groups.sql` | Adds the list of Bible study groups (run after `upgrade-messages-calls.sql`) |
 | `supabase/functions/send-reminders/index.ts` | The small Supabase function that sends the notifications |
 | `supabase/functions/send-sms/index.ts` | The small Supabase function that sends group SMS (only needed if you use SMS) |
 
@@ -97,6 +98,10 @@ Supabase → **SQL Editor → New query** → paste all of `upgrade-review.sql` 
 2. Supabase → **Edge Functions → send-reminders → Code** → replace everything with the new
    `supabase/functions/send-reminders/index.ts` → **Deploy** (this adds the morning birthday notification).
 3. SMS is optional: see **Group messages → Setting up SMS** below. WhatsApp messages work without it.
+
+### 9e. Run the Bible study groups upgrade
+Supabase → **SQL Editor → New query** → paste all of `upgrade-groups.sql` → **Run**. The groups people already belong to
+are added to the list automatically.
 
 ### 10. Upload the new app files
 GitHub repository → **Add file → Upload files** → upload `index.html`, `sw.js`, `manifest.webmanifest`,
@@ -198,6 +203,19 @@ registration category, bio data, parenting and dedication (children), residentia
 - When someone moves or passes away, change their **membership status** instead of deleting them, so your records stay complete.
 - Ministry is suggested from age and gender: under 13 Children's, then Youth up to the age set in
   **Settings → Church details** (35 to start with), then Women's or Men's.
+
+### Bible study groups
+**Membership → Bible study groups** holds the list of groups (home cells).
+
+- **New group:** give it a name (for example the area), and if you like a leader, meeting day, time and place.
+- Open a group to see its members. **Add people** shows everyone who isn't in a group yet (switch to *Everyone* to move
+  someone from another group), with a search box: tick the people and tap **Add**. **Remove** takes someone out of the group.
+- **Edit group** renames it (everyone in it moves with it) or changes the leader and meeting details. **Delete group** leaves
+  its people without a group; they stay in the register.
+- When registering or editing a member, **Bible study group** is a drop-down of these groups.
+- The page shows how many active members aren't in any group yet; **See them** opens that list (the Members filter
+  *Not in a group*). From a group you can also **Message** its members or **Export** them.
+- Clearing the member register keeps the group names, so you don't have to set them up again.
 
 ### Membership review (who is still active?)
 Admins find it under **Membership → Membership review**.
@@ -474,6 +492,11 @@ skipping numbers already used. The QR code works without a tag, but a printed nu
 
 Tip: stick labels where they won't be scratched or washed (under a chair seat, the back of a speaker),
 and don't cover them with shiny tape that reflects light.
+
+## Leaving the app
+On a phone, the **back button** first closes whatever is open (a window, a menu), then returns to the dashboard. Pressing
+back on the dashboard asks **Exit the app?** so you don't leave by accident. If changes made offline are still waiting
+to be sent, it says so (they're kept on the phone and sent next time you open the app online).
 
 ## Using it on a phone
 
