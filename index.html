@@ -1093,38 +1093,49 @@ async function fetchAll(build) {
     if (!data || data.length < 1000) return { data: all, error: null };
   }
 }
-async function loadAll() {
-  const q = (t, col, asc) => fetchAll(() => sb.from(t).select("*").order(col, { ascending: asc }).order("id", { ascending: true }));
-  const jobs = [
-    q("assets", "name", true), q("categories", "name", true), q("locations", "name", true),
-    q("ministries", "name", true), q("borrowings", "borrowed_on", false), q("maintenance", "service_date", false),
-    q("maintenance_plans", "next_due", true),
-    sb.from("app_settings").select("*").eq("id", 1).maybeSingle()
-  ];
+/* Loading is split by module so that, after saving, only the part of the app that changed is fetched again,
+   and the requests within each part run side by side rather than one after another. */
+const PHOTO_TTL = 6 * 60 * 60;   // seconds a signed photo link stays valid
+S.signedAt = {};                  // path → when its link was made (not kept offline: links are re-made after a reload)
+async function signPhotos(bucket, paths, into) {
+  const now = Date.now(), need = [...new Set(paths)].filter((p) => !into[p] || !S.signedAt[bucket + p] || now - S.signedAt[bucket + p] > (PHOTO_TTL - 3600) * 1000);
+  for (let i = 0; i < need.length; i += 500) {
+    const { data } = await sb.storage.from(bucket).createSignedUrls(need.slice(i, i + 500), PHOTO_TTL);
+    (data || []).forEach((d) => { if (d.signedUrl) { into[d.path] = d.signedUrl; S.signedAt[bucket + d.path] = now; } });
+  }
+}
+async function loadCore() {
+  const jobs = [sb.from("app_settings").select("*").eq("id", 1).maybeSingle()];
   if (isAdmin()) jobs.push(sb.rpc("list_members"));
   const res = await Promise.all(jobs);
-  const bad = res.find((r) => r.error);
-  if (bad) throw bad.error;
-  [S.assets, S.categories, S.locations, S.ministries, S.borrowings, S.maintenance, S.plans] = res.slice(0, 7).map((r) => r.data || []);
-  S.settings = res[7].data || {};
-  S.members = isAdmin() ? res[8].data || [] : [];
+  const bad = res.find((r) => r.error); if (bad) throw bad.error;
+  S.settings = res[0].data || {};
+  S.members = isAdmin() ? res[1].data || [] : [];
   applySettings();
-  await loadPeople(q);
-  await loadLedger();
-  const paths = S.assets.map((a) => a.photo_path).filter(Boolean);
-  if (paths.length) {
-    const { data } = await sb.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 6);
-    S.photos = {};
-    (data || []).forEach((d) => { if (d.signedUrl) S.photos[d.path] = d.signedUrl; });
-  }
+}
+async function loadAssets(q) {
+  if (!can("assets_view")) { S.assets = []; S.categories = []; S.locations = []; S.ministries = []; S.borrowings = []; S.maintenance = []; S.plans = []; return; }
+  const res = await Promise.all([q("assets", "name", true), q("categories", "name", true), q("locations", "name", true),
+    q("ministries", "name", true), q("borrowings", "borrowed_on", false), q("maintenance", "service_date", false), q("maintenance_plans", "next_due", true)]);
+  const bad = res.find((r) => r.error); if (bad) throw bad.error;
+  [S.assets, S.categories, S.locations, S.ministries, S.borrowings, S.maintenance, S.plans] = res.map((r) => r.data || []);
+  if (!S.photos || typeof S.photos !== "object") S.photos = {};
+  await signPhotos(BUCKET, S.assets.map((a) => a.photo_path).filter(Boolean), S.photos);
+}
+S.loadedAt = {};
+async function loadAll(scope = "all") {
+  const q = (t, col, asc) => fetchAll(() => sb.from(t).select("*").order(col, { ascending: asc }).order("id", { ascending: true }));
+  const want = (k) => scope === "all" || scope === k;
+  await Promise.all([loadCore(), want("assets") && loadAssets(q), want("people") && loadPeople(q), want("ledger") && loadLedger()]);
+  const t = Date.now(); ["assets", "people", "ledger"].forEach((k) => { if (want(k)) S.loadedAt[k] = t; });
   S.savedAt = new Date().toISOString();
   if (S.offline) setOnline();
-  saveSnapshot();
+  setTimeout(saveSnapshot, 30);   // writing the offline copy can take a moment on big registers: do it after the screen updates
   updateNetBanner();
 }
 async function loadPeople(q) {
-  S.people = []; S.outreaches = []; S.followups = []; S.pPhotos = {}; S.reviews = []; S.checks = []; S.calls = []; S.msgs = []; S.cells = [];
-  if (!(peopleAccess() || can("analytics"))) return;
+  if (!(peopleAccess() || can("analytics"))) { S.people = []; S.outreaches = []; S.followups = []; S.reviews = []; S.checks = []; S.calls = []; S.msgs = []; S.cells = []; return; }
+  if (!S.pPhotos || typeof S.pPhotos !== "object") S.pPhotos = {};
   const pr = await Promise.all([q("people", "first_name", true), q("outreaches", "held_on", false), q("followups", "done_on", false)]);
   const bad = pr.find((r) => r.error);
   if (bad) {
@@ -1135,18 +1146,12 @@ async function loadPeople(q) {
   }
   S.peopleUpgrade = false;
   [S.people, S.outreaches, S.followups] = pr.map((r) => r.data || []);
-  await loadReviews();
-  await loadCallsMsgs();
-  await loadCells();
-  const paths = S.people.map((p) => p.photo_path).filter(Boolean);
-  if (paths.length) {
-    const { data } = await sb.storage.from(PEOPLE_BUCKET).createSignedUrls(paths, 60 * 60 * 6);
-    (data || []).forEach((d) => { if (d.signedUrl) S.pPhotos[d.path] = d.signedUrl; });
-  }
+  await Promise.all([loadReviews(), loadCallsMsgs(), loadCells(), signPhotos(PEOPLE_BUCKET, S.people.map((p) => p.photo_path).filter(Boolean), S.pPhotos)]);
 }
-async function refresh() {
+const wsScope = () => ({ assets: "assets", people: "people", ledger: "ledger" })[curWs()] || "all";
+async function refresh(scope) {
   if (isOffline()) { saveSnapshot(); render(); return; }
-  try { await loadAll(); render(); }
+  try { await loadAll(scope || wsScope()); render(); }
   catch (err) {
     if (isNetErr(err)) { goOffline(); render(); toast("You're offline. Showing the data saved on this device."); }
     else toast(friendlyError(err));
@@ -7129,6 +7134,12 @@ const FORMS = {
   }
 };
 
+const FORM_SCOPE = {};
+Object.keys(FORMS).forEach((k) => (FORM_SCOPE[k] = "assets"));
+[PEOPLE_FORMS, REVIEW_FORMS, CALL_FORMS, GROUP_FORMS].forEach((g) => Object.keys(g).forEach((k) => (FORM_SCOPE[k] = "people")));
+Object.keys(LEDGER_FORMS).forEach((k) => (FORM_SCOPE[k] = "ledger"));
+Object.keys(ADMIN_FORMS).forEach((k) => (FORM_SCOPE[k] = "all"));
+["invite", "edit-user", "set-password", "my-name", "my-password", "church", "reminders"].forEach((k) => (FORM_SCOPE[k] = "core"));   // settings and users only
 Object.assign(FORMS, PEOPLE_FORMS, ADMIN_FORMS, REVIEW_FORMS, CALL_FORMS, GROUP_FORMS, LEDGER_FORMS);
 document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-mod-preset]"); if (!b) return;
@@ -7168,7 +7179,7 @@ document.addEventListener("submit", async (e) => {
   try {
     const res = await FORMS[form.dataset.form](form);
     if (res.reload) { await startApp(S.session); }
-    else if (!res.stay) await refresh();
+    else if (!res.stay) await refresh(FORM_SCOPE[form.dataset.form]);
     if (res.msg) toast(res.msg);
     if (res.after) res.after();
     else if (res.reopen) assetDetail(res.reopen);
@@ -7449,7 +7460,9 @@ document.addEventListener("click", async (e) => {
         const top = el.closest(".card"); if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start", behavior: "smooth" });
         break;
       }
-      case "set-ws": setWs(el.dataset.ws); closeMenu(); if (modalOpen) closeModal(); render(); window.scrollTo(0, 0); break;
+      case "set-ws": setWs(el.dataset.ws); closeMenu(); if (modalOpen) closeModal(); render(); window.scrollTo(0, 0);
+        if (!isOffline() && Date.now() - (S.loadedAt[curWs()] || 0) > 60000) loadAll(curWs()).then(() => { if (!document.querySelector("#modal.show")) render(); }).catch(() => {});
+        break;
       default: await peopleAction(action, el, id); break;
       case "logout": {
         const waiting = outbox().length;
