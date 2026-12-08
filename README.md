@@ -29,6 +29,7 @@ Hosted free on GitHub Pages, with data stored in Supabase.
 | `upgrade-notify-members.sql` | Adds the on/off switch for "children who have turned 13" notifications (run after `upgrade-reset.sql`) |
 | `upgrade-messages-calls.sql` | Adds group messages, check-up calls and the birthday notification switch (run after `upgrade-review.sql`) |
 | `upgrade-groups.sql` | Adds the list of Bible study groups (run after `upgrade-messages-calls.sql`) |
+| `upgrade-access-ledger.sql` | Adds the Church Ledger and access by module (run after `upgrade-groups.sql`) |
 | `supabase/functions/send-reminders/index.ts` | The small Supabase function that sends the notifications |
 | `supabase/functions/send-sms/index.ts` | The small Supabase function that sends group SMS (only needed if you use SMS) |
 
@@ -103,6 +104,14 @@ Supabase → **SQL Editor → New query** → paste all of `upgrade-review.sql` 
 Supabase → **SQL Editor → New query** → paste all of `upgrade-groups.sql` → **Run**. The groups people already belong to
 are added to the list automatically.
 
+### 9f. Run the access and ledger upgrade, and update the reminders function
+1. Supabase → **SQL Editor → New query** → paste all of `upgrade-access-ledger.sql` → **Run**. It adds the Church Ledger
+   and the module-by-module access (see **Inviting people**). It converts everyone's existing access once:
+   Editors and Viewers keep their asset access; people with member access keep it, and membership reports move to
+   the new *Membership reports* box. **Anyone with Custom access and no asset boxes will no longer see the Assets side.**
+2. Supabase → **Edge Functions → send-reminders → Code**: replace everything with `for-supabase/send-reminders-index.ts`
+   → **Deploy**. Maintenance and loan reminders now go only to people who can see the assets.
+
 ### 10. Upload the new app files
 GitHub repository → **Add file → Upload files** → upload `index.html`, `sw.js`, `manifest.webmanifest`,
 `badge-96.png`, `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`. Keep your own `config.js`.
@@ -124,32 +133,32 @@ Skipped a step? The app tells you which `.sql` file still needs to be run.
    and tells them how to install the app and turn on reminders.
 4. They open the link, tap **Create account**, use that exact email, and choose a password.
 
-**Access** is a starting point plus tick boxes:
+**Access** is either **Admin** (everything, plus users, church details and daily reminders) or **Chosen access**.
+With chosen access you switch on the **modules** the person needs and tick the **features** inside each one.
+A module that's switched off doesn't appear for them at all, not even to look at. Each module has
+**View only** and **Everything** buttons to tick a set of boxes in one go.
 
-| Choose | Can do |
+| Module | Features you can tick |
 |---|---|
-| **Admin** | Everything, plus inviting people, church details and daily reminders |
-| **Editor** | All the day-to-day work (every box ticked) |
-| **Viewer** | Look only, plus reports and the change history |
-| **Custom** | Exactly the boxes you tick |
+| **Assets** | see the assets · add and edit items · lend and record returns · maintenance · disposals · delete items · import from Excel · QR labels · lists · asset reports |
+| **Membership** | *Register:* see the whole register · register new members · edit and delete any member. *Visitors and outreach:* see all visitors · record visitors and people reached · manage outreach and follow-up. *More:* Bible study groups · check-up calls · messages · membership reports |
+| **Church Ledger** | read the ledger · add and edit entries (and new activity types) |
+| **Across the modules** | analytics · change history (only for the modules they have) |
 
-The boxes, in two groups:
-- **Assets:** add and edit items · dispose of or write off items · delete items · lend items and record returns ·
-  log maintenance and schedules · import from Excel · print QR labels · manage lists · see and download reports · see the change history
-- **Members and outreach:** see the member register · add and edit members · outreach and follow-up · see analytics ·
-  send messages to groups · log check-up calls
+Some boxes need others, and the app ticks them for you: for example *Edit and delete any member* also ticks
+*See the whole register*, and *Lend items* also ticks *See the assets*.
 
-**Editor** covers the asset boxes only. Member details are personal, so give the register only to those who need it.
-For example, the church secretary gets *See the member register* + *Add and edit members*, and the evangelism team gets
-*Outreach and follow-up*, which lets them record people reached and visitors without seeing the full register.
-Home cell leaders who phone members can get *Log check-up calls*, and whoever sends announcements gets *Send messages to groups*
-(both include seeing the register).
+Examples:
+- **Someone who only registers members** (an usher at a registration table): Membership → tick only *Register new members*.
+  They see and can correct only the members they registered. Also tick *See the whole register* if they should see everyone (read only).
+- **Visitor desk:** Membership → tick only *Record visitors and people reached*. They see only the visitors they recorded,
+  unless you also tick *See all visitors and people reached*.
+- **Church secretary:** Membership → Everything, plus Church Ledger → Everything.
+- **Store-room keeper:** Assets → *See the assets* + *Lend items and record returns*.
+- **Auditor:** Assets → View only, plus *Asset reports* and *Change history*.
 
-Tick or untick any box and the person becomes **Custom**. For example, start from **Viewer** and tick
-**Lend items and record returns** for the person who looks after the store room, or give the treasurer
-**Dispose of or write off items** so disposals always go through them.
-Everyone can look up items, scan QR labels and get phone notifications.
 Each person can see what they're allowed to do under **Settings → My account**.
+People invited before this change who were *Editor* or *Viewer* keep exactly the same asset access.
 
 From the **⋯** menu next to each person you can change their name or access, set a temporary password
 (if they forget theirs), turn off their access, or remove them.
@@ -157,9 +166,9 @@ There must always be at least one admin; the app won't let you remove the last o
 
 These rules are enforced by the database itself, not just hidden in the app.
 
-## Two workspaces: Assets and Membership
+## Workspaces: Assets, Membership and Ledger
 
-The app has two sides, and a switch at the top of the menu (on a phone, tap the name under the church name at the top)
+The app has up to three sides, and a switch at the top of the menu (on a phone, tap the name under the church name at the top)
 moves between them. Each side shows only what belongs to it:
 
 | | **Assets** | **Membership** |
@@ -169,8 +178,11 @@ moves between them. Each side shows only what belongs to it:
 | Reports and Analytics | asset reports and charts | member and outreach reports and charts |
 | Phone tabs and + button | Assets, Loans, Service; scan, lend, log maintenance | Members, Outreach; add member, record someone reached, add visitor |
 
-Users and Settings appear on both sides. The app remembers which side you used last on each phone or computer.
-People who only have asset access, or only register access, don't see the switch; they go straight to their side.
+The **Ledger** side has its own dashboard (latest entries, last Sunday's attendance, the Sunday trend), the ledger,
+a ledger report and ledger analytics.
+
+Users and Settings appear on every side. The app remembers which side you used last on each phone or computer.
+People see only the sides they've been given; with just one, there's no switch and they go straight to it.
 
 ## Members (the church register)
 
@@ -268,6 +280,29 @@ same file again: the people already saved are skipped and the rest are added.
 
 New members can also be added straight in the app with **Add member**. *All members (backup)* in the import window
 downloads the whole register in the same columns.
+
+## Church Ledger
+
+The ledger replaces the notebook where each service and programme is written down.
+Open the **Ledger** side and tap **New entry** (or the **+** button on a phone). Each entry has:
+
+- **Date** and **Activity**: Sunday morning service, Communion Sunday, Tuesday or Wednesday service, naming ceremony, and so on.
+  Choose **＋ Add a new type…** at the bottom of the list to add your own (for example *Annual offering climax*);
+  it's kept for next time. **Activity types** lets you rename or remove types. Renaming also renames past entries;
+  a type that's in use can't be deleted.
+- **Title or occasion** (optional), **Sermon by / speaker**, **Officiating minister**, **Theme**, **Scriptures** (one per line) and **Notes**.
+- **Name given**, shown for naming ceremonies.
+- **Attendance:** Pastors, Elders, Deacons (Dc), Deaconesses (Dns), Brothers and Sisters, which the app adds up as **Adults**,
+  then **Children** and the **Total**. If you only have a head count, leave the breakdown empty and type the total.
+- **Took the Lord's Supper**, shown for communion services.
+
+Search and filter by activity, year and month; tap an entry to see it in full, edit it, delete it, or **Copy** it to start
+the next one with the same activity and minister. **Export** (or **Reports → Church ledger**) downloads the filtered entries
+to Excel or PDF. **Analytics** on the Ledger side shows average Sunday attendance by month, how often each activity happened,
+who attends, communion participation and who preached.
+
+Entries can be recorded offline; they're sent when you're back online. Deleting an entry or changing the activity types needs a connection.
+Admins can clear the ledger under **Settings → Clear data** (the activity types are kept).
 
 ## Check-up calls
 **Membership → Check-up calls** keeps track of who has been called and how they are.
@@ -492,6 +527,11 @@ skipping numbers already used. The QR code works without a tag, but a printed nu
 
 Tip: stick labels where they won't be scratched or washed (under a chair seat, the back of a speaker),
 and don't cover them with shiny tape that reflects light.
+
+## Seeing your password as you type
+
+Every password box (sign in, create account, setting a new password, and **Settings → Change password**) has an
+**eye** button on the right. Tap it to show what you've typed, and again to hide it.
 
 ## Leaving the app
 On a phone, the **back button** first closes whatever is open (a window, a menu), then returns to the dashboard. Pressing

@@ -230,13 +230,16 @@ body:not(.perm-loans) .needs-loans, body:not(.perm-maintenance) .needs-maint, bo
 body:not(.perm-labels) .needs-labels, body:not(.perm-lists) .needs-lists,
 body:not(.perm-assets):not(.perm-dispose) .needs-edit-item,
 body:not(.perm-members_edit) .needs-members-edit, body:not(.perm-outreach):not(.perm-members_edit) .needs-outreach { display: none !important; }
-body.ws-people .ws-assets-only, body.ws-assets .ws-people-only, body:not(.has-fab) .fab { display: none !important; }
+body:not(.ws-assets) .ws-assets-only, body:not(.ws-people) .ws-people-only, body:not(.ws-ledger) .ws-ledger-only, body:not(.has-fab) .fab { display: none !important; }
+body:not(.perm-members_edit):not(.perm-members_add) .needs-add-member, body:not(.perm-outreach):not(.perm-members_edit):not(.perm-outreach_add) .needs-add-visitor,
+body:not(.perm-ledger) .needs-ledger { display: none !important; }
 .ws-seg { display: flex; gap: 4px; padding: 4px; border-radius: .75rem; background: rgba(0,0,0,.22); margin-bottom: 1rem; }
 .ws-seg button { flex: 1; display: flex; align-items: center; justify-content: center; gap: .4rem; border: 0; border-radius: .55rem; padding: .5rem .4rem;
   background: transparent; color: rgba(255,255,255,.8); font-weight: 700; font-size: .9rem; }
 .ws-seg button:hover { color: #fff; background: rgba(255,255,255,.08); }
 .ws-seg button.active { background: #fff; color: var(--brand, #0c4a9a); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
 .ws-seg button .ic { width: 1.05rem; height: 1.05rem; }
+.ws-seg.three button { flex-direction: column; gap: .15rem; font-size: .78rem; padding: .45rem .15rem; min-width: 0; }
 .brandbar .brand-name { font-size: .8rem; opacity: .85; line-height: 1.1; }
 .ws-top { color: #fff; font-weight: 700; padding: 0; display: inline-flex; align-items: center; gap: .3rem; font-size: 1rem; border: 0; }
 .ws-top:hover, .ws-top:focus, .ws-top.show { color: var(--gold); }
@@ -544,6 +547,37 @@ body.ws-people .ws-assets-only, body.ws-assets .ws-people-only, body:not(.has-fa
   .table > :not(caption) > * > * { padding: 4px 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .modal.fade .modal-dialog, .offcanvas, .toast, .collapsing { transition: none !important; } }
+
+/* Password eye */
+.pw-wrap { position: relative; }
+.pw-wrap > input { padding-right: 3rem !important; }
+.pw-eye { position: absolute; top: 0; right: 0; height: 100%; min-height: 44px; width: 3rem; border: 0; background: none; color: var(--bs-secondary-color);
+  display: flex; align-items: center; justify-content: center; border-radius: 0 var(--bs-border-radius) var(--bs-border-radius) 0; z-index: 5; }
+.form-floating.pw-wrap > .pw-eye { height: calc(3.5rem + 2px); }
+.pw-eye:hover { color: var(--bs-body-color); }
+.pw-eye:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; }
+.pw-eye svg { width: 20px; height: 20px; }
+/* Access by module */
+.perm-mod { border: 1px solid var(--bs-border-color); border-radius: .75rem; margin-bottom: .75rem; background: var(--bs-body-bg); }
+.perm-mod-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .75rem 1rem; }
+.perm-mod-body { padding: 0 1rem .5rem; border-top: 1px solid var(--bs-border-color-translucent); padding-top: .75rem; }
+.perm-mod.off .perm-mod-body { display: none; }
+.perm-mod.off { background: var(--bs-tertiary-bg); }
+.perm-mod .form-switch { padding-left: 0; min-height: 0; }
+.perm-mod .form-switch .form-check-input { width: 2.5em; height: 1.35em; margin: 0; }
+.perm-sub { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); margin: .25rem 0 .4rem; }
+@media (max-width: 575.98px) { .perm-presets { width: 100%; } .perm-presets .btn { flex: 1; } }
+/* Ledger */
+.lg-row { display: flex; gap: .9rem; align-items: center; padding-top: .75rem; padding-bottom: .75rem; }
+.lg-date { flex: none; width: 3.1rem; text-align: center; border-radius: .6rem; background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); padding: .3rem 0; line-height: 1.1; }
+.lg-date b { display: block; font-size: 1.25rem; } .lg-date span { font-size: .7rem; text-transform: uppercase; }
+.lg-total { font-size: 1.25rem; font-weight: 700; line-height: 1; }
+.lg-month { background: var(--bs-tertiary-bg); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); padding-top: .4rem; padding-bottom: .4rem; }
+.lg-att { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: .5rem; }
+.lg-att-cell { border: 1px solid var(--bs-border-color); border-radius: .5rem; padding: .4rem .6rem; display: flex; flex-direction: column; }
+.lg-att-cell span { font-size: .75rem; color: var(--bs-secondary-color); } .lg-att-cell b { font-size: 1.1rem; }
+.lg-att-cell.sum { background: var(--bs-tertiary-bg); } .lg-att-cell.total { background: var(--bs-primary-bg-subtle); border-color: var(--bs-primary-border-subtle); }
+#p_att_total[readonly] { background: var(--bs-tertiary-bg); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -669,9 +703,10 @@ body.ws-people .ws-assets-only, body.ws-assets .ws-people-only, body:not(.has-fa
     <button type="button" class="needs-maint ws-assets-only" data-action="log-service"><span data-icon="wrench"></span>Log maintenance</button>
     <button type="button" class="needs-maint ws-assets-only" data-action="add-plan"><span data-icon="repeat"></span>New schedule</button>
     <button type="button" class="needs-import ws-assets-only" data-action="open-import"><span data-icon="file-up"></span>Import from Excel</button>
-    <button type="button" class="ws-people-only needs-outreach" data-action="add-contact"><span data-icon="megaphone"></span>Record someone reached</button>
-    <button type="button" class="ws-people-only needs-outreach" data-action="add-visitor"><span data-icon="footprints"></span>Add a visitor</button>
-    <button type="button" class="ws-people-only needs-members-edit" data-action="add-member"><span data-icon="user-plus"></span>Add a member</button>
+    <button type="button" class="ws-people-only needs-add-visitor" data-action="add-contact"><span data-icon="megaphone"></span>Record someone reached</button>
+    <button type="button" class="ws-people-only needs-add-visitor" data-action="add-visitor"><span data-icon="footprints"></span>Add a visitor</button>
+    <button type="button" class="ws-people-only needs-add-member" data-action="add-member"><span data-icon="user-plus"></span>Add a member</button>
+    <button type="button" class="ws-ledger-only needs-ledger" data-action="lg-new"><span data-icon="notebook-text"></span>New ledger entry</button>
   </div></div>
 </div>
 
@@ -719,7 +754,7 @@ body.ws-people .ws-assets-only, body.ws-assets .ws-people-only, body:not(.has-fa
    Church Asset Manager
    Icons: Lucide (https://lucide.dev), ISC licence
    ===================================================== */
-const ICONS = {"book-open":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","log-out":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>","message-square":"<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>","phone-call":"<path d=\"M13 2a9 9 0 0 1 9 9\"/><path d=\"M13 6a5 5 0 0 1 5 5\"/><path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","phone-missed":"<path d=\"m16 2 6 6\"/><path d=\"m22 2-6 6\"/><path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","clipboard-check":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>","images":"<path d=\"m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16\"/><path d=\"M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2\"/><circle cx=\"13\" cy=\"7\" r=\"1\" fill=\"currentColor\"/><rect x=\"8\" y=\"2\" width=\"14\" height=\"14\" rx=\"2\"/>","award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\"/><circle cx=\"12\" cy=\"8\" r=\"6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","layout-dashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","arrow-left-right":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>","wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>","log-out":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","calendar-check":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>","notebook-text":"<path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M9.5 8h5\"/><path d=\"M9.5 12H16\"/><path d=\"M9.5 16H14\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","file-up":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 12v6\"/><path d=\"m15 15-3-3-3 3\"/>","file-spreadsheet":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","key-round":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","user-x":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"17\" x2=\"22\" y1=\"8\" y2=\"13\"/><line x1=\"22\" x2=\"17\" y1=\"8\" y2=\"13\"/>","user-check":"<path d=\"m16 11 2 2 4-4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","building-2":"<path d=\"M10 12h4\"/><path d=\"M10 8h4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\"/><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>","palette":"<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","circle-user":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>","funnel":"<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","package-open":"<path d=\"M12 22v-9\"/><path d=\"M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z\"/><path d=\"M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13\"/><path d=\"M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","ban":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M4.929 4.929 19.07 19.071\"/>","circle-plus":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>","split":"<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/>","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","repeat":"<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","wifi-off":"<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>","cloud-off":"<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/><path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/><path d=\"m2 2 20 20\"/>","cloud-upload":"<path d=\"M12 13v8\"/><path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"m8 17 4-4 4 4\"/>","calendar":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","scan-line":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","columns-3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/>","file-down":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","users-round":"<path d=\"M18 21a8 8 0 0 0-16 0\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\"/>","megaphone":"<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>","chart-pie":"<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"/><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"/>","cake":"<path d=\"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8\"/><path d=\"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1\"/><path d=\"M2 21h20\"/><path d=\"M7 8v3\"/><path d=\"M12 8v3\"/><path d=\"M17 8v3\"/><path d=\"M7 4h.01\"/><path d=\"M12 4h.01\"/><path d=\"M17 4h.01\"/>","church":"<path d=\"M10 9h4\"/><path d=\"M12 7v5\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9\"/><path d=\"M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14\"/>","heart-handshake":"<path d=\"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762\"/>","droplets":"<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/><path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","trending-up":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","baby":"<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\"/><path d=\"M15 12h.01\"/><path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\"/><path d=\"M9 12h.01\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>","home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","chart-no-axes-combined":"<path d=\"M12 16v5\"/><path d=\"M16 14.639V21\"/><path d=\"M20 10.656V21\"/><path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\"/><path d=\"M4 18.463V21\"/><path d=\"M8 14.656V21\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","map-pinned":"<path d=\"M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 01-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0112 0\"/><path d=\"M4.474 15h-.197a1 1 0 00-.969.753l-1.097 4.35a1.5 1.5 0 001.444 1.898L20.344 22a1.5 1.5 0 001.446-1.897l-1.098-4.35a1 1 0 00-.969-.753h-.197\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>"};
+const ICONS = {"eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>","book-open":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","log-out":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>","message-square":"<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>","phone-call":"<path d=\"M13 2a9 9 0 0 1 9 9\"/><path d=\"M13 6a5 5 0 0 1 5 5\"/><path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","phone-missed":"<path d=\"m16 2 6 6\"/><path d=\"m22 2-6 6\"/><path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","clipboard-check":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>","images":"<path d=\"m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16\"/><path d=\"M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2\"/><circle cx=\"13\" cy=\"7\" r=\"1\" fill=\"currentColor\"/><rect x=\"8\" y=\"2\" width=\"14\" height=\"14\" rx=\"2\"/>","award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\"/><circle cx=\"12\" cy=\"8\" r=\"6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","layout-dashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","arrow-left-right":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>","wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>","log-out":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","calendar-check":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>","notebook-text":"<path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M9.5 8h5\"/><path d=\"M9.5 12H16\"/><path d=\"M9.5 16H14\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","file-up":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 12v6\"/><path d=\"m15 15-3-3-3 3\"/>","file-spreadsheet":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","key-round":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","user-x":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"17\" x2=\"22\" y1=\"8\" y2=\"13\"/><line x1=\"22\" x2=\"17\" y1=\"8\" y2=\"13\"/>","user-check":"<path d=\"m16 11 2 2 4-4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","building-2":"<path d=\"M10 12h4\"/><path d=\"M10 8h4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\"/><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>","palette":"<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","circle-user":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>","funnel":"<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","package-open":"<path d=\"M12 22v-9\"/><path d=\"M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z\"/><path d=\"M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13\"/><path d=\"M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","ban":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M4.929 4.929 19.07 19.071\"/>","circle-plus":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>","split":"<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/>","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","repeat":"<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","wifi-off":"<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>","cloud-off":"<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/><path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/><path d=\"m2 2 20 20\"/>","cloud-upload":"<path d=\"M12 13v8\"/><path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"m8 17 4-4 4 4\"/>","calendar":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","scan-line":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","columns-3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/>","file-down":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","users-round":"<path d=\"M18 21a8 8 0 0 0-16 0\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\"/>","megaphone":"<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>","chart-pie":"<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"/><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"/>","cake":"<path d=\"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8\"/><path d=\"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1\"/><path d=\"M2 21h20\"/><path d=\"M7 8v3\"/><path d=\"M12 8v3\"/><path d=\"M17 8v3\"/><path d=\"M7 4h.01\"/><path d=\"M12 4h.01\"/><path d=\"M17 4h.01\"/>","church":"<path d=\"M10 9h4\"/><path d=\"M12 7v5\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9\"/><path d=\"M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14\"/>","heart-handshake":"<path d=\"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762\"/>","droplets":"<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/><path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","trending-up":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","baby":"<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\"/><path d=\"M15 12h.01\"/><path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\"/><path d=\"M9 12h.01\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>","home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","chart-no-axes-combined":"<path d=\"M12 16v5\"/><path d=\"M16 14.639V21\"/><path d=\"M20 10.656V21\"/><path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\"/><path d=\"M4 18.463V21\"/><path d=\"M8 14.656V21\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","map-pinned":"<path d=\"M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 01-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0112 0\"/><path d=\"M4.474 15h-.197a1 1 0 00-.969.753l-1.097 4.35a1.5 1.5 0 001.444 1.898L20.344 22a1.5 1.5 0 001.446-1.897l-1.098-4.35a1 1 0 00-.969-.753h-.197\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>"};
 const ic = (name, cls = "") =>
   `<svg class="ic ${cls}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 document.querySelectorAll("[data-icon]").forEach((el) => {
@@ -742,42 +777,74 @@ const STATUSES = ["In use", "In storage", "Under repair", "Lost", "Disposed"];
 const CONDITIONS = ["New", "Good", "Fair", "Poor"];
 const STATUS_TONE = { "In use": "success", "In storage": "primary", "Under repair": "warning", "Lost": "danger", "Disposed": "secondary" };
 const ROLES = {
-  admin:  { label: "Admin",  icon: "shield-check", tone: "primary",   text: "Everything below, plus inviting people, church details and daily reminders." },
-  editor: { label: "Editor", icon: "pencil",       tone: "success",   text: "All the day-to-day asset work: items, lending, maintenance, disposals, import, QR labels, reports and history." },
-  viewer: { label: "Viewer", icon: "eye",          tone: "secondary", text: "Looks only: items, reports and the change history. Good for auditors and council members." },
-  custom: { label: "Custom", icon: "sliders-horizontal", tone: "info", text: "You tick exactly what they can do, e.g. a church secretary for the member register." }
+  admin:  { label: "Admin",  icon: "shield-check", tone: "primary",   text: "Everything in every module, plus inviting people, church details and daily reminders." },
+  custom: { label: "Chosen access", icon: "sliders-horizontal", tone: "info", text: "Pick the modules (Assets, Membership, Church Ledger) and exactly which features in each. Nothing else is shown to them." },
+  editor: { label: "Asset editor", icon: "pencil", tone: "success", text: "All the day-to-day asset work.", legacy: true },
+  viewer: { label: "Asset viewer", icon: "eye", tone: "secondary", text: "Looks at assets, reports and history.", legacy: true }
 };
-/* What each person may do. The database checks the same list (upgrade-permissions.sql). */
+/* What each person may do, module by module. The database checks the same list (upgrade-access-ledger.sql). */
 const PERMS = [
-  { key: "assets", icon: "package", label: "Add and edit items", hint: "Details, photos, asset tags, splitting groups", short: "Edit items" },
-  { key: "dispose", icon: "archive", label: "Dispose of or write off items", hint: "Mark items Disposed or Lost, with who approved it", short: "Disposals" },
-  { key: "delete", icon: "trash-2", label: "Delete items", hint: "Remove an item and its history for good", short: "Delete items" },
-  { key: "loans", icon: "arrow-left-right", label: "Lend items and record returns", hint: "Including part returns and items not returned", short: "Lending" },
-  { key: "maintenance", icon: "wrench", label: "Log maintenance and schedules", hint: "Record work done and set repeating reminders", short: "Maintenance" },
-  { key: "import", icon: "file-up", label: "Import from Excel", hint: "Add many items at once (includes adding items)", short: "Excel import" },
-  { key: "labels", icon: "qr-code", label: "Print QR labels", hint: "Everyone can scan labels", short: "QR labels" },
-  { key: "lists", icon: "list-checks", label: "Manage lists", hint: "Categories, locations and ministries", short: "Lists" },
-  { key: "reports", icon: "chart-column", label: "See and download reports", hint: "Choose columns; Excel or PDF", short: "Reports" },
-  { key: "activity", icon: "activity", label: "See the change history", hint: "Who changed what, and when", short: "History" },
-  { key: "members", icon: "users-round", label: "See the member register", hint: "Members, visitors and people reached, with their details", short: "See members", group: "people" },
-  { key: "members_edit", icon: "user-plus", label: "Add and edit members", hint: "Includes importing from Excel and making visitors members", short: "Edit members", group: "people" },
-  { key: "outreach", icon: "megaphone", label: "Outreach and follow-up", hint: "Record evangelism, visitors and follow-ups (not the full register)", short: "Outreach", group: "people" },
-  { key: "analytics", icon: "chart-pie", label: "See analytics", hint: "Charts and totals for members, outreach and assets", short: "Analytics", group: "people" },
-  { key: "messages", icon: "message-square", label: "Send messages to groups", hint: "SMS or WhatsApp to members (includes seeing the register)", short: "Messages", group: "people" },
-  { key: "calls", icon: "phone-call", label: "Log check-up calls", hint: "Record calls to members and how they are (includes seeing the register)", short: "Calls", group: "people" }
+  { key: "assets_view", mod: "assets", icon: "eye", label: "See the assets", hint: "Items, lending and maintenance records (read only)", short: "See assets" },
+  { key: "assets", mod: "assets", icon: "package", label: "Add and edit items", hint: "Details, photos, asset tags, splitting groups", short: "Edit items" },
+  { key: "loans", mod: "assets", icon: "arrow-left-right", label: "Lend items and record returns", hint: "Including part returns and items not returned", short: "Lending" },
+  { key: "maintenance", mod: "assets", icon: "wrench", label: "Log maintenance and schedules", hint: "Record work done and set repeating reminders", short: "Maintenance" },
+  { key: "dispose", mod: "assets", icon: "archive", label: "Dispose of or write off items", hint: "Mark items Disposed or Lost, with who approved it", short: "Disposals" },
+  { key: "delete", mod: "assets", icon: "trash-2", label: "Delete items", hint: "Remove an item and its history for good", short: "Delete items" },
+  { key: "import", mod: "assets", icon: "file-up", label: "Import items from Excel", hint: "Add many items at once (includes adding items)", short: "Excel import" },
+  { key: "labels", mod: "assets", icon: "qr-code", label: "Print QR labels", hint: "Labels to stick on items", short: "QR labels" },
+  { key: "lists", mod: "assets", icon: "list-checks", label: "Manage lists", hint: "Categories, locations and ministries", short: "Lists" },
+  { key: "reports", mod: "assets", icon: "chart-column", label: "Asset reports", hint: "Choose columns; Excel or PDF", short: "Asset reports" },
+  { key: "members", mod: "people", sub: "The member register", icon: "users-round", label: "See the whole register", hint: "Every member, visitor and person reached (read only unless edit is ticked)", short: "See register" },
+  { key: "members_add", mod: "people", sub: "The member register", icon: "user-plus", label: "Register new members", hint: "They see and can correct only the members they registered, unless they can also see the whole register", short: "Register members" },
+  { key: "members_edit", mod: "people", sub: "The member register", icon: "pencil", label: "Edit and delete any member", hint: "Includes importing from Excel and making visitors members", short: "Edit members" },
+  { key: "outreach_view", mod: "people", sub: "Visitors and outreach", icon: "eye", label: "See all visitors and people reached", hint: "Read only", short: "See visitors" },
+  { key: "outreach_add", mod: "people", sub: "Visitors and outreach", icon: "footprints", label: "Record visitors and people reached", hint: "They see and can correct only the ones they recorded, unless they can also see all visitors", short: "Record visitors" },
+  { key: "outreach", mod: "people", sub: "Visitors and outreach", icon: "megaphone", label: "Manage outreach and follow-up", hint: "Outreach events, follow-ups, and editing any visitor", short: "Outreach" },
+  { key: "groups", mod: "people", sub: "More", icon: "book-open", label: "Manage Bible study groups", hint: "Create groups and put people in them", short: "Groups" },
+  { key: "calls", mod: "people", sub: "More", icon: "phone-call", label: "Log check-up calls", hint: "Record calls to members and how they are", short: "Calls" },
+  { key: "messages", mod: "people", sub: "More", icon: "message-square", label: "Send messages to groups", hint: "SMS or WhatsApp to members", short: "Messages" },
+  { key: "people_reports", mod: "people", sub: "More", icon: "chart-column", label: "Membership reports", hint: "Member register, birthdays, visitors and more; Excel or PDF", short: "Membership reports" },
+  { key: "ledger_view", mod: "ledger", icon: "eye", label: "Read the ledger", hint: "Services, sermons, ceremonies and attendance", short: "Read ledger" },
+  { key: "ledger", mod: "ledger", icon: "pencil", label: "Add and edit ledger entries", hint: "Including adding new activity types", short: "Write ledger" },
+  { key: "analytics", mod: "general", icon: "chart-pie", label: "See analytics", hint: "Charts for the modules they can see", short: "Analytics" },
+  { key: "activity", mod: "general", icon: "activity", label: "See the change history", hint: "Who changed what, and when, in the modules they can see", short: "History" }
 ];
+const MODULES = [
+  { key: "assets", label: "Assets", icon: "package", view: ["assets_view"] },
+  { key: "people", label: "Membership", icon: "users-round", view: ["members", "outreach_view", "people_reports"] },
+  { key: "ledger", label: "Church Ledger", icon: "notebook-text", view: ["ledger_view"] },
+  { key: "general", label: "Across the modules they have", icon: "layers" }
+];
+// Some features need others (the database applies the same rules).
+const IMPLIES = { import: ["assets"], assets: ["assets_view"], loans: ["assets_view"], maintenance: ["assets_view"], dispose: ["assets_view"], delete: ["assets_view"],
+  labels: ["assets_view"], lists: ["assets_view"], reports: ["assets_view"], members_edit: ["members"], messages: ["members"], calls: ["members"], groups: ["members"],
+  people_reports: ["members"], outreach: ["outreach_view"], ledger: ["ledger_view"] };
 const ALL_PERMS = PERMS.map((p) => p.key);
-const ASSET_PERMS = PERMS.filter((p) => !p.group).map((p) => p.key);
-const ROLE_PERMS = { admin: ALL_PERMS, editor: ASSET_PERMS, viewer: ["reports", "activity"] };
-const CHANGE_PERMS = ["assets", "dispose", "delete", "loans", "maintenance", "import", "labels", "lists", "members_edit", "outreach"];
-const permsOf = (m) => !m ? [] : m.role === "custom" ? ALL_PERMS.filter((k) => (m.perms || []).includes(k)) : (ROLE_PERMS[m.role] || []);
+const ASSET_PERMS = PERMS.filter((p) => p.mod === "assets").map((p) => p.key);
+const PEOPLE_PERMS = PERMS.filter((p) => p.mod === "people").map((p) => p.key);
+const ROLE_PERMS = { admin: ALL_PERMS, editor: [...ASSET_PERMS, "activity"], viewer: ["assets_view", "reports", "activity"] };
+const CHANGE_PERMS = ["assets", "dispose", "delete", "loans", "maintenance", "import", "labels", "lists", "members_add", "members_edit", "outreach_add", "outreach", "groups", "calls", "ledger"];
+function permsOf(m) {
+  if (!m) return [];
+  let base = m.role === "custom" ? (m.perms || []) : (ROLE_PERMS[m.role] || []);
+  if (!S.accessV2 && m.role !== "admin") {   // database before the access upgrade: everyone could see the assets
+    const b = new Set(base); b.add("assets_view");
+    if (b.has("reports") && b.has("members")) b.add("people_reports");
+    if (b.has("members_edit")) b.add("groups");
+    if (b.has("outreach")) b.add("outreach_view");
+    base = [...b];
+  }
+  const all = new Set(base), add = (k) => (IMPLIES[k] || []).forEach((x) => { if (!all.has(x)) { all.add(x); add(x); } });
+  [...all].forEach(add);   // the database applies the same rules; this keeps older records consistent
+  return ALL_PERMS.filter((k) => all.has(k));
+}
 const roleOf = (m) => ROLES[m?.role] || ROLES.viewer;
 
 const S = {
   me: null, session: null, settings: {}, members: [],
   assets: [], categories: [], locations: [], ministries: [], borrowings: [], maintenance: [], plans: [],
   photos: {}, view: "dashboard", offline: false, savedAt: null,
-  people: [], outreaches: [], followups: [], pPhotos: {}, reviews: [], checks: [], calls: [], msgs: [], cells: [],
+  people: [], outreaches: [], followups: [], pPhotos: {}, reviews: [], checks: [], calls: [], msgs: [], cells: [], ledger: [], lgTypes: [],
   act: { rows: [], type: "", q: "", done: false, loading: false },
   filters: { q: "", category: "", location: "", ministry: "", status: "" },
   loanTab: "out", maintTab: "upcoming", report: "register", importPlan: null
@@ -785,20 +852,21 @@ const S = {
 
 const NAV = [
   { id: "dashboard", label: "Dashboard", icon: "layout-dashboard" },
-  { id: "assets", label: "Assets", icon: "package", ws: "assets" },
-  { id: "loans", label: "Borrowing", icon: "arrow-left-right", ws: "assets" },
-  { id: "maintenance", label: "Maintenance", icon: "wrench", ws: "assets" },
-  { id: "members", label: "Members", icon: "users-round", perm: "members", ws: "people" },
+  { id: "assets", label: "Assets", icon: "package", perm: "assets_view", ws: "assets" },
+  { id: "loans", label: "Borrowing", icon: "arrow-left-right", perm: "assets_view", ws: "assets" },
+  { id: "maintenance", label: "Maintenance", icon: "wrench", perm: "assets_view", ws: "assets" },
+  { id: "ledger", label: "Ledger", icon: "notebook-text", perm: "ledger_view", ws: "ledger" },
+  { id: "members", label: "Members", icon: "users-round", perm: ["members", "members_add"], ws: "people" },
   { id: "groups", label: "Bible study groups", icon: "book-open", perm: "members", ws: "people" },
   { id: "gallery", label: "Gallery", icon: "images", perm: "members", ws: "people" },
   { id: "review", label: "Membership review", icon: "clipboard-check", admin: true, perm: "members", ws: "people" },
   { id: "calls", label: "Check-up calls", icon: "phone-call", perm: "members", ws: "people" },
   { id: "messages", label: "Messages", icon: "message-square", perm: "messages", ws: "people" },
-  { id: "outreach", label: "Outreach", icon: "megaphone", perm: ["outreach", "members"], ws: "people" },
-  { id: "reports", label: "Reports", icon: "chart-column", perm: "reports" },
+  { id: "outreach", label: "Outreach", icon: "megaphone", perm: ["outreach", "outreach_view", "outreach_add", "members"], ws: "people" },
+  { id: "reports", label: "Reports", icon: "chart-column", show: () => Object.values(REPORTS).some(reportOk) },
   { id: "analytics", label: "Analytics", icon: "chart-pie", perm: "analytics" },
-  { id: "lists", label: "Lists", icon: "list-checks", ws: "assets" },
-  { id: "activity", label: "Activity", icon: "activity", perm: "activity" },
+  { id: "lists", label: "Lists", icon: "list-checks", perm: "assets_view", ws: "assets" },
+  { id: "activity", label: "Activity", icon: "activity", perm: "activity", show: () => curWs() !== "ledger" },
   { divider: true },
   { id: "users", label: "Users", icon: "users", admin: true },
   { id: "settings", label: "Settings", icon: "settings" }
@@ -806,17 +874,22 @@ const NAV = [
 /* Two workspaces: assets, and membership. Each shows only its own pages, dashboard and analytics. */
 const WS = {
   assets: { label: "Assets", icon: "package", sub: "Property, lending and maintenance" },
-  people: { label: "Membership", icon: "users-round", sub: "Members, outreach and follow-up" }
+  people: { label: "Membership", icon: "users-round", sub: "Members, outreach and follow-up" },
+  ledger: { label: "Ledger", icon: "notebook-text", sub: "Services, sermons and attendance" }
 };
+const peopleAccess = () => ["members", "members_add", "outreach_view", "outreach_add", "outreach"].some(can);
 const WS_KEY = "cam-ws";
 const VIEW_WS = Object.fromEntries(NAV.filter((n) => n.ws).map((n) => [n.id, n.ws]));
-const wsList = () => ["assets", ...((can("members") || can("outreach")) && (!S.peopleUpgrade || isAdmin()) ? ["people"] : [])];
+const wsList = () => [
+  ...(can("assets_view") ? ["assets"] : []),
+  ...(peopleAccess() && (!S.peopleUpgrade || isAdmin()) ? ["people"] : []),
+  ...(can("ledger_view") && (!S.ledgerUpgrade || isAdmin()) ? ["ledger"] : [])];
 function curWs() {
   const list = wsList();
   if (!list.includes(S.ws)) {
     let saved = null; try { saved = localStorage.getItem(WS_KEY); } catch {}
-    const assetUser = ASSET_PERMS.some((k) => !["reports", "activity"].includes(k) && can(k));
-    S.ws = list.includes(saved) ? saved : list.includes("people") && !assetUser ? "people" : "assets";
+    const assetUser = ASSET_PERMS.some((k) => !["reports", "assets_view"].includes(k) && can(k));
+    S.ws = list.includes(saved) ? saved : list.includes("people") && !assetUser ? "people" : list[0] || "assets";
   }
   return S.ws;
 }
@@ -828,10 +901,10 @@ function setWs(ws) {
 }
 function renderWsSwitch() {
   const list = wsList(), ws = curWs();
-  document.body.classList.toggle("ws-people", ws === "people"); document.body.classList.toggle("ws-assets", ws === "assets");
+  document.body.classList.toggle("ws-people", ws === "people"); document.body.classList.toggle("ws-assets", ws === "assets"); document.body.classList.toggle("ws-ledger", ws === "ledger");
   const side = $("#ws-switch"), top = $("#ws-top");
   if (list.length < 2) { if (side) side.innerHTML = ""; if (top) top.innerHTML = ""; return; }
-  if (side) side.innerHTML = `<div class="ws-seg" role="radiogroup" aria-label="Workspace">${list.map((k) => `
+  if (side) side.innerHTML = `<div class="ws-seg ${list.length > 2 ? "three" : ""}" role="radiogroup" aria-label="Workspace">${list.map((k) => `
     <button type="button" role="radio" aria-checked="${k === ws}" class="${k === ws ? "active" : ""}" data-action="set-ws" data-ws="${k}">${ic(WS[k].icon)}${WS[k].label}</button>`).join("")}</div>`;
   if (top) top.innerHTML = `<div class="dropdown"><button class="btn btn-sm ws-top dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Switch workspace">
       ${ic(WS[ws].icon)}<span>${WS[ws].label}</span></button>
@@ -967,6 +1040,23 @@ function confirmDialog(title, bodyHtml, okLabel = "Delete", okClass = "btn-dange
     bsConfirm.show();
   });
 }
+/* An eye button in every password box, to show or hide what was typed. */
+function enhancePasswords(root = document) {
+  root.querySelectorAll('input[type="password"]:not([data-eye])').forEach((inp) => {
+    inp.dataset.eye = "1";
+    let box = inp.closest(".form-floating");
+    if (!box) { box = document.createElement("div"); inp.parentNode.insertBefore(box, inp); box.appendChild(inp); }
+    box.classList.add("pw-wrap");
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pw-eye"; b.setAttribute("aria-label", "Show password"); b.setAttribute("aria-pressed", "false"); b.innerHTML = ic("eye", "m-0");
+    b.addEventListener("click", () => {
+      const show = inp.type === "password"; inp.type = show ? "text" : "password";
+      b.setAttribute("aria-pressed", String(show)); b.setAttribute("aria-label", show ? "Hide password" : "Show password"); b.innerHTML = ic(show ? "eye-off" : "eye", "m-0");
+      inp.focus({ preventScroll: true });
+    });
+    box.appendChild(b);
+  });
+}
 function closeMenu() { const oc = bootstrap.Offcanvas.getInstance($("#sidenav")); if (oc) oc.hide(); }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; }
@@ -1015,6 +1105,7 @@ async function loadAll() {
   S.members = isAdmin() ? res[8].data || [] : [];
   applySettings();
   await loadPeople(q);
+  await loadLedger();
   const paths = S.assets.map((a) => a.photo_path).filter(Boolean);
   if (paths.length) {
     const { data } = await sb.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 6);
@@ -1028,7 +1119,7 @@ async function loadAll() {
 }
 async function loadPeople(q) {
   S.people = []; S.outreaches = []; S.followups = []; S.pPhotos = {}; S.reviews = []; S.checks = []; S.calls = []; S.msgs = []; S.cells = [];
-  if (!(can("members") || can("outreach") || can("analytics"))) return;
+  if (!(peopleAccess() || can("analytics"))) return;
   const pr = await Promise.all([q("people", "first_name", true), q("outreaches", "held_on", false), q("followups", "done_on", false)]);
   const bad = pr.find((r) => r.error);
   if (bad) {
@@ -1064,7 +1155,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
-const DATA_KEYS = ["assets", "categories", "locations", "ministries", "borrowings", "maintenance", "plans", "members", "photos", "people", "outreaches", "followups", "pPhotos", "reviews", "checks", "calls", "msgs", "cells"];
+const DATA_KEYS = ["assets", "categories", "locations", "ministries", "borrowings", "maintenance", "plans", "members", "photos", "people", "outreaches", "followups", "pPhotos", "reviews", "checks", "calls", "msgs", "cells", "ledger", "lgTypes"];
 const isNetErr = (err) => /Failed to fetch|NetworkError|Load failed|fetch failed|network request|ERR_INTERNET|ERR_NAME_NOT_RESOLVED/i.test(err?.message || String(err || ""));
 const isOffline = () => S.offline || navigator.onLine === false;
 let tempSeq = 0;
@@ -1150,13 +1241,14 @@ const ACTION_PERMS = {
   "log-service": ["maintenance"], "add-plan": ["maintenance"], "edit-plan": ["maintenance"], "toggle-plan": ["maintenance"], "delete-plan": ["maintenance"], "delete-service": ["maintenance"],
   "open-import": ["import"], "print-labels": ["labels"], "delete-item": ["lists"],
   "export-xlsx": ["reports"], "export-pdf": ["reports"], "report-cols": ["reports"], "export-activity": ["activity"],
-  "add-member": ["members_edit"], "import-people": ["members_edit"], "run-people-import": ["members_edit"], "make-member": ["members_edit"],
-  "add-visitor": ["outreach", "members_edit"], "add-contact": ["outreach", "members_edit"], "add-outreach": ["outreach", "members_edit"],
+  "add-member": ["members_edit", "members_add"], "import-people": ["members_edit"], "run-people-import": ["members_edit"], "make-member": ["members_edit"],
+  "add-visitor": ["outreach", "members_edit", "outreach_add"], "add-contact": ["outreach", "members_edit", "outreach_add"], "add-outreach": ["outreach", "members_edit"],
   "edit-outreach": ["outreach", "members_edit"], "delete-outreach": ["outreach", "members_edit"], "log-followup": ["outreach", "members_edit"],
-  "make-visitor": ["outreach", "members_edit"], "edit-person": ["outreach", "members_edit"], "delete-person": ["outreach", "members_edit"],
-  "p-report": ["reports"], "nav-report": ["reports"], "teen-edit": ["members_edit"], "teen-move": ["members_edit"], "teen-move-all": ["members_edit"], "rv-confirm": ["members"], "rv-excuse": ["members"], "rv-undo": ["members"], "rv-close": ["members"],
+  "make-visitor": ["outreach", "members_edit"], "edit-person": ["outreach", "members_edit", "members_add", "outreach_add"], "delete-person": ["outreach", "members_edit"],
+  "p-report": ["people_reports"], "nav-report": ["people_reports", "outreach"], "teen-edit": ["members_edit"], "teen-move": ["members_edit"], "teen-move-all": ["members_edit"], "rv-confirm": ["members"], "rv-excuse": ["members"], "rv-undo": ["members"], "rv-close": ["members"],
   "rv-late": ["members"], "rv-inactive": ["members"], "rv-inactive-all": ["members"], "rv-start": ["members"],
-  "call-log": ["calls", "members_edit"], "p-message": ["messages"], "msg-group": ["messages"], "msg-new": ["messages"], "rv-message": ["messages"], "cl-message": ["messages"], "bday-sms": ["messages"], "group-new": ["members_edit"], "group-edit": ["members_edit"], "group-add": ["members_edit"], "group-remove": ["members_edit"], "group-delete": ["members_edit"]
+  "call-log": ["calls", "members_edit"], "p-message": ["messages"], "msg-group": ["messages"], "msg-new": ["messages"], "rv-message": ["messages"], "cl-message": ["messages"], "bday-sms": ["messages"], "group-new": ["groups", "members_edit"], "group-edit": ["groups", "members_edit"], "group-add": ["groups", "members_edit"], "group-remove": ["groups", "members_edit"], "group-delete": ["groups", "members_edit"],
+  "lg-new": ["ledger"], "lg-edit": ["ledger"], "lg-delete": ["ledger"], "lg-types": ["ledger"]
 };
 const OFFLINE_FORMS = new Set(["asset", "loan", "return", "service", "find-tag", "person", "followup", "visit", "outreach"]);
 const ONLINE_ACTIONS = new Set(["lbl-tags", "push-on", "push-off", "push-test", "reminders-now", "split-asset", "delete-asset", "delete-service", "delete-item", "open-import", "run-import", "invite-user",
@@ -1257,7 +1349,7 @@ async function init() {
   if (linked) { S.pendingAsset = linked; S.view = "assets"; S.ws = "assets"; history.replaceState(null, "", location.pathname); }
   const want = new URLSearchParams(location.search).get("view");
   if (new URLSearchParams(location.search).get("open") === "birthdays") S.pendingOpen = "birthdays";
-  if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings", "members", "outreach", "analytics", "gallery", "review", "calls", "messages", "groups"].includes(want)) {
+  if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings", "members", "outreach", "analytics", "gallery", "review", "calls", "messages", "groups", "ledger"].includes(want)) {
     S.view = want; if (VIEW_WS[want]) S.ws = VIEW_WS[want]; history.replaceState(null, "", location.pathname);
   }
   if (S.pendingOpen) { S.ws = "people"; history.replaceState(null, "", location.pathname); }
@@ -1296,6 +1388,7 @@ async function loadMe(session) {
   if (!me) return { blocked: `<b>${esc(email)}</b> has not been given access. Ask an admin to invite you.` };
   if (!me.active) return { blocked: "Your access has been turned off. Contact an admin if this is a mistake." };
   S.permUpgrade = !("perms" in me);
+  try { const st = await sb.from("app_settings").select("access_v2").limit(1); S.accessV2 = !st.error && !!st.data?.[0]?.access_v2; } catch { S.accessV2 = false; }
   const [qc, pc] = await Promise.all([sb.from("borrowings").select("quantity").limit(1), sb.from("maintenance_plans").select("id").limit(1)]);
   if (qc.error && /quantity|schema cache|does not exist/i.test(qc.error.message))
     return { blocked: "The database needs the quantity upgrade. An admin should run <b>upgrade-quantity.sql</b> in Supabase (see the README)." };
@@ -1403,14 +1496,15 @@ function getAlerts() {
 function render() {
   const tipEl = document.querySelector(".chart-tip"); if (tipEl) tipEl.hidden = true;
   const ws = curWs();
-  const navOk = (n) => (!n.admin || isAdmin()) && (!n.perm || [].concat(n.perm).some(can)) && (!n.ws || n.ws === ws);
+  const navOk = (n) => (!n.admin || isAdmin()) && (!n.perm || [].concat(n.perm).some(can)) && (!n.ws || n.ws === ws) && (!n.show || n.show());
   const cur = NAV.find((n) => n.id === S.view);
   if (cur && !navOk(cur)) S.view = "dashboard";
   const navItems = NAV.filter((n) => n.divider || navOk(n)).filter((n, i, a) => !n.divider || (i > 0 && !a[i - 1].divider && i < a.length - 1));
-  const urgent = ws === "people" ? (S.peopleUpgrade ? 0 : followUpsDue().length) : getAlerts().filter((a) => a.urgent).length;
+  const urgent = ws === "people" ? (S.peopleUpgrade ? 0 : followUpsDue().length) : ws === "ledger" ? 0 : getAlerts().filter((a) => a.urgent).length;
   renderWsSwitch();
   document.title = `${WS[ws].label} · ${CFG.BRANCH_NAME}`;
-  document.body.classList.toggle("has-fab", ws === "people" ? can("members_edit") || can("outreach") : ASSET_PERMS.some((k) => !["reports", "activity"].includes(k) && can(k)));
+  document.body.classList.toggle("has-fab", ws === "people" ? ["members_edit", "members_add", "outreach", "outreach_add"].some(can)
+    : ws === "ledger" ? can("ledger") : ASSET_PERMS.some((k) => !["reports", "assets_view"].includes(k) && can(k)));
   $("#nav").innerHTML = navItems.map((n) => n.divider ? "<hr>" : `
     <button class="nav-link ${S.view === n.id ? "active" : ""}" data-action="nav" data-view="${n.id}" ${S.view === n.id ? 'aria-current="page"' : ""}>
       ${ic(n.icon)}${n.label}
@@ -1422,13 +1516,16 @@ function render() {
     ul.scrollLeft += a.getBoundingClientRect().left - ul.getBoundingClientRect().left - 12;
   }));
   const views = { dashboard: viewDashboard, assets: viewAssets, loans: viewLoans, maintenance: viewMaintenance, reports: viewReports, lists: viewLists, users: viewUsers, settings: viewSettings, activity: viewActivity,
-    members: viewMembers, outreach: viewOutreach, analytics: viewAnalytics, gallery: viewGallery, review: viewReview, calls: viewCalls, messages: viewMessages, groups: viewGroups };
+    members: viewMembers, outreach: viewOutreach, analytics: viewAnalytics, gallery: viewGallery, review: viewReview, calls: viewCalls, messages: viewMessages, groups: viewGroups, ledger: viewLedger };
   $("#view").innerHTML = (views[S.view] || viewDashboard)();
   if (S.view === "assets") renderAssetResults();
   if (S.view === "members") renderPeopleResults();
   if (S.view === "gallery") renderGalleryResults();
   if (S.view === "review") renderReviewResults();
   if (S.view === "calls") renderCallsResults();
+  if (S.view === "ledger") renderLedgerResults();
+  if (S.view === "reports" && S.report === "ledger") filterBar("rep-lg-fbar", "ledger", ledgerChips());
+  enhancePasswords($("#view"));
   if (S.view === "messages") renderMessagesExtras();
   if (S.pendingOpen && S.me && S.savedAt) { const o = S.pendingOpen; S.pendingOpen = null; if (o === "birthdays" && can("members")) setTimeout(birthdaysTodayDialog, 350); }
   if (S.view === "outreach") renderOutreachResults();
@@ -1460,6 +1557,8 @@ const importBtn = () => `<button class="btn btn-outline-primary needs-import" da
 
 /* ----- Dashboard ----- */
 function viewDashboard() {
+  if (!wsList().length) return pageHead("Welcome", "") + `<div class="card">${emptyState("lock", "Your access doesn't include any part of the app yet. Ask an admin to give you access.")}</div>`;
+  if (curWs() === "ledger") return viewLedgerDashboard();
   const active = S.assets.filter((a) => !["Disposed", "Lost"].includes(a.status));
   const units = active.reduce((s, a) => s + qty(a), 0);
   const value = active.reduce((s, a) => s + (totalValue(a) || 0), 0);
@@ -1606,7 +1705,7 @@ function pager(pg, noun, extra = "") {
         <li class="page-item ${pg.page === pg.pages ? "disabled" : ""}">${btn(pg.page + 1, ic("chevron-right"), `aria-label="Next page" ${pg.page === pg.pages ? "disabled" : ""}`)}</li>
       </ul></nav>` : ""}</div></div>`;
 }
-const PAGERS = { assets: () => renderAssetResults(), members: () => renderPeopleResults(), ot: () => renderOutreachResults(), report: () => renderReport(), loans: () => render(), gallery: () => renderGalleryResults(), review: () => renderReviewResults(), calls: () => renderCallsResults() };
+const PAGERS = { assets: () => renderAssetResults(), members: () => renderPeopleResults(), ot: () => renderOutreachResults(), report: () => renderReport(), loans: () => render(), gallery: () => renderGalleryResults(), review: () => renderReviewResults(), calls: () => renderCallsResults(), ledger: () => renderLedgerResults() };
 
 /* ----- "Filtered by" bar with a Clear all filters button ----- */
 function filterBar(id, scope, chips) {
@@ -1624,6 +1723,7 @@ const FILTER_SCOPES = {
   ot: { get: () => S.ot, def: { q: "", fu: "", outreach: "" }, reset: () => Object.assign(S.ot, { q: "", fu: "", outreach: "" }) },
   gallery: { get: () => S.gal, def: () => G0, reset: () => (S.gal = { ...G0, bd: S.gal.bd }) },
   report: { get: () => S.repF, def: {}, reset: () => (S.repF = {}) },
+  ledger: { get: () => S.lg, def: () => LG0, reset: () => Object.assign(S.lg, LG0) },
   calls: { get: () => S.cl, def: { q: "", cell: "", ministry: "", title: "", kids: false }, reset: () => Object.assign(S.cl, { q: "", cell: "", ministry: "", title: "", kids: false }) }
 };
 const qChip = (q) => (q.trim() ? `Search: “${q.trim()}”` : "");
@@ -1733,6 +1833,7 @@ function viewMaintenance() {
 
 /* ----- Reports ----- */
 const REPORTS = {
+  ledger: { noun: "Entries", title: "Church ledger", ws: "ledger", perm: "ledger_view", when: () => !S.ledgerUpgrade, hide: ["Notes", "Recorded by", "Scriptures"], rows: () => ledgerReportRows() },
   register: { noun: "Asset records", title: "Asset register", rows: () => S.assets.map((a) => ({
     "Asset tag": a.asset_tag || "", "Name": a.name, "Quantity": qty(a), "Category": nameOf(S.categories, a.category_id),
     "Location": nameOf(S.locations, a.location_id), "Ministry": nameOf(S.ministries, a.ministry_id),
@@ -1773,11 +1874,12 @@ S.repHidden = (() => { try { return JSON.parse(localStorage.getItem(COLS_KEY)) |
 S.repQ = ""; S.colsOpen = false;
 const saveHidden = () => { try { localStorage.setItem(COLS_KEY, JSON.stringify(S.repHidden)); } catch {} };
 const isMoneyCol = (c) => /^(Cost|Total value|Amount received)/.test(c);
-const isNumCol = (c) => isMoneyCol(c) || ["Quantity", "Items", "Records", "Came back", "Age", "Day", "Turning", "Reached", "Accepted Christ", "Now visitors", "Now members"].includes(c);
+const isNumCol = (c) => isMoneyCol(c) || LG_ATT.some(([, l]) => l === c) || ["Adults", "Total attendance", "Communicants"].includes(c) || ["Quantity", "Items", "Records", "Came back", "Age", "Day", "Turning", "Reached", "Accepted Christ", "Now visitors", "Now members"].includes(c);
 const isDateVal = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const num2 = (n) => Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const num0 = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
-const reportOk = (r) => (r.when ? r.when() : true) && (r.perm ? curWs() === "people" && [].concat(r.perm).some(can) && !S.peopleUpgrade : curWs() === "assets");
+const reportOk = (r) => (r.when ? r.when() : true) && (r.ws === "ledger" ? curWs() === "ledger" && [].concat(r.perm).some(can)
+  : r.perm ? curWs() === "people" && [].concat(r.perm).some(can) && !S.peopleUpgrade : curWs() === "assets" && can("reports"));
 function reportData() {
   if (!REPORTS[S.report] || !reportOk(REPORTS[S.report])) S.report = Object.keys(REPORTS).find((k) => reportOk(REPORTS[k])) || "register";
   const r = REPORTS[S.report], all = r.rows();
@@ -1809,6 +1911,7 @@ function viewReports() {
         ${ic("columns-3")}Columns <span class="badge rounded-pill text-bg-primary" id="col-count"></span></button>
     </div>
     ${S.report === "members" ? repFilterCard() : ""}
+    ${S.report === "ledger" ? `<div class="no-print mb-3">${ledgerFilterControls("rlg")}<div class="fbar mt-2" id="rep-lg-fbar" hidden></div></div>` : ""}
     ${S.report === "calls" ? `<div class="d-flex flex-wrap align-items-center gap-2 mb-2 no-print"><span class="small fw-bold">Period:</span>
       ${Object.entries(PERIODS).map(([k, l]) => `<button class="btn btn-sm ${S.cl.period === k ? "btn-primary" : "btn-outline-primary"}" data-action="cl-rep-period" data-period="${k}">${l}</button>`).join("")}</div>
       <div class="d-flex flex-wrap align-items-center gap-2 mb-3 no-print"><span class="small fw-bold">Show:</span>
@@ -1937,6 +2040,7 @@ async function exportPdf(btn) {
     const notes = [];
     if (S.report === "members" && S.repMembers) notes.push(describeFilter(S.repMembers));
     if (S.report === "members" && Object.values(S.repF).some(Boolean)) notes.push(REP_FIELDS.filter(([k]) => S.repF[k]).map(([k, label]) => `${label}: ${repFValueLabel(k, S.repF[k])}`).join(" · "));
+    if (S.report === "ledger") notes.push(ledgerFilterText() || "All entries");
     if (S.report === "calls") notes.push(`${PERIODS[S.cl.period]} (from ${fmtDate(periodStart(S.cl.period))})${S.cl.cell ? ` · Home cell: ${S.cl.cell}` : ""}${S.cl.ministry ? ` · ${S.cl.ministry}` : ""}${S.cl.kids ? "" : " · adults only"}`);
     if (S.report === "review" && lastReview()) notes.push(`${lastReview().title}${S.rvRep ? `: ${reportNoun().toLowerCase()} only` : ""}`);
     if (S.repQ.trim()) notes.push(`Rows matching “${S.repQ.trim()}”`);
@@ -2039,7 +2143,7 @@ function viewUsers() {
           <td><div class="d-flex align-items-center gap-2"><span class="avatar">${esc(initials(m.full_name, m.email))}</span>
             <div class="min-w-0"><div class="fw-bold text-truncate">${esc(m.full_name || m.email.split("@")[0])}${self ? ' <span class="text-body-secondary fw-normal">(you)</span>' : ""}</div>
             <div class="small text-body-secondary text-truncate">${esc(m.email)}</div></div></div></td>
-          <td>${badge(roleOf(m).tone, roleOf(m).label, roleOf(m).icon)}${m.role === "custom" ? `<div class="small text-body-secondary mt-1" style="max-width:22rem">${esc(permsOf(m).map((k) => PERMS.find((p) => p.key === k).short).join(", ") || "Look only")}</div>` : ""}</td>
+          <td>${badge(roleOf(m).tone, roleOf(m).label, roleOf(m).icon)}${m.role === "custom" ? `<div class="small text-body-secondary mt-1" style="max-width:22rem">${esc(accessSummary(m))}</div>` : ""}</td>
           <td>${memberStatus(m)}</td>
           <td class="d-none d-md-table-cell small text-body-secondary text-nowrap">${m.signed_up ? fmtWhen(m.last_sign_in_at) : "—"}</td>
           <td class="text-end">
@@ -2057,66 +2161,85 @@ function viewUsers() {
           </td></tr>`;
       }).join("")}</tbody></table></div></div>
     ${S.permUpgrade ? `<div class="alert alert-warning d-flex gap-2">${ic("triangle-alert")}<div>To choose exactly what each person can do (the <b>Custom</b> option), run <b>upgrade-permissions.sql</b> in Supabase first (see the README).</div></div>` : ""}
-    <div class="row g-3">${Object.values(ROLES).map((r) => `
+    <div class="row g-3">${Object.values(ROLES).filter((r) => !r.legacy).map((r) => `
       <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body">
         <div class="fw-bold d-flex align-items-center gap-2 mb-1 text-brand">${ic(r.icon)}${r.label}</div>
         <div class="small text-body-secondary">${r.text}</div></div></div></div>`).join("")}
     </div>`;
 }
-function accessPicker(role = "editor", perms = null) {
-  const on = new Set(role === "custom" ? perms || [] : ROLE_PERMS[role] || []);
-  const roles = Object.entries(ROLES).filter(([k]) => k !== "custom" || !S.permUpgrade);
+function accessPicker(role = "custom", perms = null) {
+  if (role === "editor" || role === "viewer") { perms = ROLE_PERMS[role]; role = "custom"; }
+  const on = new Set(role === "custom" ? perms || [] : role === "admin" ? ALL_PERMS : []);
+  const roles = [["admin", ROLES.admin], ...(S.permUpgrade ? [["editor", ROLES.editor], ["viewer", ROLES.viewer]] : [["custom", ROLES.custom]])];
+  const item = (p) => `<div class="col-md-6"><label class="perm-item">
+      <input class="form-check-input" type="checkbox" name="perm" value="${p.key}" ${on.has(p.key) ? "checked" : ""}>
+      <span class="perm-ic">${ic(p.icon)}</span>
+      <span class="min-w-0"><span class="d-block fw-bold">${p.label}</span><span class="d-block small text-body-secondary">${p.hint}</span></span></label></div>`;
   return `<div class="row g-2">${roles.map(([k, r]) => `
-    <div class="col-6 ${roles.length === 4 ? "col-xl-3" : "col-xl-4"} role-option">
+    <div class="col-sm-6 role-option">
       <input type="radio" class="btn-check" name="role" id="role-${k}" value="${k}" ${k === role ? "checked" : ""}>
       <label class="btn btn-outline-primary w-100 p-3" for="role-${k}"><strong>${ic(r.icon)}${r.label}</strong><span class="small mt-1 d-none d-sm-block">${r.text}</span></label>
     </div>`).join("")}</div>
-    ${S.permUpgrade ? "" : `<div class="perm-box mt-3">
-      <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-2">
-        <span class="fw-bold">What they can do</span><span class="small text-body-secondary" id="perm-note"></span></div>
-      ${[["", "Assets"], ["people", "Members and outreach"]].map(([grp, gl]) => `<div class="perm-group">${ic(grp ? "users-round" : "package")}${gl}</div>
-      <div class="row g-2 mb-2">${PERMS.filter((p) => (p.group || "") === grp).map((p) => `
-        <div class="col-md-6"><label class="perm-item">
-          <input class="form-check-input" type="checkbox" name="perm" value="${p.key}" ${on.has(p.key) ? "checked" : ""}>
-          <span class="perm-ic">${ic(p.icon)}</span>
-          <span class="min-w-0"><span class="d-block fw-bold">${p.label}</span><span class="d-block small text-body-secondary">${p.hint}</span></span>
-        </label></div>`).join("")}</div>`).join("")}
-      <div class="small text-body-secondary mt-3 d-flex gap-2">${ic("info")}<span>Everyone can look up items, scan QR labels and get phone notifications. Only admins can manage users, church details and daily reminders.</span></div>
+    ${S.permUpgrade ? "" : `<div class="perm-box mt-3" id="perm-modules">
+      <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-2"><span class="fw-bold">What they can use</span><span class="small text-body-secondary" id="perm-note"></span></div>
+      ${MODULES.map((m) => { const ps = PERMS.filter((p) => p.mod === m.key), subs = [...new Set(ps.map((p) => p.sub || ""))];
+        return `<div class="perm-mod" data-mod="${m.key}">
+        <div class="perm-mod-head">
+          ${m.view ? `<div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" role="switch" id="mod-${m.key}" data-mod-switch="${m.key}"></div>` : ""}
+          <label class="fw-bold d-flex align-items-center gap-2 m-0 flex-grow-1" ${m.view ? `for="mod-${m.key}"` : ""}>${ic(m.icon)}${m.label}<span class="small text-body-secondary fw-normal" data-mod-count="${m.key}"></span></label>
+          ${m.view ? `<div class="btn-group btn-group-sm perm-presets"><button type="button" class="btn btn-outline-secondary" data-mod-preset="view" data-mod="${m.key}">View only</button>
+            <button type="button" class="btn btn-outline-secondary" data-mod-preset="all" data-mod="${m.key}">Everything</button></div>` : ""}</div>
+        <div class="perm-mod-body">${subs.map((sb) => `${sb ? `<div class="perm-sub">${sb}</div>` : ""}<div class="row g-2 mb-2">${ps.filter((p) => (p.sub || "") === sb).map(item).join("")}</div>`).join("")}</div></div>`; }).join("")}
+      <div class="small text-body-secondary mt-2 d-flex gap-2">${ic("info")}<span>Modules that are switched off don't appear for them at all, not even to look at. Only admins can manage users, church details and daily reminders.</span></div>
     </div>`}`;
 }
-/* Keep the role and the ticked boxes in step: a preset ticks its boxes; changing a box makes it Custom
-   (or the matching preset again). Importing needs adding items. */
+/* Keep the boxes consistent: a feature ticks the ones it needs; unticking one unticks what depends on it. */
 function syncAccess(form, changed) {
   const boxes = [...form.querySelectorAll('input[name="perm"]')]; if (!boxes.length) return;
   const box = (k) => boxes.find((b) => b.value === k);
-  let role = form.elements.role.value;
-  if (changed?.name === "perm") {
-    if (changed.value === "import" && changed.checked) box("assets").checked = true;
-    if (changed.value === "assets" && !changed.checked) box("import").checked = false;
-    if (changed.value === "members_edit" && changed.checked) box("members").checked = true;
-    if (["messages", "calls"].includes(changed.value) && changed.checked) box("members").checked = true;
-    if (changed.value === "members" && !changed.checked) ["members_edit", "messages", "calls"].forEach((k) => box(k) && (box(k).checked = false));
-    const set = boxes.filter((b) => b.checked).map((b) => b.value).join();
-    role = set === ROLE_PERMS.editor.join() ? "editor" : set === ROLE_PERMS.viewer.join() ? "viewer" : "custom";
-    form.querySelector(`#role-${role}`).checked = true;
-  } else if (role !== "custom") {
-    boxes.forEach((b) => (b.checked = ROLE_PERMS[role].includes(b.value)));
+  const role = form.elements.role.value;
+  const tick = (k) => { const b = box(k); if (b && !b.checked) { b.checked = true; (IMPLIES[k] || []).forEach(tick); } };
+  const untick = (k) => { const b = box(k); if (b) b.checked = false; Object.entries(IMPLIES).forEach(([d, needs]) => { if (needs.includes(k) && box(d)?.checked) untick(d); }); };
+  if (changed?.name === "perm") { if (changed.checked) (IMPLIES[changed.value] || []).forEach(tick); else untick(changed.value); }
+  if (changed?.dataset?.modSwitch) {
+    const m = MODULES.find((x) => x.key === changed.dataset.modSwitch);
+    PERMS.filter((p) => p.mod === m.key).forEach((p) => { if (!changed.checked) box(p.key).checked = false; });
+    if (changed.checked) m.view.forEach(tick);
   }
-  boxes.forEach((b) => (b.disabled = role === "admin"));
+  if (changed?.dataset?.modPreset) {
+    const m = MODULES.find((x) => x.key === changed.dataset.mod), ps = PERMS.filter((p) => p.mod === m.key);
+    ps.forEach((p) => (box(p.key).checked = false));
+    (changed.dataset.modPreset === "all" ? ps.map((p) => p.key) : m.view).forEach(tick);
+  }
+  const admin = role === "admin";
+  boxes.forEach((b) => { b.disabled = admin; if (admin) b.checked = true; });
+  form.querySelectorAll(".perm-mod").forEach((el) => {
+    const m = el.dataset.mod, ps = PERMS.filter((p) => p.mod === m), n = ps.filter((p) => box(p.key).checked).length;
+    const sw = el.querySelector("[data-mod-switch]"); if (sw) { sw.checked = n > 0; sw.disabled = admin; }
+    el.classList.toggle("off", !!sw && n === 0);
+    el.querySelectorAll("[data-mod-preset]").forEach((b) => (b.disabled = admin));
+    const c = el.querySelector("[data-mod-count]"); if (c) c.textContent = n ? `· ${n} of ${ps.length}` : sw ? "· off" : "";
+  });
   const n = boxes.filter((b) => b.checked).length;
-  $("#perm-note").textContent = role === "admin" ? "Admins can do everything." : role === "custom" ? `${n} of ${boxes.length} ticked` : "Tick or untick any box to make your own mix.";
+  $("#perm-note").textContent = admin ? "Admins can do everything." : n ? `${n} features ticked` : "Nothing ticked yet";
 }
 const readAccess = (fd) => {
   const role = fd.get("role");
+  if (role === "custom" && !S.permUpgrade && !fd.getAll("perm").length) throw new Error("Switch on at least one module and tick what they can do.");
   return { role, ...(S.permUpgrade ? {} : { perms: role === "custom" ? fd.getAll("perm") : ROLE_PERMS[role] }) };
 };
+function accessSummary(m) {
+  const p = permsOf(m); if (!p.length) return "No access yet";
+  return MODULES.map((mod) => { const ks = PERMS.filter((x) => x.mod === mod.key && p.includes(x.key));
+    return ks.length ? `${mod.key === "general" ? "" : mod.label + ": "}${ks.map((x) => x.short).join(", ")}` : ""; }).filter(Boolean).join(" · ");
+}
 function inviteMessage(m) {
   const first = m.full_name ? " " + m.full_name.split(" ")[0] : "";
   const p = new Set(m.role === "admin" ? ALL_PERMS : permsOf(m));
   const r = roleOf(m);
   const as = m.role === "custom" ? "" : ` as ${/^[aeiou]/i.test(r.label) ? "an" : "a"} ${r.label}`;
   const can = [
-    "look up any item, and scan its QR label with your phone camera to open it",
+    p.has("assets_view") && "look up any item, and scan its QR label with your phone camera to open it",
     p.has("assets") && "add and update items, with photos and asset tags",
     p.has("import") && "add many items at once from an Excel sheet",
     p.has("loans") && "lend items out and record returns",
@@ -2125,18 +2248,24 @@ function inviteMessage(m) {
     p.has("delete") && "delete items",
     p.has("labels") && "print QR code labels to stick on items",
     p.has("lists") && "manage categories, locations and ministries",
-    p.has("reports") && "see and download reports (Excel or PDF)",
-    p.has("activity") && "see the change history (who changed what)",
+    p.has("reports") && "see and download asset reports (Excel or PDF)",
     p.has("members") && (p.has("members_edit") ? "keep the member register up to date: adults, children and visitors" : "look up members in the register"),
+    p.has("members_add") && !p.has("members_edit") && (p.has("members") ? "register new members" : "register new members (you'll see the ones you registered)"),
+    p.has("outreach_view") && !p.has("outreach") && "see visitors and the people we reach",
+    p.has("outreach_add") && !p.has("outreach") && (p.has("outreach_view") ? "record visitors and people reached" : "record visitors and people reached (you'll see the ones you recorded)"),
     p.has("outreach") && "record the people we reach through evangelism, and follow up visitors",
-    p.has("analytics") && "see analytics about membership, outreach and assets",
-    p.has("messages") && "send SMS and WhatsApp messages to groups of members",
+    p.has("groups") && "manage the Bible study groups",
     p.has("calls") && "log check-up calls to members",
+    p.has("messages") && "send SMS and WhatsApp messages to groups of members",
+    p.has("people_reports") && "download membership reports",
+    p.has("ledger_view") && (p.has("ledger") ? "keep the church ledger: services, sermons, ceremonies and attendance" : "read the church ledger"),
+    p.has("analytics") && "see analytics",
+    p.has("activity") && "see the change history (who changed what)",
     m.role === "admin" && "invite people and manage church settings"
   ].filter(Boolean);
   return `Hello${first},
 
-You've been invited to the Asset Manager of ${fullName()}${as}.
+You've been invited to the church app of ${fullName()}${as}.
 
 To get started:
 1. Open ${APP_URL}
@@ -2168,7 +2297,7 @@ function inviteForm() {
           <div class="invalid-feedback">Enter a valid email address.</div></div>
         <div class="col-md-6"><label class="form-label fw-bold" for="i_name">Full name</label>
           <input class="form-control" id="i_name" name="full_name" placeholder="e.g. Ama Owusu"></div>
-        <div class="col-12"><span class="form-label fw-bold d-block">Access</span>${accessPicker("editor")}</div>
+        <div class="col-12"><span class="form-label fw-bold d-block">Access</span>${accessPicker("custom", [])}</div>
       </div>
       <div class="alert alert-info small mt-3 mb-0 d-flex gap-2">${ic("info")}<div>The app doesn't send emails itself. After you invite someone, you'll get a message to send them on WhatsApp or by email, with the link and steps to create their account.</div></div>
       ${formFoot("Invite")}
@@ -2243,7 +2372,7 @@ function viewSettings() {
               <div class="form-control bg-body-tertiary d-flex align-items-center gap-2 flex-wrap"><span class="text-truncate">${esc(S.me.email)}</span>${badge(roleOf(S.me).tone, roleOf(S.me).label, roleOf(S.me).icon)}</div></div>
             <div class="col-12"><span class="form-label fw-bold d-block">What you can do</span>
               <div class="perm-chips">${isAdmin() ? badge("primary", "Everything, including users and church settings", "shield-check")
-                : permsOf(S.me).map((k) => { const p = PERMS.find((x) => x.key === k); return badge("primary", p.short, p.icon); }).join("") || `<span class="text-body-secondary small">Look up items and scan labels.</span>`}</div>
+                : permsOf(S.me).map((k) => { const p = PERMS.find((x) => x.key === k); return badge("primary", p.short, p.icon); }).join("") || `<span class="text-body-secondary small">Nothing yet. Ask an admin for access.</span>`}</div>
               <div class="form-text">Need to do more? Ask an admin.</div></div>
             <div class="col-12"><button class="btn btn-primary" type="submit">Save name</button></div>
           </form>
@@ -2336,6 +2465,7 @@ function clearDataForm() {
       ${box("assets", "Assets, loans and maintenance", `${plural(units, "item record")}, ${plural(S.borrowings.length, "loan")}, ${plural(S.maintenance.length, "maintenance record")}, ${plural(S.plans.length, "schedule")} and their photos`)}
       <div class="ms-4">${box("lists", "Also the lists", `${plural(lists, "category, location and ministry", "categories, locations and ministries")}`)}</div>
       ${hasPeople ? box("people", "Members, visitors and outreach", `${plural(people, "person", "people")}, ${plural(S.outreaches.length, "outreach event")}, ${plural(S.followups.length, "follow-up")} and their photos`) : ""}
+      ${!S.ledgerUpgrade && can("ledger_view") ? box("ledger", "The church ledger", `${plural(S.ledger.length, "entry", "entries")}. The activity types are kept.`, false) : ""}
       ${box("history", "The change history", "Every recorded change. One entry saying who cleared the data is always kept.")}
       <div class="small text-body-secondary mb-3 d-flex gap-2">${ic("info")}<span>Always kept: users and their access, church details, daily reminders and notification settings.</span></div>
       <label class="form-label fw-bold" for="clr_word">Type <code>DELETE</code> to confirm</label>
@@ -2351,7 +2481,7 @@ function syncClearForm() {
   const f = document.querySelector('#modal form[data-form="clear-data"]'); if (!f) return;
   const a = f.elements.assets.checked;
   f.elements.lists.disabled = !a; if (!a) f.elements.lists.checked = false;
-  const any = ["assets", "people", "history"].some((k) => f.elements[k]?.checked);
+  const any = ["assets", "people", "history", "ledger"].some((k) => f.elements[k]?.checked);
   $("#clr_go").disabled = !(any && f.elements.confirm.value.trim() === "DELETE");
 }
 async function removeAllFiles(bucket, known) {
@@ -2372,7 +2502,9 @@ const ADMIN_FORMS = {};
 ADMIN_FORMS["clear-data"] = async (form) => {
   const f = form.elements;
   if (f.confirm.value.trim() !== "DELETE") throw new Error("Type DELETE (in capital letters) to confirm.");
-  const pick = { assets: f.assets.checked, lists: f.lists.checked, people: !!f.people?.checked, history: f.history.checked };
+  const pick = { assets: f.assets.checked, lists: f.lists.checked, people: !!f.people?.checked, history: f.history.checked, ledger: !!f.ledger?.checked };
+  if (pick.ledger) { const { error: le } = await sb.rpc("admin_clear_ledger", { p_confirm: "DELETE" }); if (le) throw le; S.ledger = []; }
+  if (!pick.assets && !pick.people && !pick.history) return { msg: "Cleared: the church ledger" };
   const assetPhotos = S.assets.map((a) => a.photo_path), peoplePhotos = S.people.map((p) => p.photo_path);
   const { data, error } = await sb.rpc("admin_clear_data", { p_assets: pick.assets, p_lists: pick.lists, p_people: pick.people, p_history: pick.history, p_confirm: "DELETE" });
   if (error) {
@@ -2652,7 +2784,7 @@ async function renderPushCard() {
   if (!$("#push-body")) return;
   const when = status.enabled ? `once a day at <b>${timeText(utcToLocal(status.send_hour, status.send_minute))}</b>` : "";
   const what = `<p class="text-body-secondary">You'll get one short summary ${when || "a day"}, only when something needs attention:
-    maintenance due or overdue, loans due back or overdue${can("members") ? ", and children in the register who have turned 13" : ""}.</p>`;
+    ${[can("assets_view") && "maintenance due or overdue, loans due back or overdue", can("members") && "children in the register who have turned 13, birthdays today"].filter(Boolean).join("; ") || "nothing in your modules yet"}.</p>`;
   const notOnYet = !status.enabled ? `<div class="alert alert-warning small d-flex gap-2">${ic("info")}<div>Daily reminders haven't been switched on yet.${isAdmin() ? " Set them up in <b>Daily reminders</b> below." : " Ask an admin to switch them on."}</div></div>` : "";
   const msgs = {
     "ios-install": `<div class="alert alert-info d-flex gap-2 mb-0">${ic("info")}<div>On iPhone and iPad, notifications work once the app is on your Home Screen.
@@ -2672,10 +2804,10 @@ async function renderPushCard() {
   el.innerHTML = `<div class="d-flex flex-wrap align-items-center gap-2 mb-2">${badge("success", "On for this device", "bell")}<span class="small text-body-secondary">${esc(r.device || deviceName())}</span></div>
     ${what}${notOnYet}
     <div class="mb-3">
-      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pp-m" data-push-pref="notify_maintenance" ${r.notify_maintenance !== false ? "checked" : ""}>
+      ${can("assets_view") ? `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pp-m" data-push-pref="notify_maintenance" ${r.notify_maintenance !== false ? "checked" : ""}>
         <label class="form-check-label" for="pp-m">Maintenance due and overdue</label></div>
       <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pp-l" data-push-pref="notify_loans" ${r.notify_loans !== false ? "checked" : ""}>
-        <label class="form-check-label" for="pp-l">Loans due back and overdue</label></div>
+        <label class="form-check-label" for="pp-l">Loans due back and overdue</label></div>` : ""}
       ${can("members") ? ("notify_members" in r ? `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pp-t" data-push-pref="notify_members" ${r.notify_members !== false ? "checked" : ""}>
         <label class="form-check-label" for="pp-t">Children who have turned 13 (to move to the ${esc(YOUTH())})</label></div>`
         + ("notify_birthdays" in r ? `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pp-b" data-push-pref="notify_birthdays" ${r.notify_birthdays !== false ? "checked" : ""}>
@@ -2748,9 +2880,11 @@ const BOTTOM_ALL = [["dashboard", "layout-dashboard", "Home"], ["assets", "packa
 let BOTTOM_NAV = BOTTOM_ALL.slice(0, 4);
 function renderBottomNav(urgent) {
   const el = $("#bottom-nav"); if (!el) return;
-  BOTTOM_NAV = curWs() === "people"
-    ? [["dashboard", "layout-dashboard", "Home"], ["members", "users-round", "Members", "members"], ["outreach", "megaphone", "Outreach", ["outreach", "members"]],
-       ["analytics", "chart-pie", "Analytics", "analytics"], ["reports", "chart-column", "Reports", "reports"]].filter(([, , , perm]) => !perm || [].concat(perm).some(can)).slice(0, 4)
+  BOTTOM_NAV = !wsList().length ? [["dashboard", "layout-dashboard", "Home"]] : curWs() === "people"
+    ? [["dashboard", "layout-dashboard", "Home"], ["members", "users-round", "Members", ["members", "members_add"]], ["outreach", "megaphone", "Outreach", ["outreach", "outreach_view", "outreach_add", "members"]],
+       ["analytics", "chart-pie", "Analytics", "analytics"], ["reports", "chart-column", "Reports", ["people_reports", "outreach"]]].filter(([, , , perm]) => !perm || [].concat(perm).some(can)).slice(0, 4)
+    : curWs() === "ledger" ? [["dashboard", "layout-dashboard", "Home"], ["ledger", "notebook-text", "Ledger"], ["analytics", "chart-pie", "Analytics", "analytics"],
+       ["reports", "chart-column", "Reports", "ledger_view"]].filter(([, , , perm]) => !perm || [].concat(perm).some(can))
     : [["dashboard", "layout-dashboard", "Home"], ["assets", "package", "Assets"], ["loans", "arrow-left-right", "Loans"], ["maintenance", "wrench", "Service"]];
   const inMain = BOTTOM_NAV.some(([v]) => v === S.view);
   el.innerHTML = BOTTOM_NAV.map(([v, icon, label]) => `<button type="button" class="${S.view === v ? "active" : ""}" data-action="nav" data-view="${v}" ${S.view === v ? 'aria-current="page"' : ""}>
@@ -3181,7 +3315,12 @@ const followUpsDue = () => openFollowUps().filter(isDueFollowUp);
 const yn = (v) => (v === true ? "Yes" : v === false ? "No" : "");
 const birthdayText = (p) => new Date(p.date_of_birth + "T00:00").toLocaleDateString(undefined, { day: "numeric", month: "long" });
 const ageText = (p) => { const a = ageOf(p); return a === null ? "" : `${p.dob_estimated ? "about " : ""}${a}`; };
-const pCanEdit = (p) => p.stage === "member" ? can("members_edit") : can("members_edit") || can("outreach");
+const myUid = () => S.session?.user?.id || S.me?.user_id || null;
+const mine = (p) => !!p.created_by && p.created_by === myUid();
+const canAddPerson = (stage) => stage === "member" ? can("members_edit") || can("members_add") : ["members_edit", "outreach", "outreach_add"].some(can);
+const pCanEdit = (p) => can("members_edit") || (p.stage !== "member" && can("outreach")) || (mine(p) && (p.stage === "member" ? can("members_add") : can("outreach_add")));
+const pCanDelete = (p) => can("members_edit") || (p.stage !== "member" && can("outreach"));
+const canGroups = () => can("groups") || can("members_edit");
 function waPerson(p, msg, cls = "btn btn-sm btn-outline-success") {
   const n = intlPhone(p.phone); if (!n) return "";
   return `<a class="${cls}" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic("message-circle")}WhatsApp</a>`;
@@ -3219,7 +3358,7 @@ const outreachOptions = (sel) => `<option value="">— No outreach event —</op
 
 /* ----- Bible study group names ----- */
 async function loadCells() {
-  if (!can("members")) { S.cells = []; return; }
+  if (!can("members") && !can("members_add")) { S.cells = []; return; }
   const r = await sb.from("home_cells").select("*").order("name", { ascending: true });
   if (r.error) { if (isNetErr(r.error)) throw r.error; S.cellsUpgrade = true; S.cells = []; return; }
   S.cellsUpgrade = false; S.cells = r.data || [];
@@ -3235,7 +3374,7 @@ function cellField(value) {
   const names = cellNames();
   return `<div class="col-sm-6"><label class="form-label" for="p_home_cell">Bible study group</label>
     <select class="form-select" id="p_home_cell" name="home_cell"><option value="">— Not in a group —</option>${names.map((n) => `<option ${n === value ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
-    <div class="form-text">${names.length ? "" : "No groups yet. "}${can("members_edit") ? `<a href="#" data-action="groups-manage">Set up the groups</a>` : ""}</div></div>`;
+    <div class="form-text">${names.length ? "" : "No groups yet. "}${canGroups() ? `<a href="#" data-action="groups-manage">Set up the groups</a>` : ""}</div></div>`;
 }
 
 /* ----- Add / edit a person ----- */
@@ -3513,7 +3652,7 @@ function personDetail(id, tab) {
     ["followups", `Follow-ups${fus.length ? ` (${fus.length})` : ""}`, "calendar-check", fuList.replace('mt-4 mb-2', 'mb-2')]
   ];
   const list = tabs.filter(Boolean), cur = list.some(([k]) => k === tab) ? tab : "overview";
-  const more = editable ? `<div class="dropdown"><button class="btn btn-outline-secondary btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">${ic("ellipsis")}</button>
+  const more = pCanDelete(p) ? `<div class="dropdown"><button class="btn btn-outline-secondary btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">${ic("ellipsis")}</button>
     <ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item text-danger" data-action="delete-person" data-id="${p.id}">${ic("trash-2")}Delete record</button></li></ul></div>` : "";
   const actions = [
     editable && `<button class="btn btn-primary" data-action="edit-person" data-id="${p.id}">${ic("pencil")}Edit</button>`,
@@ -3683,9 +3822,10 @@ function viewMembers() {
   const cells = cellNames();
   const tab = (id, label, n) => `<li class="nav-item"><button class="nav-link ${f.tab === id ? "active" : ""}" data-action="p-tab" data-tab="${id}">${label}
     <span class="badge rounded-pill ${f.tab === id ? "bg-white text-dark" : "text-bg-primary"}">${n}</span></button></li>`;
-  return pageHead("Members", `${plural(act.length, "active member")} · ${plural(adults, "adult")} · ${kids} ${kids === 1 ? "child" : "children"}`,
+  return pageHead("Members", can("members") ? `${plural(act.length, "active member")} · ${plural(adults, "adult")} · ${kids} ${kids === 1 ? "child" : "children"}`
+      : `The ${plural(all.length, "member")} you registered`,
       `<button class="btn btn-outline-primary needs-members-edit" data-action="import-people">${ic("file-up")}Import from Excel</button>
-       <button class="btn btn-primary needs-members-edit" data-action="add-member">${ic("user-plus")}Add member</button>`) + `
+       <button class="btn btn-primary needs-add-member" data-action="add-member">${ic("user-plus")}Add member</button>`) + `
     ${reviewAlerts()}${teenAlert()}
     <ul class="nav nav-pills mb-3 gap-1">${tab("all", "All", act.length)}${tab("adults", "Adults", adults)}${tab("children", "Children", kids)}</ul>
     <div class="card mb-3 filter-card"><div class="card-body">
@@ -3729,15 +3869,16 @@ function renderPeopleResults() {
     ["age", ageLabel(f) || (f.age === "custom" ? "Custom age range" : "")], ["bmonth", f.bmonth && `Born in ${MONTH_NAMES[Number(f.bmonth) - 1]}`]]); }
   const all = S.people.filter((p) => p.stage === "member"), list = filteredPeople();
   if (!all.length) {
-    el.innerHTML = `<div class="card">${emptyState("users-round", `<h2 class="h5 text-body">Start your member register</h2>${can("members_edit")
+    el.innerHTML = `<div class="card">${emptyState("users-round", `<h2 class="h5 text-body">Start your member register</h2>${canAddPerson("member")
       ? "Import the responses from your Google Form (download them as an Excel file), or add members one by one." : "No members have been recorded yet."}`,
-      can("members_edit") ? `<button class="btn btn-primary" data-action="import-people">${ic("file-up")}Import from Excel</button><button class="btn btn-outline-primary" data-action="add-member">${ic("user-plus")}Add a member</button>` : "")}</div>`;
+      can("members_edit") ? `<button class="btn btn-primary" data-action="import-people">${ic("file-up")}Import from Excel</button><button class="btn btn-outline-primary" data-action="add-member">${ic("user-plus")}Add a member</button>`
+        : canAddPerson("member") ? `<button class="btn btn-primary" data-action="add-member">${ic("user-plus")}Add a member</button>` : "")}</div>`;
     return;
   }
   if (!list.length) { el.innerHTML = `<div class="card">${emptyState("funnel", "Nobody matches these filters.", `<button class="btn btn-outline-primary" data-action="p-clear">${ic("x")}Clear filters</button>`)}</div>`; return; }
   const pg = pageSlice("members", list, JSON.stringify(S.pf));
   const dl = (can("messages") ? `<button class="btn btn-sm btn-outline-primary text-nowrap" data-action="p-message">${ic("message-square")}Message these ${list.length}</button>` : "")
-    + (can("reports") ? `<button class="btn btn-sm btn-outline-primary text-nowrap" data-action="p-report">${ic("file-down")}Export these ${list.length}</button>` : "");
+    + (can("people_reports") ? `<button class="btn btn-sm btn-outline-primary text-nowrap" data-action="p-report">${ic("file-down")}Export these ${list.length}</button>` : "");
   const foot = `<div class="card-footer bg-body small">${pager(pg, list.length === all.length ? "members" : "members (filtered)", dl)}</div>`;
   el.innerHTML = `<div class="card d-md-none"><div class="list-group list-group-flush m-list">${pg.rows.map(personRow).join("")}</div>${foot}</div>
     <div class="card d-none d-md-block"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
@@ -3763,14 +3904,15 @@ function viewOutreach() {
   const reachedYear = S.people.filter((p) => (p.contacted_on || "").startsWith(yr)).length;
   const tab = (id, icon, label, n, danger) => `<li class="nav-item"><button class="nav-link ${t.tab === id ? "active" : ""}" data-action="ot-tab" data-tab="${id}">${ic(icon)}${label}
     ${n ? `<span class="badge rounded-pill ${danger ? "text-bg-danger" : t.tab === id ? "bg-white text-dark" : "text-bg-primary"}">${n}</span>` : ""}</button></li>`;
-  const canAdd = can("outreach") || can("members_edit");
+  const canAdd = canAddPerson("visitor");
   const add = {
     follow: "", contacts: `<button class="btn btn-primary" data-action="add-contact">${ic("plus")}Record someone reached</button>`,
     visitors: `<button class="btn btn-primary" data-action="add-visitor">${ic("plus")}Add visitor</button>`,
     events: `<button class="btn btn-primary" data-action="add-outreach">${ic("plus")}New outreach event</button>`
   };
   return pageHead("Outreach", `${plural(reachedYear, "person", "people")} reached in ${yr} · ${plural(visitors.length, "visitor")} · ${due} follow-up${due === 1 ? "" : "s"} due`,
-      canAdd ? (t.tab === "follow" ? add.contacts + `<button class="btn btn-outline-primary" data-action="add-visitor">${ic("footprints")}Add visitor</button>` : add[t.tab]) : "") + `
+      canAdd ? (t.tab === "follow" ? add.contacts + `<button class="btn btn-outline-primary" data-action="add-visitor">${ic("footprints")}Add visitor</button>`
+        : t.tab === "events" && !(can("outreach") || can("members_edit")) ? "" : add[t.tab]) : "") + `
     <ul class="nav nav-pills mb-3 gap-1">
       ${tab("follow", "calendar-check", "Follow-up", due, due > 0)}${tab("contacts", "megaphone", "People reached", contacts.length)}
       ${tab("visitors", "footprints", "Visitors", visitors.length)}${tab("events", "calendar", "Events", S.outreaches.length)}</ul>
@@ -3786,7 +3928,7 @@ function renderOutreachResults() {
   const el = $("#ot-results"); if (!el) return;
   const t = S.ot, q = t.q.trim().toLowerCase();
   filterBar("ot-fbar", "ot", [["q", qChip(t.q)], ["outreach", t.tab === "contacts" && t.outreach && outreachById(t.outreach)?.title], ["fu", t.fu && `Follow-up: ${t.fu}`]]);
-  const canAdd = can("outreach") || can("members_edit");
+  const canAdd = canAddPerson("visitor");
   if (t.tab === "events") {
     if (!S.outreaches.length) { el.innerHTML = `<div class="card">${emptyState("megaphone", "No outreach events yet.<br>Create one for each evangelism day, crusade or visit, then record the people you meet there.", canAdd ? `<button class="btn btn-primary" data-action="add-outreach">${ic("plus")}New outreach event</button>` : "")}</div>`; return; }
     el.innerHTML = `<div class="card"><div class="list-group list-group-flush">${S.outreaches.map((o) => { const s = outreachStats(o); return `
@@ -3829,7 +3971,7 @@ function renderOutreachResults() {
   const pg = pageSlice("ot", list, JSON.stringify(S.ot));
   el.innerHTML = list.length ? `<div class="card"><div class="list-group list-group-flush m-list">${pg.rows.map(personRow).join("")}</div>
     <div class="card-footer bg-body small">${pager(pg, stage === "contact" ? "people" : "visitors",
-      can("reports") ? `<button class="btn btn-sm btn-outline-primary text-nowrap" data-action="nav-report" data-report="${stage === "contact" ? "reached" : "visitors"}">${ic("file-down")}Download</button>` : "")}</div></div>`
+      can("people_reports") || can("outreach") ? `<button class="btn btn-sm btn-outline-primary text-nowrap" data-action="nav-report" data-report="${stage === "contact" ? "reached" : "visitors"}">${ic("file-down")}Download</button>` : "")}</div></div>`
     : `<div class="card">${emptyState("funnel", "Nobody matches.", `<button class="btn btn-outline-primary" data-action="ot-clear">${ic("x")}Clear filters</button>`)}</div>`;
 }
 
@@ -4094,7 +4236,7 @@ const PEOPLE_FORMS = {
       });
       return { msg: (r.queued ? QUEUED_MSG : becoming ? `${rec.first_name} is now in the member register` : "Changes saved") + later, after: () => personDetail(id) };
     }
-    const row = { status: "Active", follow_up: "New", ...rec, id: tempId() };
+    const row = { status: "Active", follow_up: "New", ...rec, ...(S.accessV2 ? { created_by: myUid() } : {}), id: tempId() };
     if (stage === "contact" && rec.outreach_id) S.lastOutreach = rec.outreach_id;
     const r = await save({ kind: "insert", table: "people", rows: [row], label: `Add ${pShort(rec)} (${STAGE[stage].label.toLowerCase()})` },
       () => S.people.push({ ...row, created_at: now }));
@@ -4209,6 +4351,17 @@ async function peopleAction(action, el, id) {
     case "cl-rep-period": S.cl.period = el.dataset.period; render(); return true;
     case "groups-manage": closeModal(); S.view = "groups"; render(); window.scrollTo(0, 0); return true;
     case "group-new": groupForm(); return true;
+    case "lg-new": lgForm(); return true;
+    case "lg-open": lgDetail(Number(id)); return true;
+    case "lg-edit": lgForm(Number(id)); return true;
+    case "lg-copy": lgForm(null, Number(id)); return true;
+    case "lg-delete": lgDelete(Number(id)); return true;
+    case "lg-types": lgTypesDialog(); return true;
+    case "lg-type-save": lgTypeSave(el); return true;
+    case "lg-type-del": lgTypeDelete(Number(id)); return true;
+    case "lg-type-add": lgTypeAdd(); return true;
+    case "lg-report": S.report = "ledger"; S.repQ = ""; closeModal(); S.view = "reports"; render(); window.scrollTo(0, 0); return true;
+    case "lg-filter-type": S.lg = { ...LG0, type: el.dataset.type }; S.view = "ledger"; render(); window.scrollTo(0, 0); return true;
     case "group-open": groupDetail(Number(id)); return true;
     case "group-edit": groupForm(Number(id)); return true;
     case "group-add": groupPicker(Number(id)); return true;
@@ -4322,6 +4475,7 @@ function pluralWord(text) {
 }
 function reportNoun() {
   const r = REPORTS[S.report] || {};
+  if (S.report === "ledger") return S.lg.type ? pluralWord(S.lg.type) : "Entries";
   if (S.report === "calls") return { todo: "Not called", tried: "Not reached", reached: "Reached", follow: "Need follow-up" }[S.clRep] || "Members";
   if (S.report === "review") return { not: lastReview()?.closed_at ? "Not confirmed" : "Not yet confirmed", confirmed: "Confirmed", excused: "Excused" }[S.rvRep] || "Members";
   if (S.report !== "members") return r.noun || "Rows";
@@ -4354,7 +4508,7 @@ function reviewReportRows() {
 
 /* ----- Reports about people (added to the Reports page) ----- */
 Object.assign(REPORTS, {
-  members: { title: "Member register", perm: "members", hide: ["Middle name", "Email", "Place of birth", "Marital status", "Date of birth", "Occupation", "Education", "School / organisation", "Hometown", "Joined", "Water baptism", "Holy Ghost baptism", "Communicant", "Area"],
+  members: { title: "Member register", perm: "people_reports", hide: ["Middle name", "Email", "Place of birth", "Marital status", "Date of birth", "Occupation", "Education", "School / organisation", "Hometown", "Joined", "Water baptism", "Holy Ghost baptism", "Communicant", "Area"],
     rows: () => (S.repMembers ? filteredPeople(S.repMembers) : S.people.filter((p) => p.stage === "member")).filter(repFOk).sort((a, b) => pShort(a).localeCompare(pShort(b))).map((p) => ({
       "Title": p.title || "", "First name": p.first_name, "Middle name": p.middle_name || "", "Last name": p.last_name || "", "Category": catOf(p), "Gender": p.gender || "",
       "Age": ageOf(p) ?? "", "Date of birth": p.date_of_birth || "", "Place of birth": p.place_of_birth || "", "Phone": p.phone || "", "Email": p.email || "", "Marital status": p.marital_status || "",
@@ -4362,24 +4516,24 @@ Object.assign(REPORTS, {
       "Holy Ghost baptism": yn(p.holy_spirit_baptism), "Communicant": yn(p.communicant), "Occupation": p.occupation || "", "Education": p.education || "", "School / organisation": p.school_or_work || "",
       "Area": p.city || "", "Hometown": p.hometown || "", "Joined": p.joined_date || ""
     })) },
-  birthdays: { noun: "Celebrants", title: "Birthdays", perm: "members", rows: () => activeMembers().filter((p) => p.date_of_birth && !p.dob_estimated)
+  birthdays: { noun: "Celebrants", title: "Birthdays", perm: "people_reports", rows: () => activeMembers().filter((p) => p.date_of_birth && !p.dob_estimated)
     .sort((a, b) => a.date_of_birth.slice(5).localeCompare(b.date_of_birth.slice(5))).map((p) => ({
       "Month": new Date(p.date_of_birth + "T00:00").toLocaleDateString(undefined, { month: "long" }), "Day": Number(p.date_of_birth.slice(8)),
       "Name": pName(p, true), "Turning": (ageOf(p) ?? 0) + (nextBirthday(p) === 0 ? 0 : 1), "Phone": p.phone || "", "Ministry": p.ministry || "", "Home cell": p.home_cell || ""
     })) },
-  visitors: { noun: "Visitors", title: "Visitors", perm: ["members", "outreach"], rows: () => S.people.filter((p) => p.stage === "visitor")
+  visitors: { noun: "Visitors", title: "Visitors", perm: ["people_reports", "outreach"], rows: () => S.people.filter((p) => p.stage === "visitor")
     .sort((a, b) => (b.first_visit_date || "").localeCompare(a.first_visit_date || "")).map((p) => ({
       "First visit": p.first_visit_date || "", "Name": pShort(p), "Gender": p.gender || "", "Phone": p.phone || "", "Area": p.city || "", "Invited by": p.invited_by || "",
       "Follow-up": p.follow_up, "Follow-up by": p.follow_up_by || "", "Next follow-up": p.next_follow_up || "", "Notes": p.notes || ""
     })) },
-  reached: { noun: "People reached", title: "People reached (evangelism)", perm: ["members", "outreach"], hide: ["Notes"], rows: () => S.people.filter((p) => p.contacted_on || p.outreach_id)
+  reached: { noun: "People reached", title: "People reached (evangelism)", perm: ["people_reports", "outreach"], hide: ["Notes"], rows: () => S.people.filter((p) => p.contacted_on || p.outreach_id)
     .sort((a, b) => (b.contacted_on || "").localeCompare(a.contacted_on || "")).map((p) => ({
       "Date": p.contacted_on || "", "Outreach": outreachById(p.outreach_id)?.title || "", "Name": pShort(p), "Gender": p.gender || "", "Phone": p.phone || "",
       "Area": [p.city, p.street].filter(Boolean).join(", "), "Response": p.response || "", "Follow-up": p.follow_up, "Now": STAGE[p.stage].label, "Notes": p.notes || ""
     })) },
-  calls: { noun: "Members", title: "Check-up calls", perm: "members", when: () => !S.callsUpgrade, hide: ["Ministry", "Calls in period", "Category"], rows: callsReportRows },
-  review: { noun: "Members", title: "Membership review", perm: "members", when: () => !S.reviewUpgrade && !!lastReview(), hide: ["Category", "Gender", "Age", "Ministry", "How", "Parent"], rows: reviewReportRows },
-  outreaches: { noun: "Events", title: "Outreach summary", perm: ["members", "outreach"], rows: () => S.outreaches.map((o) => { const s = outreachStats(o); return {
+  calls: { noun: "Members", title: "Check-up calls", perm: "people_reports", when: () => !S.callsUpgrade, hide: ["Ministry", "Calls in period", "Category"], rows: callsReportRows },
+  review: { noun: "Members", title: "Membership review", perm: "people_reports", when: () => !S.reviewUpgrade && !!lastReview(), hide: ["Category", "Gender", "Age", "Ministry", "How", "Parent"], rows: reviewReportRows },
+  outreaches: { noun: "Events", title: "Outreach summary", perm: ["people_reports", "outreach"], rows: () => S.outreaches.map((o) => { const s = outreachStats(o); return {
       "Date": o.held_on, "Outreach": o.title, "Type": o.kind || "", "Place": o.place || "", "Reached": s.reached, "Accepted Christ": s.accepted, "Now visitors": s.visitors, "Now members": s.members }; }) }
 });
 
@@ -4419,6 +4573,7 @@ const chartCard = (icon, title, sub, body, col = "col-lg-6") => `<div class="${c
 const statTile = (label, value, note, icon) => `<div class="col-6 col-md-4 col-xxl-2"><div class="card h-100 an-tile"><div class="card-body">
   <div class="small text-body-secondary d-flex align-items-center gap-1">${ic(icon)}${label}</div><div class="an-value">${value}</div>${note ? `<div class="small text-body-secondary">${note}</div>` : ""}</div></div></div>`;
 function viewAnalytics() {
+  if (curWs() === "ledger") return viewLedgerAnalytics();
   const y = S.anYear, prev = String(Number(y) - 1);
   const years = [...new Set([String(new Date().getFullYear()), ...S.people.flatMap((p) => [p.joined_date, p.contacted_on, p.first_visit_date, p.became_member_on]).filter(Boolean).map((d) => d.slice(0, 4)),
     ...S.outreaches.map((o) => o.held_on.slice(0, 4)), ...S.borrowings.map((b) => (b.borrowed_on || "").slice(0, 4)).filter(Boolean)])].sort().reverse();
@@ -4591,8 +4746,8 @@ function assetCharts(y, held, byCat) {
 function viewPeopleDashboard(hello) {
   const head = (act = "") => pageHead(hello, esc(fullName()), act);
   if (S.peopleUpgrade) return head() + peopleUpgradeNote();
-  const act = can("members_edit") ? `<button class="btn btn-primary" data-action="add-member">${ic("user-plus")}Add member</button>`
-    : can("outreach") ? `<button class="btn btn-primary" data-action="add-contact">${ic("plus")}Record someone reached</button>` : "";
+  const act = canAddPerson("member") ? `<button class="btn btn-primary" data-action="add-member">${ic("user-plus")}Add member</button>`
+    : canAddPerson("visitor") ? `<button class="btn btn-primary" data-action="add-contact">${ic("plus")}Record someone reached</button>` : "";
   const members = S.people.filter((p) => p.stage === "member");
   if (can("members") && !members.length && can("members_edit")) {
     return head(act) + dashboardPeople() + `<div class="card">${emptyState("users-round", `<h2 class="h5 text-body">Start your member register</h2>Import the responses from your Google Form, or add members one by one.`,
@@ -4703,7 +4858,7 @@ function viewReview() {
   const hist = history.length ? `<div class="card mt-4"><div class="card-header">${ic("history")}Past reviews</div><div class="list-group list-group-flush">
     ${history.map((x) => { const res = x.result || {}; return `<div class="list-group-item py-3"><div class="d-flex flex-wrap justify-content-between gap-2">
       <b>${esc(x.title)}</b><span class="small text-body-secondary">${fmtDate(x.started_at.slice(0, 10))} to ${fmtDate(x.closed_at.slice(0, 10))}${x.closed_by ? ` · closed by ${esc(x.closed_by)}` : ""}</span></div>
-      ${x === lastReview() && can("reports") ? `<div class="d-flex flex-wrap gap-2 my-2"><button class="btn btn-sm btn-outline-primary" data-action="rv-export" data-which="not">${ic("file-down")}Export not confirmed</button>
+      ${x === lastReview() && can("people_reports") ? `<div class="d-flex flex-wrap gap-2 my-2"><button class="btn btn-sm btn-outline-primary" data-action="rv-export" data-which="not">${ic("file-down")}Export not confirmed</button>
         <button class="btn btn-sm btn-outline-secondary" data-action="rv-export" data-which="">${ic("file-spreadsheet")}Export the full list</button></div>` : ""}
       <div class="d-flex flex-wrap gap-1 mt-1">${badge("success", `${res.confirmed ?? 0} confirmed`)}${badge("warning", `${res.excused ?? 0} excused`)}${badge("secondary", `${res.not_confirmed ?? 0} not confirmed`)}${res.made_active ? badge("info", `${res.made_active} made active again`) : ""}</div></div>`; }).join("")}</div></div>` : "";
   if (!r) {
@@ -4749,7 +4904,7 @@ function renderReviewResults() {
     <div class="progress-stacked rv-bar" role="img" aria-label="${conf} confirmed, ${exc} excused, ${todo} not yet">
       <div class="progress" style="width:${base.length ? (conf / base.length) * 100 : 0}%"><div class="progress-bar bg-success"></div></div>
       <div class="progress" style="width:${base.length ? (exc / base.length) * 100 : 0}%"><div class="progress-bar bg-warning"></div></div></div>
-    ${can("reports") ? `<div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-sm btn-outline-primary" data-action="rv-export" data-which="not">${ic("file-down")}Export not yet confirmed (${todo})</button>
+    ${can("people_reports") ? `<div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-sm btn-outline-primary" data-action="rv-export" data-which="not">${ic("file-down")}Export not yet confirmed (${todo})</button>
       <button class="btn btn-sm btn-outline-secondary" data-action="rv-export" data-which="">${ic("file-spreadsheet")}Export the full list</button></div>` : ""}
     ${cellRows.length > 1 ? `<details class="mt-3"><summary class="small fw-bold">By home cell</summary><div class="rv-cells mt-2">${cellRows.map(([k, v]) => `
       <div class="rv-cell"><span class="text-truncate">${esc(k)}</span><span class="small text-body-secondary text-nowrap">${v.done} of ${v.n}</span>
@@ -4907,7 +5062,7 @@ function unconfirmedDialog() {
         <button class="btn btn-sm btn-outline-secondary" data-action="rv-inactive" data-id="${p.id}">Inactive</button></div>` : ""}</div>`).join("")}</div>
     <div class="d-flex flex-wrap gap-2">${admin ? `<button class="btn btn-danger" data-action="rv-inactive-all">${ic("user-x")}Mark all ${list.length} inactive</button>` : ""}
       ${can("messages") ? `<button class="btn btn-outline-primary" data-action="rv-message">${ic("message-square")}Message them</button>` : ""}
-      ${can("reports") ? `<button class="btn btn-outline-primary" data-action="rv-export" data-which="not">${ic("file-down")}Export (Excel or PDF)</button>` : ""}
+      ${can("people_reports") ? `<button class="btn btn-outline-primary" data-action="rv-export" data-which="not">${ic("file-down")}Export (Excel or PDF)</button>` : ""}
       <button class="btn btn-outline-primary" data-action="rv-show-list">${ic("users-round")}Show them in the Members list</button></div>`);
 }
 async function reviewLate(id) {
@@ -4956,7 +5111,7 @@ setInterval(async () => {
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const cellMembers = (name) => S.people.filter((p) => p.stage === "member" && !RV_OUT.includes(p.status) && p.home_cell === name).sort((a, b) => pShort(a).localeCompare(pShort(b)));
 function viewGroups() {
-  const edit = can("members_edit");
+  const edit = canGroups();
   const head = (sub = "Set up the groups, then add people to them") => pageHead("Bible study groups", sub, edit && !S.cellsUpgrade ? `<button class="btn btn-primary" data-action="group-new">${ic("plus")}New group</button>` : "");
   if (S.peopleUpgrade) return head() + peopleUpgradeNote();
   if (S.cellsUpgrade) return head() + `<div class="alert alert-warning d-flex gap-2">${ic("triangle-alert")}<div>Bible study groups aren't set up in the database yet.
@@ -4981,7 +5136,7 @@ function viewGroups() {
 }
 function groupDetail(id) {
   const g = S.cells.find((c) => c.id === id); if (!g) return;
-  const edit = can("members_edit"), mem = cellMembers(g.name), leader = g.leader_person_id && personById(g.leader_person_id);
+  const edit = canGroups(), mem = cellMembers(g.name), leader = g.leader_person_id && personById(g.leader_person_id);
   openModal(`${ic("book-open")}${esc(g.name)}`, `
     <div class="d-flex flex-wrap gap-3 small text-body-secondary mb-3">${[leader && `${ic("user-round")}Leader: <b class="text-body">${esc(pName(leader, true))}</b>`,
       (g.meeting_day || g.meeting_time) && `${ic("calendar")}${esc([g.meeting_day, g.meeting_time].filter(Boolean).join(", "))}`, g.location && `${ic("map-pin")}${esc(g.location)}`].filter(Boolean).map((x) => `<span>${x}</span>`).join("")}</div>
@@ -4989,7 +5144,7 @@ function groupDetail(id) {
     <div class="d-flex flex-wrap gap-2 mb-3">
       ${edit ? `<button class="btn btn-primary" data-action="group-add" data-id="${g.id}">${ic("user-plus")}Add people</button><button class="btn btn-outline-primary" data-action="group-edit" data-id="${g.id}">${ic("pencil")}Edit group</button>` : ""}
       ${can("messages") && mem.length ? `<button class="btn btn-outline-primary" data-action="group-message" data-id="${g.id}">${ic("message-square")}Message</button>` : ""}
-      ${can("reports") && mem.length ? `<button class="btn btn-outline-primary" data-action="group-export" data-id="${g.id}">${ic("file-down")}Export</button>` : ""}
+      ${can("people_reports") && mem.length ? `<button class="btn btn-outline-primary" data-action="group-export" data-id="${g.id}">${ic("file-down")}Export</button>` : ""}
       ${edit ? `<div class="dropdown ms-auto"><button class="btn btn-outline-secondary btn-icon" data-bs-toggle="dropdown" aria-label="More">${ic("ellipsis")}</button>
         <ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item text-danger" data-action="group-delete" data-id="${g.id}">${ic("trash-2")}Delete group</button></li></ul></div>` : ""}</div>
     <div class="fw-bold mb-2">${plural(mem.length, "member")}</div>
@@ -5088,6 +5243,314 @@ const GROUP_FORMS = {
   }
 };
 OFFLINE_FORMS.add("group-add");
+
+
+/* ----- Church ledger: every service, ceremony and programme, with attendance ----- */
+const LG_ATT = [["att_pastors", "Pastors", "Pastor"], ["att_elders", "Elders", "Elders"], ["att_deacons", "Deacons", "Dc"], ["att_deaconesses", "Deaconesses", "Dns"],
+  ["att_brothers", "Brothers", "Bro"], ["att_sisters", "Sisters", "Sis"]];
+const LG0 = { q: "", type: "", year: "", month: "" };
+S.lg = { ...LG0 };
+const lgAdults = (e) => LG_ATT.some(([k]) => e[k] !== null && e[k] !== undefined) ? LG_ATT.reduce((t, [k]) => t + (Number(e[k]) || 0), 0) : null;
+const lgTotal = (e) => e.att_total ?? (lgAdults(e) !== null || e.att_children !== null && e.att_children !== undefined ? (lgAdults(e) || 0) + (Number(e.att_children) || 0) : null);
+const isNaming = (t) => /naming|christening|dedication/i.test(t || "");
+const isCommunion = (t) => /communion|lord'?s supper/i.test(t || "");
+const isSunday = (t) => /sunday/i.test(t || "");
+const lgTypeNames = () => {
+  const names = S.lgTypes.slice().sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name)).map((t) => t.name);
+  const low = new Set(names.map((n) => n.toLowerCase()));
+  S.ledger.forEach((e) => { if (e.activity_type && !low.has(e.activity_type.toLowerCase())) { low.add(e.activity_type.toLowerCase()); names.push(e.activity_type); } });
+  return names;
+};
+const lgSort = () => S.ledger.sort((a, b) => b.entry_date.localeCompare(a.entry_date) || (b.created_at || "").localeCompare(a.created_at || "") || b.id - a.id);
+const lgHeadline = (e) => e.title || e.theme || (e.name_given ? `Named ${e.name_given}` : "") || e.activity_type;
+const weekday = (d) => new Date(d + "T00:00").toLocaleDateString(undefined, { weekday: "long" });
+const monthLabel = (ym) => new Date(ym + "-01T00:00").toLocaleDateString(undefined, { month: "long", year: "numeric" });
+async function loadLedger() {
+  S.ledger = []; S.lgTypes = [];
+  if (!can("ledger_view")) return;
+  const [e, t] = await Promise.all([fetchAll(() => sb.from("ledger_entries").select("*").order("entry_date", { ascending: false }).order("id", { ascending: false })),
+    sb.from("ledger_types").select("*").order("sort").order("name")]);
+  const bad = e.error || t.error;
+  if (bad) { if (isNetErr(bad)) throw bad; S.ledgerUpgrade = true; return; }
+  S.ledgerUpgrade = false; S.ledger = e.data || []; S.lgTypes = t.data || []; lgSort();
+}
+const ledgerUpgradeNote = () => `<div class="alert alert-warning d-flex gap-2">${ic("triangle-alert")}<div>The church ledger isn't set up in the database yet.
+  Run <b>upgrade-access-ledger.sql</b> in Supabase (SQL Editor → New query → Run), then refresh this page.</div></div>`;
+function ledgerFiltered() {
+  const f = S.lg, q = f.q.trim().toLowerCase();
+  return S.ledger.filter((e) => (!f.type || e.activity_type === f.type) && (!f.year || e.entry_date.startsWith(f.year))
+    && (!f.month || e.entry_date.slice(5, 7) === f.month)
+    && (!q || [e.activity_type, e.title, e.speaker, e.theme, e.scriptures, e.officiant, e.name_given, e.notes].some((v) => (v || "").toLowerCase().includes(q))));
+}
+const lgYears = () => [...new Set([String(new Date().getFullYear()), ...S.ledger.map((e) => e.entry_date.slice(0, 4))])].sort().reverse();
+function ledgerChips() {
+  const f = S.lg;
+  return [["q", qChip(f.q)], ["type", f.type], ["year", f.year && `Year: ${f.year}`], ["month", f.month && `Month: ${MONTH_NAMES[Number(f.month) - 1]}`]];
+}
+const ledgerFilterText = () => ledgerChips().map(([, l]) => l).filter(Boolean).join(" · ");
+function ledgerFilterControls(pre) {
+  const f = S.lg;
+  return `<div class="input-group"><span class="input-group-text">${ic("search")}</span><input type="search" class="form-control" id="${pre}-q" placeholder="Search speaker, theme, scripture, name…" value="${esc(f.q)}" aria-label="Search the ledger"></div>
+    <div class="filter-grid">
+      <div><select class="form-select" id="${pre}-type" aria-label="Activity type"><option value="">All activities</option>${lgTypeNames().map((n) => `<option ${n === f.type ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>
+      <div><select class="form-select" id="${pre}-year" aria-label="Year"><option value="">All years</option>${lgYears().map((y) => `<option ${y === f.year ? "selected" : ""}>${y}</option>`).join("")}</select></div>
+      <div><select class="form-select" id="${pre}-month" aria-label="Month"><option value="">All months</option>${MONTH_NAMES.map((m, i) => { const v = String(i + 1).padStart(2, "0"); return `<option value="${v}" ${v === f.month ? "selected" : ""}>${m}</option>`; }).join("")}</select></div>
+    </div>`;
+}
+function ledgerRerender() { if (S.view === "ledger") renderLedgerResults(); else if (S.view === "reports") { renderReport(); filterBar("rep-lg-fbar", "ledger", ledgerChips()); } }
+function viewLedger() {
+  const head = (n) => pageHead("Church ledger", n, `${can("ledger") ? `<button class="btn btn-outline-secondary" data-action="lg-types">${ic("list-checks")}Activity types</button>
+      <button class="btn btn-primary" data-action="lg-new">${ic("plus")}New entry</button>` : ""}`);
+  if (S.ledgerUpgrade) return head("") + (isAdmin() ? ledgerUpgradeNote() : "");
+  return head(`${plural(S.ledger.length, "entry", "entries")}: services, ceremonies and programmes, with attendance`) + `
+    <div class="card mb-3 filter-card"><div class="card-body">${ledgerFilterControls("lg")}<div class="fbar" id="lg-fbar" hidden></div></div></div>
+    <div id="lg-results"></div>`;
+}
+function lgRow(e) {
+  const t = lgTotal(e), d = new Date(e.entry_date + "T00:00");
+  const sub = [e.speaker && `${ic("user-round")}${esc(e.speaker)}`, e.theme && e.title && `“${esc(e.theme)}”`, e.name_given && `${ic("baby")}${esc(e.name_given)}`].filter(Boolean).join(" · ");
+  return `<a href="#" class="list-group-item list-group-item-action lg-row" data-action="lg-open" data-id="${e.id}">
+    <div class="lg-date" aria-hidden="true"><b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined, { weekday: "short" })}</span></div>
+    <div class="flex-grow-1 min-w-0"><div class="small text-primary fw-bold">${esc(e.activity_type)}</div>
+      <div class="fw-bold text-truncate">${esc(lgHeadline(e) === e.activity_type ? (e.theme || fmtDate(e.entry_date)) : lgHeadline(e))}</div>
+      ${sub ? `<div class="small text-body-secondary text-truncate">${sub}</div>` : ""}</div>
+    <div class="text-end flex-none">${t !== null ? `<div class="lg-total">${t}</div><div class="small text-body-secondary">present</div>` : `<span class="small text-body-secondary">No count</span>`}
+      ${e.communicants ? `<div class="small text-body-secondary">${e.communicants} took communion</div>` : ""}</div></a>`;
+}
+function renderLedgerResults() {
+  const el = $("#lg-results"); if (!el || S.ledgerUpgrade) return;
+  filterBar("lg-fbar", "ledger", ledgerChips());
+  const list = ledgerFiltered();
+  if (!S.ledger.length) { el.innerHTML = `<div class="card">${emptyState("notebook-text", `<h2 class="h5 text-body">Start the church ledger</h2>Record each service, naming ceremony or programme: the speaker, theme, scriptures and how many attended.`,
+    can("ledger") ? `<button class="btn btn-primary" data-action="lg-new">${ic("plus")}Record the first entry</button>` : "")}</div>`; return; }
+  if (!list.length) { el.innerHTML = `<div class="card">${emptyState("search", "No entries match these filters.", `<button class="btn btn-outline-primary" data-action="clear-all-filters" data-scope="ledger">Clear all filters</button>`)}</div>`; return; }
+  const pg = pageSlice("ledger", list, JSON.stringify(S.lg));
+  const counted = list.filter((e) => lgTotal(e) !== null), avg = counted.length ? Math.round(counted.reduce((t, e) => t + lgTotal(e), 0) / counted.length) : null;
+  let cur = "", html = "";
+  pg.rows.forEach((e) => { const m = e.entry_date.slice(0, 7); if (m !== cur) { cur = m; html += `<div class="list-group-item lg-month">${monthLabel(m)}</div>`; } html += lgRow(e); });
+  el.innerHTML = `<div class="d-flex flex-wrap gap-2 align-items-center mb-2 small text-body-secondary">${plural(list.length, "entry", "entries")}${avg !== null ? ` · average attendance <b class="text-body">${avg}</b>` : ""}
+      ${reportOk(REPORTS.ledger) ? `<button class="btn btn-sm btn-outline-primary ms-auto" data-action="lg-report">${ic("file-down")}Export</button>` : ""}</div>
+    <div class="card"><div class="list-group list-group-flush">${html}</div><div class="card-footer bg-body small">${pager(pg, "entries")}</div></div>`;
+}
+function lgAttTable(e) {
+  const a = lgAdults(e), t = lgTotal(e);
+  if (t === null && !e.communicants) return `<p class="text-body-secondary small mb-0">No attendance recorded.</p>`;
+  const cell = (label, v, cls = "") => `<div class="lg-att-cell ${cls}"><span>${label}</span><b>${v ?? "—"}</b></div>`;
+  return `<div class="lg-att">${LG_ATT.map(([k, l]) => cell(l, e[k])).join("")}${cell("Adults", a, "sum")}${cell("Children", e.att_children)}${cell("Total", t, "total")}</div>
+    ${e.communicants ? `<div class="mt-2">${meter("Took the Lord's Supper", e.communicants, Math.max(t || 0, e.communicants))}</div>` : ""}`;
+}
+function lgDetail(id) {
+  const e = S.ledger.find((x) => x.id === id); if (!e) return;
+  const row = (icon, label, v, pre) => v ? `<div class="d-flex gap-3 py-2 border-bottom"><span class="text-body-secondary flex-none" style="width:8.5rem">${ic(icon)}${label}</span><span class="min-w-0" ${pre ? 'style="white-space:pre-wrap"' : ""}>${esc(v)}</span></div>` : "";
+  openModal(`${ic("notebook-text")}${esc(e.activity_type)}`, `
+    <div class="mb-3"><div class="fw-bold fs-5">${esc(lgHeadline(e))}</div><div class="text-body-secondary">${weekday(e.entry_date)}, ${fmtDate(e.entry_date)}</div></div>
+    ${row("user-round", "Sermon by", e.speaker)}${row("lightbulb", "Theme", e.theme)}${row("book-open", "Scriptures", e.scriptures, true)}
+    ${row("shield-check", "Officiating", e.officiant)}${row("baby", "Name given", e.name_given)}${row("file-text", "Notes", e.notes, true)}
+    <h3 class="h6 fw-bold mt-3">${ic("users-round")}Attendance</h3>${lgAttTable(e)}
+    <div class="small text-body-secondary mt-3">${e.created_by_name ? `Recorded by ${esc(e.created_by_name)}` : ""}${e.updated_at && e.created_at && e.updated_at.slice(0, 16) !== e.created_at.slice(0, 16) ? ` · updated ${fmtDate(e.updated_at.slice(0, 10))}` : ""}</div>
+    ${can("ledger") ? `<div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+      <button class="btn btn-outline-danger me-auto" data-action="lg-delete" data-id="${e.id}">${ic("trash-2")}Delete</button>
+      <button class="btn btn-outline-secondary" data-action="lg-copy" data-id="${e.id}" title="Start a new entry with the same type and people">${ic("copy")}Copy</button>
+      <button class="btn btn-primary" data-action="lg-edit" data-id="${e.id}">${ic("pencil")}Edit</button></div>` : ""}`);
+}
+const lgNum = (k, label, v, col = "col-4 col-sm-2") => `<div class="${col}"><label class="form-label small mb-1" for="p_${k}">${label}</label>
+  <input type="number" inputmode="numeric" min="0" step="1" class="form-control" id="p_${k}" name="${k}" value="${v ?? ""}"></div>`;
+function lgForm(id, copyFrom) {
+  const e = id ? S.ledger.find((x) => x.id === id) : copyFrom ? (() => { const c = S.ledger.find((x) => x.id === copyFrom) || {};
+    return { activity_type: c.activity_type, officiant: c.officiant, entry_date: today() }; })() : { entry_date: today() };
+  if (id && !e) return;
+  const types = lgTypeNames();
+  openModal(`${ic("notebook-text")}${id ? "Edit ledger entry" : "New ledger entry"}`, `<form data-form="ledger" data-id="${id || ""}" novalidate><div class="row g-3">
+    ${fld("entry_date", "Date", e.entry_date, { type: "date", req: true })}
+    <div class="col-sm-6"><label class="form-label" for="p_activity_type">Activity *</label>
+      <select class="form-select" id="p_activity_type" name="activity_type" required><option value="">— Choose —</option>
+        ${types.map((t) => `<option ${t === e.activity_type ? "selected" : ""}>${esc(t)}</option>`).join("")}
+        ${can("ledger") ? `<option value="__new">＋ Add a new type…</option>` : ""}</select></div>
+    <div class="col-12 lg-newtype" hidden><label class="form-label" for="p_new_type">New activity type *</label>
+      <input class="form-control" id="p_new_type" name="new_type" maxlength="60" placeholder="e.g. Annual offering climax, Youth rally">
+      <div class="form-text">It will be added to the list for next time.</div></div>
+    ${fld("title", "Title or occasion", e.title, { col: "col-12", hint: "Optional. e.g. 2026 Annual Offering Climax, Naming of Bro. Robert Adane's child" })}
+    ${fld("speaker", "Sermon by / speaker", e.speaker, { list: "lg-people" })}
+    ${fld("officiant", "Officiating minister", e.officiant, { list: "lg-people" })}
+    ${fld("theme", "Theme / topic", e.theme, { col: "col-12" })}
+    <div class="col-12"><label class="form-label" for="p_scriptures">Scriptures</label><textarea class="form-control" id="p_scriptures" name="scriptures" rows="2" placeholder="One per line, e.g. John 3:16">${esc(e.scriptures ?? "")}</textarea></div>
+    ${fld("name_given", "Name given", e.name_given, { col: "col-12", wrap: "lg-naming", hint: "For naming ceremonies" })}
+    </div>
+    <fieldset class="p-sec mt-3"><legend>${ic("users-round")}Attendance</legend>
+      <div class="row g-2">${LG_ATT.map(([k, l, short]) => lgNum(k, `${l}<span class="d-none"> (${short})</span>`, e[k])).join("")}</div>
+      <div class="row g-2 mt-1 align-items-end">
+        <div class="col-4 col-sm-2"><div class="form-label small mb-1">Adults</div><div class="form-control-plaintext fw-bold" id="lg-adults">—</div></div>
+        ${lgNum("att_children", "Children", e.att_children)}
+        ${lgNum("att_total", "Total", e.att_total ?? (id ? null : null))}
+        <div class="col-12 col-sm-6 small text-body-secondary" id="lg-total-hint"></div></div>
+      <div class="row g-2 mt-1 lg-comm">${lgNum("communicants", "Took the Lord's Supper", e.communicants, "col-sm-6")}</div>
+    </fieldset>
+    <div class="row g-3 mt-0">${area("notes", "Notes", e.notes)}</div>
+    ${datalist("lg-people", S.ledger.flatMap((x) => [x.speaker, x.officiant]))}
+    ${formFoot(id ? "Save changes" : "Save entry")}</form>`);
+  syncLedgerForm();
+}
+function syncLedgerForm() {
+  const f = document.querySelector('form[data-form="ledger"]'); if (!f) return;
+  const type = f.elements.activity_type.value, isNew = type === "__new", t = isNew ? f.elements.new_type.value : type;
+  f.querySelector(".lg-newtype").hidden = !isNew;
+  f.querySelector(".lg-naming").hidden = !(isNaming(t) || f.elements.name_given.value);
+  f.querySelector(".lg-comm").hidden = !(isCommunion(t) || f.elements.communicants.value);
+  const v = (k) => f.elements[k].value === "" ? null : Number(f.elements[k].value);
+  const parts = LG_ATT.map(([k]) => v(k)), any = parts.some((x) => x !== null);
+  const adults = any ? parts.reduce((a, b) => a + (b || 0), 0) : null, kids = v("att_children");
+  $("#lg-adults").textContent = adults ?? "—";
+  const tot = f.elements.att_total, auto = any || kids !== null;
+  if (auto) { tot.value = (adults || 0) + (kids || 0); tot.readOnly = true; }
+  else if (tot.readOnly) { tot.value = ""; tot.readOnly = false; }
+  $("#lg-total-hint").textContent = auto ? "Adults + children, added up for you." : "No breakdown? Just type the total.";
+}
+async function lgEnsureType(name) {
+  if (S.lgTypes.some((t) => t.name.toLowerCase() === name.toLowerCase()) || isOffline()) return;
+  const { data, error } = await sb.from("ledger_types").insert({ name, sort: 500 }).select("*");
+  if (error) { if (!/duplicate|unique/i.test(error.message)) throw error; return; }
+  S.lgTypes.push(data[0]);
+}
+const LEDGER_FORMS = {
+  async ledger(form) {
+    const fd = new FormData(form), id = Number(form.dataset.id) || null;
+    let type = fd.get("activity_type");
+    if (type === "__new") { type = textOrNull(fd.get("new_type")); if (!type) throw new Error("Type the name of the new activity."); if (type.length > 60) throw new Error("Keep the activity name under 60 letters."); }
+    if (!type) throw new Error("Choose the activity.");
+    const known = lgTypeNames().find((n) => n.toLowerCase() === type.toLowerCase()); if (known) type = known;
+    const int = (k) => { const v = String(fd.get(k) ?? "").trim(); if (!v) return null; const n = Number(v); if (!Number.isInteger(n) || n < 0) throw new Error("Attendance numbers must be whole numbers, 0 or more."); return n; };
+    const rec = { entry_date: fd.get("entry_date"), activity_type: type, title: textOrNull(fd.get("title")), speaker: textOrNull(fd.get("speaker")), theme: textOrNull(fd.get("theme")),
+      scriptures: textOrNull(fd.get("scriptures")), officiant: textOrNull(fd.get("officiant")), name_given: textOrNull(fd.get("name_given")), notes: textOrNull(fd.get("notes")),
+      communicants: int("communicants"), att_children: int("att_children"), att_total: int("att_total") };
+    LG_ATT.forEach(([k]) => (rec[k] = int(k)));
+    if (!rec.entry_date) throw new Error("Choose the date.");
+    if (!isNaming(type) && !rec.name_given) rec.name_given = null;
+    if (rec.communicants !== null && rec.att_total !== null && rec.communicants > rec.att_total) throw new Error("More people took communion than attended. Check the numbers.");
+    await lgEnsureType(type);
+    if (id) {
+      const e = S.ledger.find((x) => x.id === id), upd = { ...rec, updated_at: new Date().toISOString() };
+      const r = await save({ kind: "update", table: "ledger_entries", id, rec: upd, label: `Ledger: ${type} ${rec.entry_date}` }, () => Object.assign(e, upd));
+      if (!r.queued) Object.assign(e, upd);
+      lgSort();
+      return { msg: r.queued ? QUEUED_MSG : "Entry saved", stay: true, after: () => { if (S.view === "ledger") renderLedgerResults(); else render(); lgDetail(id); } };
+    }
+    const row = { ...rec, created_by_name: myName() || null, id: tempId() };
+    const add = (nid) => { S.ledger.push({ ...row, id: nid, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }); lgSort(); };
+    const r = await save({ kind: "insert", table: "ledger_entries", rows: [row], label: `Ledger: ${type} ${rec.entry_date}` }, () => add(row.id));
+    if (!r.queued) add(r.data?.[0]?.id || row.id);
+    return { msg: r.queued ? QUEUED_MSG : `${type} recorded`, stay: true, after: () => { closeModal(); render(); } };
+  }
+};
+OFFLINE_FORMS.add("ledger");
+async function lgDelete(id) {
+  const e = S.ledger.find((x) => x.id === id); if (!e) return;
+  if (isOffline()) return toast("Deleting needs an internet connection.");
+  const ok = await confirmDialog("Delete this entry?", `<p class="mb-0"><b>${esc(e.activity_type)}</b>, ${fmtDate(e.entry_date)}. This can't be undone.</p>`, "Delete entry");
+  if (!ok) return;
+  try { const { error } = await sb.from("ledger_entries").delete().eq("id", id); if (error) throw error;
+    S.ledger = S.ledger.filter((x) => x.id !== id); saveSnapshot(); closeModal(); toast("Entry deleted"); render(); }
+  catch (err) { toast(friendlyError(err)); }
+}
+function lgTypesDialog() {
+  const used = (n) => S.ledger.filter((e) => e.activity_type === n).length;
+  const types = S.lgTypes.slice().sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
+  openModal(`${ic("list-checks")}Activity types`, `<p class="small text-body-secondary">The choices in <b>Activity</b> when recording an entry. Renaming a type also renames it on past entries.</p>
+    <div class="list-group mb-3">${types.map((t) => `<div class="list-group-item d-flex gap-2 align-items-center">
+      <input class="form-control form-control-sm" value="${esc(t.name)}" maxlength="60" id="lgt-${t.id}" aria-label="Name of ${esc(t.name)}">
+      <span class="small text-body-secondary text-nowrap">${used(t.name) ? plural(used(t.name), "entry", "entries") : "unused"}</span>
+      <button class="btn btn-sm btn-outline-primary" data-action="lg-type-save" data-id="${t.id}" aria-label="Save name">${ic("check")}</button>
+      <button class="btn btn-sm btn-outline-danger" data-action="lg-type-del" data-id="${t.id}" aria-label="Delete ${esc(t.name)}" ${used(t.name) ? "disabled title=\"In use: rename it instead\"" : ""}>${ic("trash-2")}</button></div>`).join("")}</div>
+    <div class="input-group"><input class="form-control" id="lgt-new" maxlength="60" placeholder="New type, e.g. Annual offering climax" aria-label="New activity type">
+      <button class="btn btn-primary" data-action="lg-type-add">${ic("plus")}Add</button></div>`);
+}
+async function lgTypeAdd() {
+  const name = textOrNull($("#lgt-new")?.value); if (!name) return toast("Type a name first.");
+  if (isOffline()) return toast("Changing the list needs an internet connection.");
+  if (lgTypeNames().some((n) => n.toLowerCase() === name.toLowerCase()) && S.lgTypes.some((t) => t.name.toLowerCase() === name.toLowerCase())) return toast(`${name} is already in the list.`);
+  try { await lgEnsureType(name); toast(`${name} added`); lgTypesDialog(); } catch (err) { toast(friendlyError(err)); }
+}
+async function lgTypeSave(el) {
+  const t = S.lgTypes.find((x) => x.id === Number(el.dataset.id)); if (!t) return;
+  const name = textOrNull($("#lgt-" + t.id)?.value); if (!name || name === t.name) return;
+  if (isOffline()) return toast("Changing the list needs an internet connection.");
+  if (S.lgTypes.some((x) => x.id !== t.id && x.name.toLowerCase() === name.toLowerCase())) return toast(`There is already a type called ${name}.`);
+  try {
+    let { error } = await sb.from("ledger_types").update({ name }).eq("id", t.id); if (error) throw error;
+    ({ error } = await sb.from("ledger_entries").update({ activity_type: name }).eq("activity_type", t.name)); if (error) throw error;
+    S.ledger.forEach((e) => { if (e.activity_type === t.name) e.activity_type = name; });
+    if (S.lg.type === t.name) S.lg.type = name;
+    t.name = name; saveSnapshot(); toast("Renamed"); lgTypesDialog(); if (S.view === "ledger") render();
+  } catch (err) { toast(friendlyError(err)); }
+}
+async function lgTypeDelete(id) {
+  const t = S.lgTypes.find((x) => x.id === id); if (!t) return;
+  if (isOffline()) return toast("Changing the list needs an internet connection.");
+  try { const { error } = await sb.from("ledger_types").delete().eq("id", id); if (error) throw error;
+    S.lgTypes = S.lgTypes.filter((x) => x.id !== id); saveSnapshot(); lgTypesDialog(); } catch (err) { toast(friendlyError(err)); }
+}
+function ledgerReportRows() {
+  return ledgerFiltered().map((e) => ({ "Date": e.entry_date, "Day": weekday(e.entry_date), "Activity": e.activity_type, "Title": e.title || "", "Sermon by": e.speaker || "",
+    "Theme": e.theme || "", "Scriptures": (e.scriptures || "").replace(/\n+/g, "; "), "Officiating": e.officiant || "", "Name given": e.name_given || "",
+    ...Object.fromEntries(LG_ATT.map(([k, l]) => [l, e[k] ?? ""])), "Adults": lgAdults(e) ?? "", "Children": e.att_children ?? "", "Total attendance": lgTotal(e) ?? "",
+    "Communicants": e.communicants ?? "", "Notes": e.notes || "", "Recorded by": e.created_by_name || "" }));
+}
+const lgAvg = (list) => { const c = list.filter((e) => lgTotal(e) !== null); return c.length ? Math.round(c.reduce((t, e) => t + lgTotal(e), 0) / c.length) : null; };
+function viewLedgerDashboard() {
+  const hello = `Welcome${S.me?.full_name ? `, ${esc(S.me.full_name.split(" ")[0])}` : ""}`;
+  const head = pageHead(hello, esc(fullName()), can("ledger") && !S.ledgerUpgrade ? `<button class="btn btn-primary" data-action="lg-new">${ic("plus")}New ledger entry</button>` : "");
+  if (S.ledgerUpgrade) return head + (isAdmin() ? ledgerUpgradeNote() : "");
+  const y = String(new Date().getFullYear()), m = today().slice(0, 7);
+  const sun = S.ledger.filter((e) => isSunday(e.activity_type) && lgTotal(e) !== null);
+  const last = sun[0], recent3 = sun.filter((e) => e.entry_date >= periodStart("quarter"));
+  const tiles = `<div class="row g-3 mb-4">
+    ${statTile("Entries this year", S.ledger.filter((e) => e.entry_date.startsWith(y)).length, `${S.ledger.filter((e) => e.entry_date.startsWith(m)).length} this month`, "notebook-text")}
+    ${statTile("Last Sunday", last ? lgTotal(last) : "—", last ? fmtDate(last.entry_date) : "No Sunday recorded", "church")}
+    ${statTile("Sunday average", lgAvg(recent3) ?? "—", "last 3 months", "users-round")}
+    ${statTile("Children, last Sunday", last?.att_children ?? "—", last && lgTotal(last) ? `${pct(last.att_children || 0, lgTotal(last))}% of those present` : "", "baby")}</div>`;
+  const trend = sun.slice(0, 10).reverse();
+  return head + tiles + `<div class="row g-4">
+    <div class="col-lg-7"><div class="card h-100"><div class="card-header">${ic("notebook-text")}<span class="me-auto">Latest entries</span>
+      <button class="btn btn-sm btn-outline-primary" data-action="nav" data-view="ledger">See all</button></div>
+      ${S.ledger.length ? `<div class="list-group list-group-flush">${S.ledger.slice(0, 6).map(lgRow).join("")}</div>`
+        : emptyState("notebook-text", "Nothing recorded yet.", can("ledger") ? `<button class="btn btn-primary" data-action="lg-new">${ic("plus")}Record the first entry</button>` : "")}</div></div>
+    ${chartCard("chart-column", "Sunday attendance", trend.length ? "The last Sundays recorded" : "", trend.length ? groupedBars(trend.map((e) => ({ label: fmtDate(e.entry_date).replace(/,? \d{4}$/, ""), values: [lgAdults(e) ?? Math.max(0, lgTotal(e) - (e.att_children || 0)), e.att_children || 0] })), ["Adults", "Children"], { minWidth: trend.length * 48 })
+      : `<p class="text-body-secondary small mb-0">Record Sunday services with attendance to see the trend.</p>`, "col-lg-5")}</div>`;
+}
+function viewLedgerAnalytics() {
+  const years = lgYears(); if (!years.includes(S.anYear)) S.anYear = years[0];
+  const y = S.anYear, list = S.ledger.filter((e) => e.entry_date.startsWith(y));
+  const head = pageHead("Analytics", `Church ledger, ${y}`, `<label class="d-flex align-items-center gap-2 small">Year
+    <select class="form-select" id="an-year" style="width:auto">${years.map((v) => `<option ${v === y ? "selected" : ""}>${v}</option>`).join("")}</select></label>`);
+  if (S.ledgerUpgrade) return head + (isAdmin() ? ledgerUpgradeNote() : "");
+  if (!list.length) return head + `<div class="card">${emptyState("chart-pie", `Nothing recorded in ${y} yet.`)}</div>`;
+  const byType = {}; list.forEach((e) => (byType[e.activity_type] = byType[e.activity_type] || []).push(e));
+  const types = Object.entries(byType).sort((a, b) => b[1].length - a[1].length);
+  const sun = list.filter((e) => isSunday(e.activity_type) && lgTotal(e) !== null);
+  const months = MONTH_NAMES.map((mn, i) => { const k = `${y}-${String(i + 1).padStart(2, "0")}`, ms = sun.filter((e) => e.entry_date.startsWith(k));
+    const avg = (f) => ms.length ? Math.round(ms.reduce((t, e) => t + f(e), 0) / ms.length) : 0;
+    return { label: mn.slice(0, 3), values: [avg((e) => lgAdults(e) ?? Math.max(0, lgTotal(e) - (e.att_children || 0))), avg((e) => e.att_children || 0)], n: ms.length }; });
+  const withBreak = list.filter((e) => lgAdults(e) !== null);
+  const offAvg = LG_ATT.map(([k, l]) => ({ label: l, value: withBreak.length ? Math.round(withBreak.reduce((t, e) => t + (e[k] || 0), 0) / withBreak.length) : 0 }));
+  const comm = list.filter((e) => e.communicants);
+  const speakers = {}; list.forEach((e) => { if (e.speaker) speakers[e.speaker] = (speakers[e.speaker] || 0) + 1; });
+  const sp = Object.entries(speakers).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const best = sun.slice().sort((a, b) => lgTotal(b) - lgTotal(a))[0];
+  return head + `<div class="row g-3 mb-4">
+    ${statTile("Entries", list.length, `${types.length} kinds of activity`, "notebook-text")}
+    ${statTile("Sunday average", lgAvg(sun) ?? "—", plural(sun.length, "Sunday"), "users-round")}
+    ${statTile("Highest Sunday", best ? lgTotal(best) : "—", best ? fmtDate(best.entry_date) : "", "trending-up")}
+    ${statTile("Naming ceremonies", list.filter((e) => isNaming(e.activity_type)).length, "", "baby")}
+    ${statTile("Communion services", comm.length, comm.length ? `${Math.round(comm.reduce((t, e) => t + e.communicants, 0) / comm.length)} took part on average` : "", "droplets")}</div>
+  <div class="row g-4">
+    ${chartCard("chart-column", "Average Sunday attendance by month", "Adults and children", sun.length ? groupedBars(months, ["Adults", "Children"], { minWidth: 560 })
+      + numbersTable(["Month", "Sundays", "Adults", "Children"], months.map((m) => [m.label, m.n, m.values[0], m.values[1]])) : `<p class="text-body-secondary small mb-0">No Sunday attendance recorded in ${y}.</p>`, "col-12")}
+    ${chartCard("list-checks", "Activities recorded", "How many of each", hbars(types.map(([n, l]) => ({ label: n, value: l.length })), { total: list.length }))}
+    ${chartCard("users-round", "Average attendance by activity", "Where a count was recorded", hbars(types.map(([n, l]) => ({ label: n, value: lgAvg(l) })).filter((r) => r.value !== null).sort((a, b) => b.value - a.value)))}
+    ${withBreak.length ? chartCard("shield-check", "Who attends", `Average per entry with a breakdown (${plural(withBreak.length, "entry", "entries")})`, hbars(offAvg)) : ""}
+    ${comm.length ? chartCard("droplets", "The Lord's Supper", "Share of those present who took part", comm.slice(0, 8).map((e) => meter(fmtDate(e.entry_date), e.communicants, Math.max(lgTotal(e) || 0, e.communicants))).join("")) : ""}
+    ${sp.length ? chartCard("user-round", "Speakers", "Times each person preached", hbars(sp.map(([n, v]) => ({ label: n, value: v })))) : ""}
+  </div>`;
+}
 
 /* ----- Leaving the app with the phone's back button ----- */
 const BACK_TRAP = matchMedia("(pointer: coarse)").matches || matchMedia("(display-mode: standalone)").matches;
@@ -5194,7 +5657,7 @@ function renderCallsResults() {
       <div class="progress" style="width:${pool.length ? (n.tried / pool.length) * 100 : 0}%"><div class="progress-bar bg-warning"></div></div></div>
     <div class="d-flex flex-wrap gap-2 mt-3">
       ${can("messages") && n.tried ? `<button class="btn btn-sm btn-outline-primary" data-action="cl-message" data-which="tried">${ic("message-square")}Message the ${n.tried} not reached</button>` : ""}
-      ${can("reports") ? `<button class="btn btn-sm btn-outline-primary" data-action="cl-export" data-which="todo">${ic("file-down")}Export not called (${n.todo})</button>
+      ${can("people_reports") ? `<button class="btn btn-sm btn-outline-primary" data-action="cl-export" data-which="todo">${ic("file-down")}Export not called (${n.todo})</button>
         <button class="btn btn-sm btn-outline-secondary" data-action="cl-export" data-which="">${ic("file-spreadsheet")}Export everyone</button>` : ""}</div>
     ${Object.keys(by).length ? `<details class="mt-3"><summary class="small fw-bold">Calls made, by caller</summary><div class="d-flex flex-wrap gap-2 mt-2">${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="badge text-bg-light border">${esc(k)}: ${v}</span>`).join("")}</div></details>` : ""}
   </div></div>`;
@@ -5607,7 +6070,7 @@ function renderGalleryResults() {
 
 /* ----- Dashboard: people at a glance ----- */
 function dashboardPeople() {
-  if (!(can("members") || can("outreach")) || S.peopleUpgrade) return "";
+  if (!(can("members") || can("outreach") || can("outreach_view")) || S.peopleUpgrade) return "";
   const bd = can("members") ? birthdaysWithin(7) : [], due = followUpsDue();
   const yr = today().slice(0, 4), month = today().slice(0, 7);
   const tile = (icon, tone, val, label, view, extra = "") => `<div class="col-6 col-xl-3"><div class="card stat-card h-100" data-action="nav" data-view="${view}" ${extra} role="button" tabindex="0">
@@ -5640,6 +6103,7 @@ function dashboardPeople() {
 function openModal(title, body) {
   $("#modal-title").innerHTML = title;
   $("#modal-body").innerHTML = body;
+  enhancePasswords($("#modal-body"));
   $("#modal-body").scrollTop = 0;
   const focusFirst = () => {
     const field = $("#modal-body").querySelector("form .form-control:not([disabled]):not([readonly]), form .form-select");
@@ -6548,7 +7012,17 @@ const FORMS = {
   }
 };
 
-Object.assign(FORMS, PEOPLE_FORMS, ADMIN_FORMS, REVIEW_FORMS, CALL_FORMS, GROUP_FORMS);
+Object.assign(FORMS, PEOPLE_FORMS, ADMIN_FORMS, REVIEW_FORMS, CALL_FORMS, GROUP_FORMS, LEDGER_FORMS);
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-mod-preset]"); if (!b) return;
+  const form = b.closest("form"); if (!form) return;
+  if (form.elements.role.value === "admin") return;
+  syncAccess(form, b);
+});
+document.addEventListener("change", (e) => {
+  if (!e.target.dataset?.modSwitch) return;
+  const form = e.target.closest("form"); if (form) syncAccess(form, e.target);
+});
 document.addEventListener("keydown", (e) => {
   const form = e.target.closest?.("form.stepper");
   if (!form || e.key !== "Enter" || e.target.tagName === "TEXTAREA" || e.target.type === "submit" || e.target.type === "button") return;
@@ -6600,6 +7074,8 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "pf-amin" || e.target.id === "pf-amax") { S.pf[e.target.id.slice(3)] = e.target.value.trim(); renderPeopleResults(); }
   if (e.target.id === "rv-q") { S.rv.q = e.target.value; renderReviewResults(); }
   if (e.target.id === "cl-q") { S.cl.q = e.target.value; renderCallsResults(); }
+  if (e.target.id === "lg-q" || e.target.id === "rlg-q") { S.lg.q = e.target.value; ledgerRerender(); }
+  if (e.target.closest?.('form[data-form="ledger"]')) syncLedgerForm();
   if (e.target.id === "gp-q" || e.target.id === "gp-scope") groupPickerFilter();
   if (e.target.name === "gp") groupPickerCount();
   if (e.target.id === "cm-body") composeUpdate();
@@ -6641,6 +7117,9 @@ document.addEventListener("change", (e) => {
   const cmap = { "cl-cell": "cell", "cl-ministry": "ministry", "cl-title": "title" };
   if (cmap[e.target.id]) { S.cl[cmap[e.target.id]] = e.target.value; renderCallsResults(); }
   if (e.target.id === "cl-kids") { S.cl.kids = e.target.checked; renderCallsResults(); }
+  const lmap = { "lg-type": "type", "lg-year": "year", "lg-month": "month", "rlg-type": "type", "rlg-year": "year", "rlg-month": "month" };
+  if (lmap[e.target.id]) { S.lg[lmap[e.target.id]] = e.target.value; ledgerRerender(); }
+  if (e.target.closest?.('form[data-form="ledger"]')) syncLedgerForm();
   if (e.target.id === "gp-scope") groupPickerFilter();
   if (e.target.name === "gp") groupPickerCount();
   if (e.target.id === "rv-method") { S.rv.method = e.target.value; try { localStorage.setItem("cam-rv-method", S.rv.method); } catch {} }
@@ -6866,6 +7345,7 @@ document.addEventListener("click", async (e) => {
   } catch (err) { toast(friendlyError(err)); }
 });
 
+enhancePasswords();
 init();
 
 /* Works offline: cache the app on this device (needs https, e.g. GitHub Pages) */
