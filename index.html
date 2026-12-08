@@ -239,7 +239,7 @@ body:not(.perm-ledger) .needs-ledger { display: none !important; }
 .ws-seg button:hover { color: #fff; background: rgba(255,255,255,.08); }
 .ws-seg button.active { background: #fff; color: var(--brand, #0c4a9a); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
 .ws-seg button .ic { width: 1.05rem; height: 1.05rem; }
-.ws-seg.three button { flex-direction: column; gap: .15rem; font-size: .78rem; padding: .45rem .15rem; min-width: 0; }
+.ws-seg.three button { flex-direction: column; gap: .15rem; font-size: .72rem; padding: .45rem .1rem; min-width: 0; letter-spacing: -.01em; }
 .brandbar .brand-name { font-size: .8rem; opacity: .85; line-height: 1.1; }
 .ws-top { color: #fff; font-weight: 700; padding: 0; display: inline-flex; align-items: center; gap: .3rem; font-size: 1rem; border: 0; }
 .ws-top:hover, .ws-top:focus, .ws-top.show { color: var(--gold); }
@@ -549,6 +549,11 @@ body:not(.perm-ledger) .needs-ledger { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .modal.fade .modal-dialog, .offcanvas, .toast, .collapsing { transition: none !important; } }
 
 /* Password eye */
+.dq-flag { display: inline-flex; align-items: center; gap: .15rem; font-size: .75rem; font-weight: 700; color: var(--bs-warning-text-emphasis);
+  background: var(--bs-warning-bg-subtle); border: 1px solid var(--bs-warning-border-subtle); border-radius: 999px; padding: 0 .4rem; vertical-align: middle; }
+.dq-flag svg { width: 12px; height: 12px; }
+.dq-chip b { margin-left: .25rem; }
+.dq-focus { box-shadow: 0 0 0 .25rem rgba(var(--bs-warning-rgb), .5) !important; border-color: var(--bs-warning) !important; }
 .pw-wrap { position: relative; }
 .pw-wrap > input { padding-right: 3rem !important; }
 .pw-eye { position: absolute; top: 0; right: 0; height: 100%; min-height: 44px; width: 3rem; border: 0; background: none; color: var(--bs-secondary-color);
@@ -1494,6 +1499,7 @@ function getAlerts() {
 
 /* ---------- Render ---------- */
 function render() {
+  DQ_CACHE = null;
   const tipEl = document.querySelector(".chart-tip"); if (tipEl) tipEl.hidden = true;
   const ws = curWs();
   const navOk = (n) => (!n.admin || isAdmin()) && (!n.perm || [].concat(n.perm).some(can)) && (!n.ws || n.ws === ws) && (!n.show || n.show());
@@ -3672,6 +3678,7 @@ function personDetail(id, tab) {
         ${nb !== null && nb <= 7 && member ? `<div class="small mt-2 text-warning-emphasis fw-bold">${ic("cake")}${nb === 0 ? "Birthday today!" : `Birthday ${nb === 1 ? "tomorrow" : `in ${nb} days`}`}</div>` : ""}
       </div>
     </div>
+    ${dqPanel(p)}
     <div class="p-actions">
       <div class="d-flex flex-wrap gap-2">${callBtn(p, "btn btn-outline-primary")}${waPerson(p, nb === 0 ? birthdayMsg(p) : welcomeMsg(p), "btn btn-outline-success")}
         ${p.email ? `<a class="btn btn-outline-primary" href="mailto:${e(p.email)}">${ic("mail")}Email</a>` : ""}</div>
@@ -3746,11 +3753,12 @@ function personRow(p) {
       : daysUntil(p.next_follow_up) === 0 ? "Follow up today" : `Follow up ${fmtDate(p.next_follow_up)}`}</span>` : "";
   return `<button type="button" class="list-group-item list-group-item-action d-flex gap-3 align-items-center" data-action="open-person" data-id="${p.id}">
     ${avatar(p)}
-    <span class="min-w-0 flex-grow-1"><span class="fw-bold d-block text-truncate">${esc(pName(p, p.stage === "member"))}</span>
+    <span class="min-w-0 flex-grow-1"><span class="fw-bold d-block text-truncate">${esc(pName(p, p.stage === "member"))} ${p.stage === "member" ? dqBadge(p) : ""}</span>
+      ${p.stage === "member" && S.view === "members" && S.pf.issue ? `<span class="small d-block text-warning-emphasis">${pIssues(p).filter((i) => S.pf.issue === "any" || i.kind === S.pf.issue).map((i) => esc(i.text)).join(" · ")}</span>` : ""}
       ${sub.length ? `<span class="small text-body-secondary d-block text-truncate">${sub.map(esc).join(" · ")}</span>` : ""}${due}</span>
     ${right}${ic("chevron-right", "text-body-secondary flex-none")}</button>`;
 }
-const PF0 = { tab: "all", q: "", ministry: "", type: "", gender: "", cell: "", status: "Active", milestone: "", title: "", age: "", amin: "", amax: "", bmonth: "" };
+const PF0 = { tab: "all", q: "", ministry: "", type: "", gender: "", cell: "", status: "Active", milestone: "", title: "", age: "", amin: "", amax: "", bmonth: "", issue: "" };
 const MONTH_NAMES = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(undefined, { month: "long" }));
 function ageGroups() {
   const y = Number(S.settings?.youth_max_age) || 35;
@@ -3784,6 +3792,7 @@ function describeFilter(f) {
   if (f.milestone) parts.push(MILESTONES[f.milestone]);
   if (f.age && ageLabel(f)) parts.push(ageLabel(f));
   if (f.bmonth) parts.push(`Born in ${MONTH_NAMES[Number(f.bmonth) - 1]}`);
+  if (f.issue) parts.push(f.issue === "any" ? "Needs checking" : `Check: ${DQ_KINDS[f.issue].label}`);
   parts.push(f.status ? `${f.status} members` : "Any status");
   if (f.q.trim()) parts.push(`matching “${f.q.trim()}”`);
   return parts.join(" · ");
@@ -3805,6 +3814,7 @@ function filteredPeople(f = S.pf) {
     && (!f.cell || (f.cell === "-" ? !p.home_cell : p.home_cell === f.cell))
     && ageOk(p, f)
     && (!f.bmonth || (!!p.date_of_birth && !p.dob_estimated && Number(p.date_of_birth.slice(5, 7)) === Number(f.bmonth)))
+    && (!f.issue || (pCanEdit(p) && pIssues(p).some((i) => f.issue === "any" || i.kind === f.issue)))
     && ({ "": true, "no-water": p.water_baptism !== true, "no-hs": p.holy_spirit_baptism !== true, "no-comm": p.communicant !== true,
           "no-ded": catOf(p) === "Child" && p.dedicated !== true, "teen": isTeenChild(p), "no-phone": !p.phone,
           "bday-month": !!p.date_of_birth && !p.dob_estimated && p.date_of_birth.slice(5, 7) === month,
@@ -3817,7 +3827,7 @@ function viewMembers() {
   if (S.peopleUpgrade) return pageHead("Members", "") + peopleUpgradeNote();
   const all = S.people.filter((p) => p.stage === "member"), act = all.filter((p) => p.status === "Active");
   const adults = act.filter((p) => catOf(p) === "Adult").length, kids = act.length - adults;
-  const f = S.pf, nf = ["ministry", "type", "gender", "cell", "milestone", "title", "age", "bmonth"].filter((k) => f[k]).length + (f.status !== "Active" ? 1 : 0);
+  const f = S.pf, nf = ["ministry", "type", "gender", "cell", "milestone", "title", "age", "bmonth", "issue"].filter((k) => f[k]).length + (f.status !== "Active" ? 1 : 0);
   const titleCounts = (t) => S.people.filter((p) => p.stage === "member" && p.status === "Active" && (TITLE_GROUPS[t] ? TITLE_GROUPS[t].includes(p.title) : p.title === t)).length;
   const cells = cellNames();
   const tab = (id, label, n) => `<li class="nav-item"><button class="nav-link ${f.tab === id ? "active" : ""}" data-action="p-tab" data-tab="${id}">${label}
@@ -3826,7 +3836,7 @@ function viewMembers() {
       : `The ${plural(all.length, "member")} you registered`,
       `<button class="btn btn-outline-primary needs-members-edit" data-action="import-people">${ic("file-up")}Import from Excel</button>
        <button class="btn btn-primary needs-add-member" data-action="add-member">${ic("user-plus")}Add member</button>`) + `
-    ${reviewAlerts()}${teenAlert()}
+    ${reviewAlerts()}${teenAlert()}${dqAlert("members")}
     <ul class="nav nav-pills mb-3 gap-1">${tab("all", "All", act.length)}${tab("adults", "Adults", adults)}${tab("children", "Children", kids)}</ul>
     <div class="card mb-3 filter-card"><div class="card-body">
       <div class="d-flex gap-2"><div class="input-group">
@@ -3849,6 +3859,9 @@ function viewMembers() {
         <div><select class="form-select" id="pf-age" aria-label="Age group"><option value="">Any age</option>
           ${Object.entries(ageGroups()).map(([k, [label]]) => `<option value="${k}" ${f.age === k ? "selected" : ""}>${label}</option>`).join("")}
           <option value="custom" ${f.age === "custom" ? "selected" : ""}>Custom age range…</option><option value="nodob" ${f.age === "nodob" ? "selected" : ""}>No date of birth</option></select></div>
+        ${dqPeople().length || f.issue ? `<div><select class="form-select" id="pf-issue" aria-label="Data checks"><option value="">All records</option>
+          <option value="any" ${f.issue === "any" ? "selected" : ""}>Needs checking (${dqPeople().length})</option>
+          ${Object.entries(DQ_KINDS).map(([k, d]) => { const n = dqPeople(k).length; return n || f.issue === k ? `<option value="${k}" ${f.issue === k ? "selected" : ""}>Check: ${d.label} (${n})</option>` : ""; }).join("")}</select></div>` : ""}
         <div><select class="form-select" id="pf-bmonth" aria-label="Birth month"><option value="">Any birth month</option>
           ${MONTH_NAMES.map((m, i) => `<option value="${i + 1}" ${Number(f.bmonth) === i + 1 ? "selected" : ""}>Born in ${m}</option>`).join("")}</select></div>
         ${f.age === "custom" ? `<div class="span-2"><div class="input-group"><span class="input-group-text">Age from</span>
@@ -3866,7 +3879,8 @@ function renderPeopleResults() {
     ["title", f.title && (TITLE_LABEL[f.title] || f.title)], ["ministry", f.ministry && (f.ministry === "-" ? "No ministry set" : f.ministry)],
     ["type", f.type], ["gender", { Male: "Men", Female: "Women" }[f.gender]], ["cell", f.cell && (f.cell === "-" ? "Not in a Bible study group" : `Group: ${f.cell}`)],
     ["status", f.status !== "Active" && (f.status ? `Status: ${f.status}` : "Any status")], ["milestone", f.milestone && MILESTONES[f.milestone]],
-    ["age", ageLabel(f) || (f.age === "custom" ? "Custom age range" : "")], ["bmonth", f.bmonth && `Born in ${MONTH_NAMES[Number(f.bmonth) - 1]}`]]); }
+    ["age", ageLabel(f) || (f.age === "custom" ? "Custom age range" : "")], ["bmonth", f.bmonth && `Born in ${MONTH_NAMES[Number(f.bmonth) - 1]}`],
+    ["issue", f.issue && (f.issue === "any" ? "Needs checking" : `Check: ${DQ_KINDS[f.issue].label}`)]]); }
   const all = S.people.filter((p) => p.stage === "member"), list = filteredPeople();
   if (!all.length) {
     el.innerHTML = `<div class="card">${emptyState("users-round", `<h2 class="h5 text-body">Start your member register</h2>${canAddPerson("member")
@@ -3885,7 +3899,8 @@ function renderPeopleResults() {
       <thead><tr><th></th><th>Name</th><th>Age</th><th class="d-none d-lg-table-cell">Phone</th><th>Ministry</th><th class="d-none d-xl-table-cell">Member type</th><th class="d-none d-xl-table-cell">Home cell</th><th>Status</th></tr></thead>
       <tbody>${pg.rows.map((p) => `<tr data-action="open-person" data-id="${p.id}">
         <td style="width:56px">${avatar(p)}</td>
-        <td><a href="#" class="fw-bold text-decoration-none" data-action="open-person" data-id="${p.id}">${esc(pName(p, true))}</a><div class="small text-body-secondary">${esc([catOf(p), p.gender].filter(Boolean).join(" · "))}</div></td>
+        <td><a href="#" class="fw-bold text-decoration-none" data-action="open-person" data-id="${p.id}">${esc(pName(p, true))}</a> ${dqBadge(p)}<div class="small text-body-secondary">${esc([catOf(p), p.gender].filter(Boolean).join(" · "))}</div>
+          ${S.pf.issue ? `<div class="small text-warning-emphasis">${pIssues(p).filter((i) => S.pf.issue === "any" || i.kind === S.pf.issue).map((i) => esc(i.text)).join(" · ")}</div>` : ""}</td>
         <td class="text-nowrap">${ageOf(p) === null ? "—" : esc(ageText(p))}</td>
         <td class="d-none d-lg-table-cell text-nowrap">${esc(p.phone || "—")}</td>
         <td>${esc(p.ministry || "—")}</td>
@@ -4173,7 +4188,11 @@ async function runPeopleImport(btn) {
       const { error } = await sb.from("people").insert(rows.slice(i, i + 100), { defaultToNull: false }); if (error) throw error;
       done += Math.min(100, rows.length - i);
     }
-    S.pImport = null; closeModal(); await refresh(); toast(`${plural(done, "member")} added to the register`);
+    S.pImport = null; closeModal(); await refresh();
+    DQ_CACHE = null;
+    const flagged = dqPeople().length;
+    if (flagged) { S.pf = { ...PF0, status: "", issue: "any" }; if (curWs() !== "people") setWs("people"); S.view = "members"; render(); window.scrollTo(0, 0); }
+    toast(`${plural(done, "member")} added to the register${flagged ? `. ${plural(flagged, "member")} need checking: they're listed here` : ""}`);
   } catch (err) {
     await refresh();
     $("#people-preview")?.insertAdjacentHTML("afterbegin", `<div class="alert alert-danger small">${done ? `${plural(done, "person", "people")} were saved before the import stopped. ` : ""}${esc(friendlyError(err))}. Upload the file again: people already saved will be skipped.</div>`);
@@ -4224,7 +4243,7 @@ const PEOPLE_FORMS = {
     const file = new FormData(form).get("photo");
     let photoLater = false;
     if (file && file.size) { if (isOffline()) photoLater = true; else rec.photo_path = await uploadPersonPhoto(file, old?.photo_path); }
-    const later = photoLater ? " The photo wasn't saved because you're offline: add it again when you're back online." : "";
+    let later = photoLater ? " The photo wasn't saved because you're offline: add it again when you're back online." : "";
     rec.stage = stage;
     const now = new Date().toISOString();
     if (id) {
@@ -4234,13 +4253,16 @@ const PEOPLE_FORMS = {
         Object.assign(old, rec);
         if (becoming) Object.assign(old, { became_member_on: old.became_member_on || today(), follow_up: "Became member", joined_date: old.joined_date || today() });
       });
-      return { msg: (r.queued ? QUEUED_MSG : becoming ? `${rec.first_name} is now in the member register` : "Changes saved") + later, after: () => personDetail(id) };
+      DQ_CACHE = null; const left = stage === "member" ? pIssues(old).length : 0;
+      return { msg: (r.queued ? QUEUED_MSG : becoming ? `${rec.first_name} is now in the member register` : "Changes saved") + later + (left ? ` · ${plural(left, "detail")} still to check` : ""), after: () => personDetail(id) };
     }
     const row = { status: "Active", follow_up: "New", ...rec, ...(S.accessV2 ? { created_by: myUid() } : {}), id: tempId() };
     if (stage === "contact" && rec.outreach_id) S.lastOutreach = rec.outreach_id;
     const r = await save({ kind: "insert", table: "people", rows: [row], label: `Add ${pShort(rec)} (${STAGE[stage].label.toLowerCase()})` },
       () => S.people.push({ ...row, created_at: now }));
     const newId = r.queued ? row.id : r.data?.[0]?.id;
+    DQ_CACHE = null; const flagged = stage === "member" && personById(newId) ? pIssues(personById(newId)).length : 0;
+    if (flagged) later += ` · ${plural(flagged, "detail")} to check`;
     return { msg: (r.queued ? QUEUED_MSG : { member: "Member added", visitor: "Visitor added", contact: `${rec.first_name} recorded` }[stage]) + later,
       after: stage === "contact" ? () => askAnother(newId) : () => personDetail(newId) };
   },
@@ -4306,6 +4328,8 @@ async function peopleAction(action, el, id) {
     case "p-next": stepMove(el.closest("form"), 1); return true;
     case "p-prev": stepMove(el.closest("form"), -1); return true;
     case "p-step": stepMove(el.closest("form"), 0, Number(el.dataset.step)); return true;
+    case "dq-open": S.pf = { ...PF0, status: "", issue: el.dataset.kind || "any" }; closeModal(); if (curWs() !== "people") setWs("people"); S.view = "members"; render(); window.scrollTo(0, 0); return true;
+    case "dq-fix": dqFix(Number(id), el.dataset.kind); return true;
     case "p-tab": S.pf.tab = el.dataset.tab; render(); return true;
     case "p-clear": S.pf = { ...PF0, tab: S.pf.tab }; render(); return true;
     case "rm-filter": {
@@ -4757,7 +4781,7 @@ function viewPeopleDashboard(hello) {
   const recent = [...S.people].filter((p) => can("members") || p.stage !== "member").sort((a, b) => (b.created_at || "").localeCompare(a.created_at || "")).slice(0, 6);
   const next = [...S.outreaches].filter((o) => o.held_on >= today()).sort((a, b) => a.held_on.localeCompare(b.held_on))[0];
   const last = S.outreaches.filter((o) => o.held_on < today()).sort((a, b) => b.held_on.localeCompare(a.held_on))[0];
-  return head(act) + dashboardPeople() + `
+  return head(act) + dqAlert("dashboard") + dashboardPeople() + `
     <div class="row g-4">
       <div class="col-lg-7"><div class="card h-100">
         <div class="card-header">${ic("calendar-check")}<span class="me-auto">Follow-ups due</span>
@@ -5552,6 +5576,99 @@ function viewLedgerAnalytics() {
   </div>`;
 }
 
+
+/* ----- Data checks: details that look wrong or are missing. A flag stays until the record is corrected. ----- */
+const DQ_KINDS = {
+  dob: { label: "Date of birth", icon: "cake" }, phone: { label: "Phone number", icon: "phone" }, name: { label: "Name", icon: "user-round" },
+  gender: { label: "Gender", icon: "users-round" }, dates: { label: "Other dates", icon: "calendar" }, email: { label: "Email", icon: "mail" },
+  dup: { label: "Possible duplicate", icon: "copy" }
+};
+const DQ_STEP = { dob: 1, phone: 1, name: 1, gender: 1, email: 1, dates: 4, dup: 1 };
+const DQ_FIELD = { dob: "p_dob", phone: "p_phone", name: "p_first_name", gender: "p_gender_0", email: "p_email", dup: "p_first_name" };
+// Ghana numbers: 0XXXXXXXXX (10 digits, 02x/05x), +233XXXXXXXXX. Foreign numbers must start with + or 00.
+function phoneProblem(raw) {
+  const parts = String(raw).split(/[,/;]|\s{2,}/).map((x) => x.trim()).filter(Boolean);
+  for (const ph of parts) {
+    if (/[a-z]/i.test(ph)) return `“${ph}” isn't a phone number`;
+    const d = ph.replace(/\D/g, "");
+    if (/^\+|^00/.test(ph) && !/^(\+|00)233/.test(ph)) { if (d.length < 8 || d.length > 15) return `“${ph}” is too ${d.length < 8 ? "short" : "long"}`; continue; }
+    const local = d.startsWith("233") ? "0" + d.slice(3) : d.startsWith("00233") ? "0" + d.slice(5) : d;
+    if (/^[2-5]\d{8}$/.test(local)) return `“${ph}” is missing the 0 at the start (Excel often drops it)`;
+    if (local.length !== 10) return `“${ph}” has ${local.length} digits; Ghana numbers have 10`;
+    if (!/^0[235]/.test(local)) return `“${ph}” doesn't look like a Ghana number`;
+  }
+  return "";
+}
+let DQ_CACHE = null;
+function dataIssues() {
+  if (DQ_CACHE) return DQ_CACHE;
+  const map = new Map(), now = today();
+  const members = S.people.filter((p) => p.stage === "member");
+  const byName = new Map();
+  members.forEach((p) => { const k = nameKey(p); if (k !== "|") (byName.get(k) || byName.set(k, []).get(k)).push(p); });
+  members.forEach((p) => {
+    const out = [], add = (kind, text) => out.push({ kind, text });
+    const age = ageOf(p), cat = p.category;
+    if (!(p.first_name || "").trim()) add("name", "First name is missing");
+    if (!(p.last_name || "").trim()) add("name", "Last name is missing");
+    if (/\d/.test(`${p.first_name || ""}${p.middle_name || ""}${p.last_name || ""}`)) add("name", "The name contains numbers");
+    if (!p.date_of_birth) add("dob", "No date of birth");
+    else if (p.date_of_birth > now) add("dob", `Date of birth is in the future (${fmtDate(p.date_of_birth)})`);
+    else if (age > 110) add("dob", `Date of birth makes them ${age}; check the year`);
+    else {
+      if (p.dob_estimated) add("dob", "Date of birth is only an estimate");
+      if (cat === "Child" && age >= 18) add("dob", `Registered as a child but is ${age}`);
+      if (cat === "Adult" && age < 13) add("dob", `Registered as an adult but is ${age}`);
+    }
+    if (!p.gender) add("gender", "Gender is not recorded");
+    if (!p.phone) { if (catOf(p) === "Adult") add("phone", "No phone number"); }
+    else { const pp = phoneProblem(p.phone); if (pp) add("phone", pp); }
+    if (p.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p.email.trim())) add("email", `“${p.email}” isn't a valid email address`);
+    [["water_baptism_date", "Water baptism"], ["holy_spirit_baptism_date", "Holy Ghost baptism"], ["joined_date", "Joining"], ["conversion_date", "Conversion"], ["dedication_date", "Dedication"]]
+      .forEach(([k, l]) => { const v = p[k]; if (!v) return;
+        if (v > now) add("dates", `${l} date is in the future (${fmtDate(v)})`);
+        else if (p.date_of_birth && !p.dob_estimated && v < p.date_of_birth) add("dates", `${l} date is before they were born`); });
+    const twins = (byName.get(nameKey(p)) || []).filter((o) => o.id !== p.id
+      && ((o.date_of_birth && o.date_of_birth === p.date_of_birth) || (phoneKey(o.phone) && phoneKey(o.phone) === phoneKey(p.phone)) || (!o.date_of_birth && !p.date_of_birth)));
+    if (twins.length) add("dup", `May be entered twice: same name${twins.some((o) => o.date_of_birth && o.date_of_birth === p.date_of_birth) ? " and date of birth" : twins.some((o) => phoneKey(o.phone) === phoneKey(p.phone) && phoneKey(p.phone)) ? " and phone" : ""} as another record`);
+    if (out.length) map.set(p.id, out);
+  });
+  return (DQ_CACHE = map);
+}
+const pIssues = (p) => dataIssues().get(p.id) || [];
+// Only the records this person can correct are flagged to them.
+const dqPeople = (kind = "") => S.people.filter((p) => p.stage === "member" && pCanEdit(p) && pIssues(p).some((i) => !kind || kind === "any" || i.kind === kind));
+function dqCounts() {
+  const c = {}; dqPeople().forEach((p) => new Set(pIssues(p).map((i) => i.kind)).forEach((k) => (c[k] = (c[k] || 0) + 1))); return c;
+}
+const dqBadge = (p) => { const n = pIssues(p).length; return n && pCanEdit(p) ? `<span class="dq-flag" title="${esc(pIssues(p).map((i) => i.text).join("\n"))}">${ic("triangle-alert")}<span class="visually-hidden">${plural(n, "detail")} to check</span>${n}</span>` : ""; };
+function dqAlert(where) {
+  if (S.peopleUpgrade) return "";
+  const list = dqPeople(); if (!list.length) return "";
+  const c = dqCounts();
+  const chips = Object.entries(DQ_KINDS).filter(([k]) => c[k]).map(([k, d]) =>
+    `<button class="btn btn-sm btn-outline-warning dq-chip" data-action="dq-open" data-kind="${k}">${ic(d.icon)}${d.label} <b>${c[k]}</b></button>`).join("");
+  return `<div class="alert alert-warning dq-alert mb-3"><div class="d-flex flex-wrap gap-2 align-items-center">
+      ${ic("triangle-alert")}<div class="me-auto"><b>${plural(list.length, "member")} ${list.length === 1 ? "needs" : "need"} checking.</b>
+        <span class="small">Missing or doubtful details. The flag stays until the record is corrected.</span></div>
+      ${where === "members" && S.pf.issue ? "" : `<button class="btn btn-sm btn-warning" data-action="dq-open" data-kind="any">${ic("list-checks")}Review them</button>`}</div>
+    <div class="d-flex flex-wrap gap-2 mt-2">${chips}</div></div>`;
+}
+function dqPanel(p) {
+  const is = pIssues(p); if (!is.length || !pCanEdit(p)) return "";
+  return `<div class="alert alert-warning small mb-3"><div class="fw-bold mb-1">${ic("triangle-alert")}${plural(is.length, "detail")} to check</div>
+    <ul class="mb-2 ps-3">${is.map((i) => `<li>${esc(i.text)}</li>`).join("")}</ul>
+    <button class="btn btn-sm btn-warning" data-action="dq-fix" data-id="${p.id}" data-kind="${is[0].kind}">${ic("pencil")}Correct now</button></div>`;
+}
+function dqFix(id, kind) {
+  const p = personById(id); if (!p) return;
+  personForm(p);
+  const form = document.querySelector('#modal form[data-form="person"]'); if (!form) return;
+  goStep(form, DQ_STEP[kind] ?? 1);
+  const el = document.getElementById(DQ_FIELD[kind]); if (el) setTimeout(() => { el.focus(); el.scrollIntoView({ block: "center" }); el.classList.add("dq-focus"); }, 150);
+  form.insertAdjacentHTML("afterbegin", `<div class="alert alert-warning small">${ic("triangle-alert")}${pIssues(p).map((i) => esc(i.text)).join(" · ")}</div>`);
+}
+
 /* ----- Leaving the app with the phone's back button ----- */
 const BACK_TRAP = matchMedia("(pointer: coarse)").matches || matchMedia("(display-mode: standalone)").matches;
 function armBack() { if (BACK_TRAP && !S.backArmed && !S.exiting) { history.pushState({ camTrap: 1 }, ""); S.backArmed = true; } }
@@ -6033,7 +6150,7 @@ function viewGallery() {
         <div class="btn-group" role="group" aria-label="Which birthdays">${seg("week", "Next 7 days")}${seg("month", `All of ${month}`)}</div></div>
       ${cel.length ? `<div class="celeb-row">${cel.map(card).join("")}</div>`
         : `<p class="text-body-secondary mb-0">No birthdays ${g.bd === "week" ? "in the next 7 days" : `in ${month}`}.</p>`}
-      ${noDob ? `<div class="small text-body-secondary mt-3">${plural(noDob, "member")} ${noDob === 1 ? "has" : "have"} no exact date of birth recorded, so ${noDob === 1 ? "their birthday" : "their birthdays"} can't show here.</div>` : ""}
+      ${noDob ? `<div class="small text-body-secondary mt-3">${dqPeople("dob").length ? `<button class="btn btn-sm btn-outline-warning float-end ms-2" data-action="dq-open" data-kind="dob">${ic("pencil")}Review and correct</button>` : ""}${plural(noDob, "member")} ${noDob === 1 ? "has" : "have"} no exact date of birth recorded, so ${noDob === 1 ? "their birthday" : "their birthdays"} can't show here.</div>` : ""}
     </div></section>
     <div class="card mb-3"><div class="card-body"><div class="row g-2">
       <div class="col-12 col-lg-5"><div class="input-group"><span class="input-group-text">${ic("search")}</span>
@@ -7109,6 +7226,7 @@ document.addEventListener("change", (e) => {
   if (pmap[e.target.id]) { S.pf[pmap[e.target.id]] = e.target.value; renderPeopleResults(); }
   if (e.target.id === "pf-age") { S.pf.age = e.target.value; if (S.pf.age !== "custom") { S.pf.amin = ""; S.pf.amax = ""; } render(); if (S.pf.age === "custom") $("#pf-amin")?.focus(); }
   if (e.target.id === "pf-bmonth") { S.pf.bmonth = e.target.value; renderPeopleResults(); }
+  if (e.target.id === "pf-issue") { S.pf.issue = e.target.value; render(); }
   if (e.target.dataset?.repF) { S.repF[e.target.dataset.repF] = e.target.value; renderReport(); renderColPanel(); }
   if (e.target.id === "cm-template") { const t = MSG_TEMPLATES.find((x) => x[0] === e.target.value); if (t && t[2]) { $("#cm-body").value = t[2]; composeUpdate(); } }
   if (e.target.name === "cm-channel") { S.compose.channel = e.target.value; composeUpdate(); }

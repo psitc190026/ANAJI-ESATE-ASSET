@@ -216,6 +216,20 @@ registration category, bio data, parenting and dedication (children), residentia
 - Ministry is suggested from age and gender: under 13 Children's, then Youth up to the age set in
   **Settings → Church details** (35 to start with), then Women's or Men's.
 
+### Members that need checking
+The app checks every member record and flags details that are missing or look wrong, whether they were typed in or imported from Excel:
+- **Date of birth:** missing, in the future, an impossible age, only an estimate, or a "child" who is 18+ (or an "adult" under 13)
+- **Phone number:** missing for an adult, missing the 0 at the start (Excel often drops it), wrong number of digits, or letters in it
+- **Name** missing or containing numbers · **Gender** not recorded · **Email** not valid
+- **Other dates** (baptism, joining, conversion, dedication) in the future or before the person was born
+- **Possible duplicates:** same name and the same date of birth or phone
+
+A yellow **"members need checking"** box appears on the Membership dashboard and the Members page, with a count for each kind.
+Tap **Review them** (or one of the counts) to list just those members, with what's wrong under each name. Open a member and tap
+**Correct now**: the form opens on the right page with the field highlighted. The flag only disappears once the detail is corrected.
+After an Excel import, the app takes you straight to any new records that need checking. The **Data checks** filter on the Members
+page does the same at any time. People see flags only on records they're allowed to edit.
+
 ### Bible study groups
 **Membership → Bible study groups** holds the list of groups (home cells).
 
