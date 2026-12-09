@@ -542,6 +542,14 @@ skipping numbers already used. The QR code works without a tag, but a printed nu
 Tip: stick labels where they won't be scratched or washed (under a chair seat, the back of a speaker),
 and don't cover them with shiny tape that reflects light.
 
+## Refreshing the app
+Tap the **refresh** button (two curved arrows) at the top of the screen on a phone, or next to your name at the bottom of the menu on a computer. It:
+- sends any changes saved on this device while you were offline,
+- fetches the latest records from everyone else, and
+- loads a new version of the app if one has been published (the page reloads by itself).
+
+The app also refreshes by itself when you come back to it after a couple of minutes away.
+
 ## Seeing your password as you type
 
 Every password box (sign in, create account, setting a new password, and **Settings → Change password**) has an

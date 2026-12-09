@@ -549,6 +549,9 @@ body:not(.perm-ledger) .needs-ledger { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .modal.fade .modal-dialog, .offcanvas, .toast, .collapsing { transition: none !important; } }
 
 /* Password eye */
+.js-refresh.spinning svg { animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .js-refresh.spinning svg { animation: none; opacity: .5; } }
 .dq-flag { display: inline-flex; align-items: center; gap: .15rem; font-size: .75rem; font-weight: 700; color: var(--bs-warning-text-emphasis);
   background: var(--bs-warning-bg-subtle); border: 1px solid var(--bs-warning-border-subtle); border-radius: 999px; padding: 0 .4rem; vertical-align: middle; }
 .dq-flag svg { width: 12px; height: 12px; }
@@ -682,6 +685,7 @@ h1, h2, h3, .page-title, .h4, .h5 { letter-spacing: -.015em; }
       <span class="d-flex align-items-center gap-2 text-white">
         <span id="top-status" title="Offline"></span>
         <button class="btn btn-sm text-white btn-icon ws-assets-only" type="button" data-action="scan" aria-label="Scan a label" title="Scan a label"><span data-icon="scan-line"></span></button>
+        <button class="btn btn-sm text-white btn-icon js-refresh" type="button" data-action="refresh-app" aria-label="Refresh: get the latest changes" title="Refresh"><span data-icon="refresh-cw"></span></button>
         <button class="btn btn-sm text-white btn-icon" type="button" data-action="toggle-theme" aria-label="Switch light or dark mode" id="theme-btn-top"></button>
       </span>
       <span id="menu-badge" hidden></span>
@@ -709,6 +713,7 @@ h1, h2, h3, .page-title, .h4, .h5 { letter-spacing: -.015em; }
                 <div class="who text-truncate" id="me-name"></div>
                 <div class="small opacity-75" id="me-role"></div>
               </div>
+              <button class="btn btn-sm btn-outline-light btn-icon js-refresh" data-action="refresh-app" aria-label="Refresh: get the latest changes" title="Refresh"><span data-icon="refresh-cw"></span></button>
               <button class="btn btn-sm btn-outline-light btn-icon" data-action="toggle-theme" id="theme-btn" aria-label="Switch to dark mode" title="Switch light or dark mode"></button>
             </div>
             <button class="btn btn-sm btn-outline-light w-100" data-action="logout"><span data-icon="log-out"></span>Sign out</button>
@@ -1318,6 +1323,37 @@ async function syncOutbox() {
     await refresh();
     toast(failed ? `${plural(sent, "change")} sent. ${failed} couldn't be saved: see the message at the top.` : `${plural(sent, "change")} saved on this device ${sent === 1 ? "was" : "were"} sent.`);
   }
+}
+/* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
+const APP_VERSION = "cam-v24";   // keep in step with VERSION in sw.js
+let refreshing = false;
+async function refreshApp() {
+  if (refreshing) return;
+  refreshing = true;
+  document.querySelectorAll(".js-refresh").forEach((b) => { b.classList.add("spinning"); b.disabled = true; });
+  try {
+    if (isOffline() && !(await checkConnection())) { toast("You're offline. Showing the copy saved on this device."); return; }
+    if (S.offline) setOnline();
+    const pending = outbox().length;
+    await syncOutbox();
+    // a newer version of the app on the website? load it
+    try {
+      const txt = await fetch("sw.js?check=" + Date.now(), { cache: "no-store" }).then((r) => r.ok ? r.text() : "");
+      const live = (txt.match(/VERSION\s*=\s*"([^"]+)"/) || [])[1];
+      if (live && live !== APP_VERSION) {
+        toast("A new version of the app is ready. Loading it…");
+        const reg = await navigator.serviceWorker?.getRegistration?.();
+        await reg?.update?.().catch(() => {});
+        setTimeout(() => location.reload(), 900);
+        return;
+      }
+    } catch {}
+    await loadAll("all");
+    if (modalOpen) closeModal();
+    render();
+    toast(`Up to date${pending && !outbox().length ? `: ${plural(pending, "change")} sent` : ""} · ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`);
+  } catch (err) { toast(friendlyError(err)); }
+  finally { refreshing = false; document.querySelectorAll(".js-refresh").forEach((b) => { b.classList.remove("spinning"); b.disabled = false; }); }
 }
 async function checkConnection() {
   if (navigator.onLine === false) return false;
@@ -7358,6 +7394,7 @@ document.addEventListener("click", async (e) => {
         document.querySelectorAll("#auth-forms .js-error").forEach((x) => (x.hidden = true));
         break;
       }
+      case "refresh-app": await refreshApp(); break;
       case "toggle-theme": setTheme(document.documentElement.getAttribute("data-bs-theme") === "dark" ? "light" : "dark"); if (S.view === "settings") render(); break;
       case "set-theme": break;
       case "add-asset": assetForm(); break;
