@@ -549,6 +549,9 @@ body:not(.perm-ledger) .needs-ledger { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .modal.fade .modal-dialog, .offcanvas, .toast, .collapsing { transition: none !important; } }
 
 /* Password eye */
+.p-photo-thumb { width: 64px; height: 64px; border-radius: .6rem; object-fit: cover; background: var(--brand-tint); color: var(--brand-text); flex: none; place-items: center; }
+.p-photo-current.removing .p-photo-thumb { opacity: .35; filter: grayscale(1); }
+.p-photo-current.removing .small { color: var(--bs-danger-text-emphasis) !important; font-weight: 600; }
 .js-refresh.spinning svg { animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .js-refresh.spinning svg { animation: none; opacity: .5; } }
@@ -1325,7 +1328,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v24";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v25";   // keep in step with VERSION in sw.js
 let refreshing = false;
 async function refreshApp() {
   if (refreshing) return;
@@ -3461,9 +3464,18 @@ function personForm(p = {}, stage = p.stage || "member") {
   const heading = converting ? `${ic("user-check")}Make ${esc(pShort(p))} a member`
     : editing ? `${ic("pencil")}Edit ${esc(pShort(p))}`
     : { member: `${ic("user-plus")}Add a member`, visitor: `${ic("footprints")}Add a visitor`, contact: `${ic("megaphone")}Record someone reached` }[stage];
-  const photo = `<div class="col-12"><label class="form-label" for="p_photo">Photo</label>
+  const cur = p.photo_path && pPhoto(p);
+  const photo = `<div class="col-12 p-photo-field"><label class="form-label" for="p_photo">Photo</label>
+      ${p.photo_path ? `<div class="p-photo-current d-flex align-items-center gap-3 mb-2">
+        ${cur ? `<img src="${esc(cur)}" alt="Current photo" class="p-photo-thumb">` : `<span class="p-photo-thumb d-grid">${ic("image")}</span>`}
+        <div class="flex-grow-1 small text-body-secondary">Current photo</div>
+        <input type="checkbox" class="btn-check" id="p_remove_photo" name="remove_photo" value="1" autocomplete="off">
+        <label class="btn btn-sm btn-outline-danger" for="p_remove_photo">${ic("trash-2")}<span class="js-rm-label">Remove photo</span></label></div>` : ""}
+      <div class="p-photo-new d-flex align-items-center gap-3 mb-2" hidden><img alt="New photo" class="p-photo-thumb js-new-photo">
+        <div class="flex-grow-1 small text-body-secondary">New photo, saved when you save</div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="p-photo-clear">${ic("x")}Don't use it</button></div>
       <input type="file" class="form-control" id="p_photo" name="photo" accept="image/*">
-      <div class="form-text">${p.photo_path ? "Choose a new photo to replace the current one." : "Optional. On a phone you can take one with the camera."}</div></div>`;
+      <div class="form-text">${p.photo_path ? "Choose a new photo to replace the current one, or remove it." : "Optional. On a phone you can take one with the camera."}</div></div>`;
   const followUpFields = `
       ${editing ? sel("follow_up", "Follow-up status", P.followUp, p.follow_up || "New", { blank: "New" }) : ""}
       ${fld("follow_up_by", "Who will follow up", p.follow_up_by, { hint: "e.g. an elder or the evangelism leader" })}
@@ -4312,8 +4324,9 @@ const PEOPLE_FORMS = {
       if (d) { form.dataset.dupOk = "1"; throw new Error(`${pName(d)} is already recorded as a ${STAGE[d.stage].label.toLowerCase()}${d.phone ? ` (${d.phone})` : ""}. Press the button again to add a second record anyway, or cancel and search for the existing one.`); }
     }
     const file = new FormData(form).get("photo");
-    let photoLater = false;
+    let photoLater = false, dropPhoto = null;
     if (file && file.size) { if (isOffline()) photoLater = true; else rec.photo_path = await uploadPersonPhoto(file, old?.photo_path); }
+    else if (old?.photo_path && form.elements.remove_photo?.checked) { rec.photo_path = null; dropPhoto = old.photo_path; }
     let later = photoLater ? " The photo wasn't saved because you're offline: add it again when you're back online." : "";
     rec.stage = stage;
     const now = new Date().toISOString();
@@ -4324,6 +4337,8 @@ const PEOPLE_FORMS = {
         Object.assign(old, rec);
         if (becoming) Object.assign(old, { became_member_on: old.became_member_on || today(), follow_up: "Became member", joined_date: old.joined_date || today() });
       });
+      if (dropPhoto && !r.queued) { sb.storage.from(PEOPLE_BUCKET).remove([dropPhoto]).catch(() => {}); delete S.pPhotos[dropPhoto]; }
+      if (dropPhoto) later += " Photo removed.";
       DQ_CACHE = null; const left = stage === "member" ? pIssues(old).length : 0;
       return { msg: (r.queued ? QUEUED_MSG : becoming ? `${rec.first_name} is now in the member register` : "Changes saved") + later + (left ? ` · ${plural(left, "detail")} still to check` : ""), after: () => personDetail(id) };
     }
@@ -4398,6 +4413,7 @@ async function peopleAction(action, el, id) {
     case "use-ministry": $("#p_ministry").value = el.dataset.value; syncPersonForm(); return true;
     case "p-next": stepMove(el.closest("form"), 1); return true;
     case "p-prev": stepMove(el.closest("form"), -1); return true;
+    case "p-photo-clear": { const f = el.closest("form"); f.elements.photo.value = ""; syncPhotoField(f); return true; }
     case "p-step": stepMove(el.closest("form"), 0, Number(el.dataset.step)); return true;
     case "dq-open": S.pf = { ...PF0, status: "", issue: el.dataset.kind || "any" }; closeModal(); if (curWs() !== "people") setWs("people"); S.view = "members"; render(); window.scrollTo(0, 0); return true;
     case "dq-fix": dqFix(Number(id), el.dataset.kind); return true;
@@ -5730,6 +5746,21 @@ function dqPanel(p) {
   return `<div class="alert alert-warning small mb-3"><div class="fw-bold mb-1">${ic("triangle-alert")}${plural(is.length, "detail")} to check</div>
     <ul class="mb-2 ps-3">${is.map((i) => `<li>${esc(i.text)}</li>`).join("")}</ul>
     <button class="btn btn-sm btn-warning" data-action="dq-fix" data-id="${p.id}" data-kind="${is[0].kind}">${ic("pencil")}Correct now</button></div>`;
+}
+function syncPhotoField(form) {
+  if (!form) return;
+  const inp = form.elements.photo, rm = form.elements.remove_photo, f = inp?.files?.[0];
+  const box = form.querySelector(".p-photo-new"), img = form.querySelector(".js-new-photo"), cur = form.querySelector(".p-photo-current");
+  if (img?.dataset.url) { URL.revokeObjectURL(img.dataset.url); delete img.dataset.url; }
+  if (box) box.hidden = !f;
+  if (f && img) { img.dataset.url = URL.createObjectURL(f); img.src = img.dataset.url; }
+  if (f && rm) rm.checked = false;
+  if (cur) {
+    cur.hidden = !!f;
+    cur.classList.toggle("removing", !!rm?.checked);
+    const lab = cur.querySelector(".js-rm-label"); if (lab) lab.textContent = rm?.checked ? "Undo" : "Remove photo";
+    const note = cur.querySelector(".small"); if (note) note.textContent = rm?.checked ? "Removed when you save" : "Current photo";
+  }
 }
 function dqFix(id, kind) {
   const p = personById(id); if (!p) return;
@@ -7312,6 +7343,7 @@ document.addEventListener("change", (e) => {
   const cmap = { "cl-cell": "cell", "cl-ministry": "ministry", "cl-title": "title" };
   if (cmap[e.target.id]) { S.cl[cmap[e.target.id]] = e.target.value; renderCallsResults(); }
   if (e.target.id === "cl-kids") { S.cl.kids = e.target.checked; renderCallsResults(); }
+  if (e.target.id === "p_photo" || e.target.id === "p_remove_photo") syncPhotoField(e.target.closest("form"));
   const lmap = { "lg-type": "type", "lg-year": "year", "lg-month": "month", "rlg-type": "type", "rlg-year": "year", "rlg-month": "month" };
   if (lmap[e.target.id]) { S.lg[lmap[e.target.id]] = e.target.value; ledgerRerender(); }
   if (e.target.closest?.('form[data-form="ledger"]')) syncLedgerForm();
