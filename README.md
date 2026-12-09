@@ -542,6 +542,29 @@ skipping numbers already used. The QR code works without a tag, but a printed nu
 Tip: stick labels where they won't be scratched or washed (under a chair seat, the back of a speaker),
 and don't cover them with shiny tape that reflects light.
 
+## The assistant
+Open **Assistant** in the menu. Type a question or describe what to add, or tap the picture button to attach a photo
+(for example a page of the service notebook or a handwritten list of new members). Examples:
+- "Add a new member: Kwame Mensah, born 3 May 1990, phone 0244123456, Men's Ministry"
+- "Record this service from the photo" (with a photo of the notebook page)
+- "Add 50 plastic chairs and 2 speakers to the main auditorium"
+- "Who has a birthday this week?" · "List the phone numbers of the elders" · "Average Sunday attendance last month?"
+
+It fills in each new record as a card. **Nothing is saved until you tap Save** on the card (or **Check in the form** to review
+and change it first). It can only see and add what that person's access allows. Answers come from your records; check
+anything important. The conversation is kept on that device until you tap **New chat**.
+
+### Setting up the assistant (admin, once)
+1. Go to https://aistudio.google.com, sign in with a Google account and click **Get API key → Create API key**. Copy it.
+2. **Important for members' privacy:** on Google's free tier, Google may use what you send to improve its products and
+   staff may read it. Turn on billing for the key's Google Cloud project (Google AI Studio → your key → **Set up billing**)
+   so that it counts as a paid service and your data is not used that way. Light church use usually stays within a few dollars a month or less.
+3. Supabase → **Edge Functions → Deploy a new function → Via editor**. Name it exactly **assistant**, paste
+   `for-supabase/assistant-index.ts`, and **Deploy** (leave "Verify JWT" on).
+4. Supabase → **Edge Functions → Secrets**: add `GEMINI_API_KEY` = the key from step 1.
+   Optional: `GEMINI_MODEL` (default `gemini-3.5-flash`); change it if Google says that model isn't available to you.
+5. In the app, tap **Refresh**, open **Assistant** and ask something.
+
 ## Refreshing the app
 Tap the **refresh** button (two curved arrows) at the top of the screen on a phone, or next to your name at the bottom of the menu on a computer. It:
 - sends any changes saved on this device while you were offline,

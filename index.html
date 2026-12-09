@@ -552,6 +552,33 @@ body:not(.perm-ledger) .needs-ledger { display: none !important; }
 .p-photo-thumb { width: 64px; height: 64px; border-radius: .6rem; object-fit: cover; background: var(--brand-tint); color: var(--brand-text); flex: none; place-items: center; }
 .p-photo-current.removing .p-photo-thumb { opacity: .35; filter: grayscale(1); }
 .p-photo-current.removing .small { color: var(--bs-danger-text-emphasis) !important; font-weight: 600; }
+.ai-chat { display: flex; flex-direction: column; gap: .9rem; padding-bottom: 1rem; min-height: 40vh; }
+.ai-msg { display: flex; gap: .6rem; align-items: flex-start; }
+.ai-msg.me { justify-content: flex-end; }
+.ai-bubble { border-radius: 1rem; padding: .65rem .9rem; max-width: min(46rem, 88%); line-height: 1.5; overflow-wrap: anywhere; }
+.ai-msg.me .ai-bubble { background: var(--brand); color: #fff; border-bottom-right-radius: .3rem; }
+.ai-msg.bot .ai-bubble { background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); border-top-left-radius: .3rem; max-width: 100%; }
+.ai-avatar { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--brand-tint); color: var(--brand-text); flex: none; }
+.ai-avatar.lg { width: 3.5rem; height: 3.5rem; } .ai-avatar.lg svg { width: 1.6rem; height: 1.6rem; }
+.ai-empty { text-align: center; padding: 2rem 1rem; display: flex; flex-direction: column; align-items: center; }
+.ai-photo { display: block; max-width: 220px; max-height: 220px; border-radius: .6rem; margin-bottom: .4rem; object-fit: cover; }
+.ai-photo.sm { width: 48px; height: 48px; margin: 0; }
+.ai-card { border: 1px solid var(--bs-border-color); border-radius: .75rem; padding: .8rem .9rem; background: var(--bs-body-bg); margin-top: .5rem; max-width: 34rem; }
+.ai-card.saved { border-color: var(--bs-success-border-subtle); background: var(--bs-success-bg-subtle); }
+.ai-card.discarded { opacity: .55; }
+.ai-card-ic { width: 2rem; height: 2rem; border-radius: .5rem; display: grid; place-items: center; background: var(--brand-tint); color: var(--brand-text); flex: none; }
+.ai-fields { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .9rem; margin: 0; font-size: .9rem; }
+.ai-fields dt { font-weight: 500; color: var(--bs-secondary-color); } .ai-fields dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ai-composer { position: sticky; bottom: 0; background: var(--page-bg); padding: .6rem 0 .8rem; z-index: 5; }
+@media (max-width: 991.98px) { .ai-composer { bottom: calc(59px + env(safe-area-inset-bottom)); } }
+.ai-box { display: flex; gap: .5rem; align-items: flex-end; background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); border-radius: 1rem; padding: .4rem; box-shadow: 0 2px 8px rgba(15, 23, 42, .06); }
+.ai-box textarea { border: 0; box-shadow: none !important; resize: none; min-height: 2.5rem; max-height: 180px; background: transparent; }
+.ai-box .btn-icon { width: 2.5rem; height: 2.5rem; border-radius: .75rem; }
+.ai-typing { display: inline-flex; gap: .3rem; align-items: center; min-height: 2.4rem; }
+.ai-typing span { width: .45rem; height: .45rem; border-radius: 50%; background: var(--bs-secondary-color); animation: aidot 1.2s infinite ease-in-out; }
+.ai-typing span:nth-child(2) { animation-delay: .15s; } .ai-typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes aidot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .ai-typing span { animation: none; opacity: .6; } }
 .js-refresh.spinning svg { animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .js-refresh.spinning svg { animation: none; opacity: .5; } }
@@ -895,6 +922,7 @@ const S = {
 
 const NAV = [
   { id: "dashboard", label: "Dashboard", icon: "layout-dashboard" },
+  { id: "assistant", label: "Assistant", icon: "sparkles", show: () => wsList().length > 0 },
   { id: "assets", label: "Assets", icon: "package", perm: "assets_view", ws: "assets" },
   { id: "loans", label: "Borrowing", icon: "arrow-left-right", perm: "assets_view", ws: "assets" },
   { id: "maintenance", label: "Maintenance", icon: "wrench", perm: "assets_view", ws: "assets" },
@@ -1328,7 +1356,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v25";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v26";   // keep in step with VERSION in sw.js
 let refreshing = false;
 async function refreshApp() {
   if (refreshing) return;
@@ -1428,7 +1456,7 @@ async function init() {
   if (linked) { S.pendingAsset = linked; S.view = "assets"; S.ws = "assets"; history.replaceState(null, "", location.pathname); }
   const want = new URLSearchParams(location.search).get("view");
   if (new URLSearchParams(location.search).get("open") === "birthdays") S.pendingOpen = "birthdays";
-  if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings", "members", "outreach", "analytics", "gallery", "review", "calls", "messages", "groups", "ledger"].includes(want)) {
+  if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings", "members", "outreach", "analytics", "gallery", "review", "calls", "messages", "groups", "ledger", "assistant"].includes(want)) {
     S.view = want; if (VIEW_WS[want]) S.ws = VIEW_WS[want]; history.replaceState(null, "", location.pathname);
   }
   if (S.pendingOpen) { S.ws = "people"; history.replaceState(null, "", location.pathname); }
@@ -1583,8 +1611,8 @@ function render() {
   const urgent = ws === "people" ? (S.peopleUpgrade ? 0 : followUpsDue().length) : ws === "ledger" ? 0 : getAlerts().filter((a) => a.urgent).length;
   renderWsSwitch();
   document.title = `${WS[ws].label} · ${CFG.BRANCH_NAME}`;
-  document.body.classList.toggle("has-fab", ws === "people" ? ["members_edit", "members_add", "outreach", "outreach_add"].some(can)
-    : ws === "ledger" ? can("ledger") : ASSET_PERMS.some((k) => !["reports", "assets_view"].includes(k) && can(k)));
+  document.body.classList.toggle("has-fab", S.view !== "assistant" && (ws === "people" ? ["members_edit", "members_add", "outreach", "outreach_add"].some(can)
+    : ws === "ledger" ? can("ledger") : ASSET_PERMS.some((k) => !["reports", "assets_view"].includes(k) && can(k))));
   $("#nav").innerHTML = navItems.map((n) => n.divider ? "<hr>" : `
     <button class="nav-link ${S.view === n.id ? "active" : ""}" data-action="nav" data-view="${n.id}" ${S.view === n.id ? 'aria-current="page"' : ""}>
       ${ic(n.icon)}${n.label}
@@ -1596,7 +1624,7 @@ function render() {
     ul.scrollLeft += a.getBoundingClientRect().left - ul.getBoundingClientRect().left - 12;
   }));
   const views = { dashboard: viewDashboard, assets: viewAssets, loans: viewLoans, maintenance: viewMaintenance, reports: viewReports, lists: viewLists, users: viewUsers, settings: viewSettings, activity: viewActivity,
-    members: viewMembers, outreach: viewOutreach, analytics: viewAnalytics, gallery: viewGallery, review: viewReview, calls: viewCalls, messages: viewMessages, groups: viewGroups, ledger: viewLedger };
+    members: viewMembers, outreach: viewOutreach, analytics: viewAnalytics, gallery: viewGallery, review: viewReview, calls: viewCalls, messages: viewMessages, groups: viewGroups, ledger: viewLedger, assistant: viewAssistant };
   $("#view").innerHTML = (views[S.view] || viewDashboard)();
   if (S.view === "assets") renderAssetResults();
   if (S.view === "members") renderPeopleResults();
@@ -1604,6 +1632,7 @@ function render() {
   if (S.view === "review") renderReviewResults();
   if (S.view === "calls") renderCallsResults();
   if (S.view === "ledger") renderLedgerResults();
+  if (S.view === "assistant") renderAiChat();
   if (S.view === "reports" && S.report === "ledger") filterBar("rep-lg-fbar", "ledger", ledgerChips());
   enhancePasswords($("#view"));
   if (S.view === "messages") renderMessagesExtras();
@@ -4463,6 +4492,13 @@ async function peopleAction(action, el, id) {
     case "groups-manage": closeModal(); S.view = "groups"; render(); window.scrollTo(0, 0); return true;
     case "group-new": groupForm(); return true;
     case "lg-new": lgForm(); return true;
+    case "ai-send": aiSend(); return true;
+    case "ai-suggest": { const t = $("#ai-input"); if (t) { t.value = el.dataset.text; S.ai.draft = el.dataset.text; t.focus(); } return true; }
+    case "ai-clear": aiClear(); return true;
+    case "ai-photo-clear": S.ai.photo = null; renderAiComposer(); return true;
+    case "ai-save": aiOpenProposal(el.dataset.m, el.dataset.p, true); return true;
+    case "ai-review": aiOpenProposal(el.dataset.m, el.dataset.p, false); return true;
+    case "ai-discard": { const pr = S.ai.msgs[el.dataset.m]?.proposals?.[el.dataset.p]; if (pr) { pr.state = "discarded"; aiPersist(); renderAiChat(); } return true; }
     case "lg-open": lgDetail(Number(id)); return true;
     case "lg-edit": lgForm(Number(id)); return true;
     case "lg-copy": lgForm(null, Number(id)); return true;
@@ -5466,9 +5502,9 @@ function lgDetail(id) {
 }
 const lgNum = (k, label, v, col = "col-4 col-sm-2") => `<div class="${col}"><label class="form-label small mb-1" for="p_${k}">${label}</label>
   <input type="number" inputmode="numeric" min="0" step="1" class="form-control" id="p_${k}" name="${k}" value="${v ?? ""}"></div>`;
-function lgForm(id, copyFrom) {
+function lgForm(id, copyFrom, pre) {
   const e = id ? S.ledger.find((x) => x.id === id) : copyFrom ? (() => { const c = S.ledger.find((x) => x.id === copyFrom) || {};
-    return { activity_type: c.activity_type, officiant: c.officiant, entry_date: today() }; })() : { entry_date: today() };
+    return { activity_type: c.activity_type, officiant: c.officiant, entry_date: today() }; })() : { entry_date: today(), ...(pre || {}) };
   if (id && !e) return;
   const types = lgTypeNames();
   openModal(`${ic("notebook-text")}${id ? "Edit ledger entry" : "New ledger entry"}`, `<form data-form="ledger" data-id="${id || ""}" novalidate><div class="row g-3">
@@ -5770,6 +5806,279 @@ function dqFix(id, kind) {
   const el = document.getElementById(DQ_FIELD[kind]); if (el) setTimeout(() => { el.focus(); el.scrollIntoView({ block: "center" }); el.classList.add("dq-focus"); }, 150);
   form.insertAdjacentHTML("afterbegin", `<div class="alert alert-warning small">${ic("triangle-alert")}${pIssues(p).map((i) => esc(i.text)).join(" · ")}</div>`);
 }
+
+
+/* ----- Assistant: ask questions, or describe new records and it fills in the forms (nothing is saved until you tap Save) ----- */
+S.ai = { msgs: [], contents: [], busy: false, draft: "", photo: null, status: null, pending: null };
+const AI_KEY = () => `ai-chat:${myUid() || "me"}`;
+function aiLoad() {
+  if (S.ai.loadedFor === AI_KEY()) return;
+  S.ai.loadedFor = AI_KEY();
+  try { const d = JSON.parse(localStorage.getItem(AI_KEY()) || "null"); if (d) { S.ai.msgs = d.msgs || []; S.ai.contents = d.contents || []; } } catch {}
+}
+function aiPersist() {
+  try {
+    const contents = S.ai.contents.map((c) => ({ ...c, parts: c.parts.map((p) => p.inline_data || p.inlineData ? { text: "[A photo was attached here]" } : p) }));
+    const msgs = S.ai.msgs.map(({ img, ...m }) => ({ ...m, hadPhoto: m.hadPhoto || !!img }));
+    localStorage.setItem(AI_KEY(), JSON.stringify({ msgs: msgs.slice(-60), contents: aiTrim(contents) }));
+  } catch {}
+}
+// keep the conversation short, always starting at something the user typed
+function aiTrim(contents, max = 40) {
+  if (contents.length <= max) return contents;
+  let i = contents.length - max;
+  while (i < contents.length && !(contents[i].role === "user" && contents[i].parts.some((p) => p.text))) i++;
+  return contents.slice(i);
+}
+function aiClear() { S.ai.msgs = []; S.ai.contents = []; try { localStorage.removeItem(AI_KEY()); } catch {} renderAiChat(); }
+async function aiStatus() {
+  if (S.ai.status || isOffline()) return S.ai.status;
+  try {
+    const { data, error } = await sb.functions.invoke("assistant", { body: { action: "status" } });
+    S.ai.status = error ? { ready: false, missing: true } : data;
+  } catch { S.ai.status = { ready: false, missing: true }; }
+  if (S.view === "assistant") renderAiChat();
+  return S.ai.status;
+}
+const AI_SUGGEST = () => [
+  peopleAccess() && canAddPerson("member") && ["user-plus", "Add a member", "Add a new member: Kwame Mensah, born 3 May 1990, phone 0244123456, Men's Ministry, Anaji North group"],
+  can("members") && ["cake", "Birthdays this week", "Who has a birthday this week?"],
+  can("ledger") && ["notebook-text", "Ledger from a photo", "Record this service from the photo of the notebook page."],
+  can("ledger_view") && ["users-round", "Attendance", "What was our average Sunday attendance last month?"],
+  can("assets") && ["package", "Add assets", "Add 50 plastic chairs and 2 Yamaha speakers to the main auditorium."],
+  can("assets_view") && ["search", "Find an item", "How many chairs do we have, and where are they?"],
+  can("members") && ["phone", "Phone numbers", "List the phone numbers of the elders."]
+].filter(Boolean).slice(0, 5);
+function viewAssistant() {
+  aiLoad(); aiStatus();
+  return pageHead("Assistant", "Ask about your records, or describe new members, assets or ledger entries. Nothing is saved until you tap Save.",
+    S.ai.msgs.length ? `<button class="btn btn-outline-secondary" data-action="ai-clear">${ic("rotate-ccw")}New chat</button>` : "") + `
+    <div id="ai-chat" class="ai-chat" aria-live="polite"></div>
+    <div id="ai-composer" class="ai-composer"></div>`;
+}
+const aiFormat = (t) => esc(t || "").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+  .split(/\n/).map((l) => /^\s*[-*•]\s+/.test(l) ? `<li>${l.replace(/^\s*[-*•]\s+/, "")}</li>` : l).join("\n")
+  .replace(/(?:<li>.*<\/li>\n?)+/g, (m) => `<ul class="mb-1 ps-3">${m.replace(/\n/g, "")}</ul>`).replace(/\n/g, "<br>");
+const AI_KINDS = {
+  member: { icon: "user-plus", label: "New member", perm: () => canAddPerson("member") },
+  visitor: { icon: "footprints", label: "New visitor", perm: () => canAddPerson("visitor") },
+  contact: { icon: "megaphone", label: "Person reached", perm: () => canAddPerson("visitor") },
+  asset: { icon: "package", label: "New asset", perm: () => can("assets") },
+  ledger: { icon: "notebook-text", label: "Ledger entry", perm: () => can("ledger") }
+};
+const AI_LABELS = { title: "Title", first_name: "First name", middle_name: "Middle name", last_name: "Surname", gender: "Gender", category: "Category", date_of_birth: "Date of birth",
+  phone: "Phone", email: "Email", ministry: "Ministry", member_type: "Member type", home_cell: "Bible study group", marital_status: "Marital status", occupation: "Occupation",
+  hometown: "Hometown", address_line: "Address", gps_address: "GPS address", city: "Town / area", parent_name: "Parent / guardian", water_baptism_date: "Water baptism",
+  holy_spirit_baptism_date: "Holy Ghost baptism", joined_date: "Joined", first_visit_date: "First visit", invited_by: "Invited by", contacted_on: "Reached on", response: "Response",
+  name: "Item", quantity: "Quantity", location: "Location", condition: "Condition", cost: "Cost", purchase_date: "Bought", serial_number: "Serial number",
+  entry_date: "Date", activity_type: "Activity", speaker: "Sermon by", officiant: "Officiating", theme: "Theme", scriptures: "Scriptures", name_given: "Name given",
+  att_pastors: "Pastors", att_elders: "Elders", att_deacons: "Deacons", att_deaconesses: "Deaconesses", att_brothers: "Brothers", att_sisters: "Sisters", att_children: "Children",
+  att_total: "Total", communicants: "Lord's Supper", notes: "Notes" };
+function aiProposalTitle(pr) {
+  const v = pr.values;
+  if (pr.kind === "asset") return `${v.quantity > 1 ? `${v.quantity} × ` : ""}${v.name || "Item"}`;
+  if (pr.kind === "ledger") return `${v.activity_type || "Entry"}${v.entry_date ? `, ${fmtDate(v.entry_date)}` : ""}`;
+  return [v.title, v.first_name, v.last_name].filter(Boolean).join(" ") || "New person";
+}
+function aiProposalCard(pr, mi, pi) {
+  const k = AI_KINDS[pr.kind], rows = Object.entries(pr.values).filter(([f, v]) => v !== null && v !== "" && v !== undefined && !["kind"].includes(f) && AI_LABELS[f]);
+  const total = pr.kind === "ledger" ? lgTotal(pr.values) : null;
+  return `<div class="ai-card ${pr.state}">
+    <div class="d-flex align-items-center gap-2 mb-2"><span class="ai-card-ic">${ic(k.icon)}</span>
+      <div class="min-w-0 flex-grow-1"><div class="small text-body-secondary">${k.label}</div><div class="fw-bold text-truncate">${esc(aiProposalTitle(pr))}</div></div>
+      ${pr.state === "saved" ? badge("success", "Saved", "check") : pr.state === "discarded" ? badge("secondary", "Discarded") : ""}</div>
+    <dl class="ai-fields">${rows.map(([f, v]) => `<dt>${AI_LABELS[f]}</dt><dd>${esc(/date|_on$/.test(f) && /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDate(v) : String(v))}</dd>`).join("")}
+      ${total !== null && pr.values.att_total == null ? `<dt>Total</dt><dd><b>${total}</b></dd>` : ""}</dl>
+    ${pr.state === "pending" ? `<div class="d-flex flex-wrap gap-2 mt-2">
+      <button class="btn btn-sm btn-primary" data-action="ai-save" data-m="${mi}" data-p="${pi}">${ic("check")}Save</button>
+      <button class="btn btn-sm btn-outline-primary" data-action="ai-review" data-m="${mi}" data-p="${pi}">${ic("pencil")}Check in the form</button>
+      <button class="btn btn-sm btn-outline-secondary ms-auto" data-action="ai-discard" data-m="${mi}" data-p="${pi}">Discard</button></div>` : ""}</div>`;
+}
+function renderAiChat() {
+  const el = $("#ai-chat"); if (!el) return;
+  const st = S.ai.status;
+  const setup = st && !st.ready ? `<div class="alert alert-warning small d-flex gap-2">${ic("info")}<div>${isAdmin()
+    ? `The assistant isn't set up yet. In Supabase, add the <b>assistant</b> Edge Function and the <b>GEMINI_API_KEY</b> secret (see “Setting up the assistant” in the README).`
+    : "The assistant isn't set up yet. Ask an admin to switch it on."}</div></div>` : "";
+  const sugg = AI_SUGGEST();
+  el.innerHTML = setup + (S.ai.msgs.length ? S.ai.msgs.map((m, mi) => m.role === "user"
+      ? `<div class="ai-msg me"><div class="ai-bubble">${m.img ? `<img src="${esc(m.img)}" alt="Attached photo" class="ai-photo">` : m.hadPhoto ? `<div class="small opacity-75 mb-1">${ic("image")}Photo</div>` : ""}${aiFormat(m.text)}</div></div>`
+      : `<div class="ai-msg bot"><span class="ai-avatar">${ic("sparkles")}</span><div class="min-w-0 flex-grow-1">
+          ${m.text ? `<div class="ai-bubble">${aiFormat(m.text)}</div>` : ""}${m.error ? `<div class="alert alert-danger small mb-0">${esc(m.error)}</div>` : ""}
+          ${(m.proposals || []).map((pr, pi) => aiProposalCard(pr, mi, pi)).join("")}</div></div>`).join("")
+    : `<div class="ai-empty"><span class="ai-avatar lg">${ic("sparkles")}</span>
+        <h2 class="h5 fw-bold mt-3 mb-1">How can I help?</h2>
+        <p class="text-body-secondary small mb-3">Type or paste details, or attach a photo of a notebook page or list. I fill in the records and you check them before anything is saved.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">${sugg.map(([icon, label, text]) => `<button class="btn btn-sm btn-outline-primary" data-action="ai-suggest" data-text="${esc(text)}">${ic(icon)}${label}</button>`).join("")}</div></div>`)
+    + (S.ai.busy ? `<div class="ai-msg bot"><span class="ai-avatar">${ic("sparkles")}</span><div class="ai-bubble ai-typing"><span></span><span></span><span></span></div></div>` : "");
+  renderAiComposer();
+  requestAnimationFrame(() => { const last = el.lastElementChild; if (last && S.ai.msgs.length) last.scrollIntoView({ block: "nearest" }); });
+}
+function renderAiComposer() {
+  const el = $("#ai-composer"); if (!el) return;
+  const ph = S.ai.photo;
+  el.innerHTML = `${ph ? `<div class="d-flex align-items-center gap-2 mb-2"><img src="${esc(ph.url)}" alt="Photo to send" class="ai-photo sm">
+      <span class="small text-body-secondary flex-grow-1">Photo attached</span><button class="btn btn-sm btn-outline-secondary" data-action="ai-photo-clear">${ic("x")}Remove</button></div>` : ""}
+    <div class="ai-box">
+      <label class="btn btn-icon btn-outline-secondary flex-none" title="Attach a photo" aria-label="Attach a photo">${ic("image")}<input type="file" id="ai-photo" accept="image/*" hidden></label>
+      <textarea id="ai-input" class="form-control" rows="1" placeholder="Ask, or describe what to add…" aria-label="Message to the assistant" ${S.ai.busy ? "disabled" : ""}>${esc(S.ai.draft)}</textarea>
+      <button class="btn btn-icon btn-primary flex-none" data-action="ai-send" aria-label="Send" ${S.ai.busy ? "disabled" : ""}>${ic("send")}</button></div>
+    <div class="small text-body-secondary mt-1">Uses Google Gemini. Check what it fills in before saving.</div>`;
+}
+async function aiPickPhoto(input) {
+  const f = input.files?.[0]; if (!f) return;
+  try {
+    const small = await shrinkPhoto(f, 1600, 0.8);
+    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(small); });
+    S.ai.photo = { data, mime: small.type || "image/jpeg", url: URL.createObjectURL(small) };
+    renderAiComposer();
+  } catch { toast("That photo couldn't be read. Try another."); }
+}
+function aiContext() {
+  const d = new Date();
+  const capab = [
+    can("members") && "look up members", canAddPerson("member") && "add members", (can("outreach_view") || can("members")) && "look up visitors",
+    canAddPerson("visitor") && "add visitors and people reached", can("assets_view") && "look up assets", can("assets") && "add assets",
+    can("ledger_view") && "read the ledger", can("ledger") && "add ledger entries"
+  ].filter(Boolean);
+  return { church: fullName(), today: today(), weekday: d.toLocaleDateString("en-GB", { weekday: "long" }), user: S.me?.full_name || "",
+    youth: Number(S.settings?.youth_max_age) || 35, ministries: P.ministries, cells: [...new Set([...S.cells.map((c) => c.name), ...S.people.map((p) => p.home_cell)].filter(Boolean))],
+    categories: S.categories.map((c) => c.name), locations: S.locations.map((c) => c.name), assetMinistries: S.ministries.map((c) => c.name),
+    ledgerTypes: can("ledger_view") ? lgTypeNames() : [], can: capab };
+}
+const lc = (v) => String(v ?? "").trim().toLowerCase();
+const like = (a, b) => !b || lc(a).includes(lc(b));
+function daysToBirthday(p) {
+  if (!p.date_of_birth || p.dob_estimated) return null;
+  const t = new Date(today() + "T00:00"), [, m, d] = p.date_of_birth.split("-").map(Number);
+  let n = new Date(t.getFullYear(), m - 1, d); if (n < t) n = new Date(t.getFullYear() + 1, m - 1, d);
+  return Math.round((n - t) / 864e5);
+}
+const AI_TOOLS = {
+  search_people(a) {
+    if (!peopleAccess()) return { error: "This user has no access to the member register." };
+    const stage = a.stage || "member", st = a.status || "Active";
+    const wd = new Date(today() + "T00:00").getDay(), toSun = (7 - wd) % 7;
+    const bd = lc(a.birthday), monthIx = MONTH_NAMES.findIndex((m) => lc(m) === bd || lc(m).slice(0, 3) === bd.slice(0, 3));
+    const list = S.people.filter((p) => (stage === "all" || p.stage === stage) && (lc(st) === "any" || p.stage !== "member" || lc(p.status) === lc(st))
+      && (!a.name || like(pName(p), a.name) || phoneKey(p.phone).includes(phoneKey(a.name)) && phoneKey(a.name).length >= 5)
+      && like(p.ministry, a.ministry) && (!a.category || catOf(p) === a.category) && (!a.gender || p.gender === a.gender) && like(p.home_cell, a.home_cell) && (!a.title || lc(p.title) === lc(a.title))
+      && (a.age_min == null || (ageOf(p) ?? -1) >= a.age_min) && (a.age_max == null || (ageOf(p) ?? 999) <= a.age_max)
+      && (!bd || (() => { const n = daysToBirthday(p); if (n === null) return false;
+        if (bd === "today") return n === 0; if (bd === "this_week") return n <= toSun; if (bd === "next_week") return n > toSun && n <= toSun + 7;
+        if (bd === "this_month") return Number(p.date_of_birth.slice(5, 7)) === new Date().getMonth() + 1;
+        return monthIx >= 0 && Number(p.date_of_birth.slice(5, 7)) === monthIx + 1; })()));
+    if (bd) list.sort((x, y) => daysToBirthday(x) - daysToBirthday(y));
+    return { count: list.length, showing: Math.min(40, list.length), people: list.slice(0, 40).map((p) => ({ name: pName(p, true), stage: p.stage, phone: p.phone || null,
+      ministry: p.ministry || null, group: p.home_cell || null, age: ageOf(p), gender: p.gender || null, status: p.stage === "member" ? p.status : p.follow_up,
+      birthday: p.date_of_birth && !p.dob_estimated ? p.date_of_birth.slice(5) : null, days_to_birthday: daysToBirthday(p) })) };
+  },
+  search_assets(a) {
+    if (!can("assets_view")) return { error: "This user has no access to the assets." };
+    const nm = (arr, id) => arr.find((x) => x.id === id)?.name || null;
+    const list = S.assets.filter((x) => (a.status ? lc(x.status) === lc(a.status) : !["disposed", "lost"].includes(lc(x.status)))
+      && (!a.name || [x.name, x.asset_tag, x.serial_number].some((v) => like(v, a.name)))
+      && like(nm(S.categories, x.category_id), a.category) && like(nm(S.locations, x.location_id), a.location) && like(nm(S.ministries, x.ministry_id), a.ministry));
+    return { count: list.length, total_quantity: list.reduce((t, x) => t + qty(x), 0), items: list.slice(0, 40).map((x) => ({ name: x.name, tag: x.asset_tag, quantity: qty(x),
+      on_loan: onLoanQty(x.id), category: nm(S.categories, x.category_id), location: nm(S.locations, x.location_id), ministry: nm(S.ministries, x.ministry_id), status: x.status, condition: x.condition })) };
+  },
+  search_ledger(a) {
+    if (!can("ledger_view")) return { error: "This user has no access to the church ledger." };
+    if (S.ledgerUpgrade) return { error: "The ledger isn't set up in the database yet." };
+    const list = S.ledger.filter((e) => (!a.from || e.entry_date >= a.from) && (!a.to || e.entry_date <= a.to) && like(e.activity_type, a.activity_type)
+      && (!a.text || [e.speaker, e.theme, e.scriptures, e.name_given, e.title, e.officiant].some((v) => like(v, a.text))));
+    const counted = list.filter((e) => lgTotal(e) !== null);
+    return { count: list.length, average_total: lgAvg(list), highest: counted.length ? Math.max(...counted.map(lgTotal)) : null,
+      entries: list.slice(0, 40).map((e) => ({ date: e.entry_date, activity: e.activity_type, title: e.title, speaker: e.speaker, theme: e.theme, officiant: e.officiant,
+        name_given: e.name_given, adults: lgAdults(e), children: e.att_children, total: lgTotal(e), communicants: e.communicants })) };
+  },
+  church_summary() {
+    const out = {};
+    if (peopleAccess()) { const m = S.people.filter((p) => p.stage === "member" && p.status === "Active");
+      Object.assign(out, { active_members: m.length, adults: m.filter((p) => catOf(p) === "Adult").length, children: m.filter((p) => catOf(p) === "Child").length,
+        visitors: S.people.filter((p) => p.stage === "visitor").length, people_reached: S.people.filter((p) => p.stage === "contact").length, follow_ups_due: followUpsDue().length }); }
+    if (can("assets_view")) Object.assign(out, { asset_records: S.assets.length, items_in_total: S.assets.reduce((t, x) => t + qty(x), 0), on_loan_now: S.borrowings.filter((b) => !b.returned_on).length });
+    if (can("ledger_view") && !S.ledgerUpgrade) Object.assign(out, { ledger_entries: S.ledger.length, last_entry: S.ledger[0] ? `${S.ledger[0].activity_type}, ${S.ledger[0].entry_date}` : null });
+    return out;
+  }
+};
+const AI_PROPOSE = { propose_member: "member", propose_visitor: "visitor", propose_asset: "asset", propose_ledger_entry: "ledger" };
+function aiRunTool(call, proposals) {
+  const { name, args = {} } = call;
+  if (AI_TOOLS[name]) { try { return AI_TOOLS[name](args); } catch (e) { return { error: String(e.message || e) }; } }
+  if (AI_PROPOSE[name]) {
+    let kind = AI_PROPOSE[name]; const values = { ...args };
+    if (kind === "visitor") { kind = values.kind === "contact" ? "contact" : "visitor"; delete values.kind; }
+    if (!AI_KINDS[kind].perm()) return { error: `This user isn't allowed to add ${kind === "ledger" ? "ledger entries" : kind === "asset" ? "assets" : kind + "s"}.` };
+    proposals.push({ kind, values, state: "pending" });
+    return { ok: true, note: "Shown to the user to check. Not saved until they tap Save." };
+  }
+  return { error: "Unknown tool." };
+}
+async function aiCall(contents) {
+  const { data, error } = await sb.functions.invoke("assistant", { body: { contents, context: aiContext() } });
+  if (error || data?.error) {
+    let msg = data?.error;
+    if (!msg) { try { msg = (await error.context?.json?.())?.error; } catch {} }
+    if (!msg && error?.context?.status === 404) msg = "The assistant isn't set up yet.";
+    throw new Error(msg || error?.message || "The assistant couldn't be reached.");
+  }
+  return data;
+}
+async function aiSend() {
+  const input = $("#ai-input"), text = (input?.value || "").trim(), photo = S.ai.photo;
+  if (S.ai.busy || (!text && !photo)) return;
+  if (isOffline()) return toast("The assistant needs an internet connection.");
+  const parts = [{ text: text || "Please read this photo." }];
+  if (photo) parts.push({ inline_data: { mime_type: photo.mime, data: photo.data } });
+  S.ai.msgs.push({ role: "user", text: text || "(photo)", img: photo?.url || null });
+  S.ai.contents.push({ role: "user", parts });
+  S.ai.draft = ""; S.ai.photo = null; S.ai.busy = true; renderAiChat();
+  const reply = { role: "model", text: "", proposals: [] };
+  try {
+    for (let round = 0; round < 6; round++) {
+      const data = await aiCall(aiTrim(S.ai.contents));
+      const content = data.content; S.ai.contents.push(content);
+      const calls = (content.parts || []).filter((p) => p.functionCall);
+      const said = (content.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join("").trim();
+      if (said) reply.text = reply.text ? `${reply.text}\n\n${said}` : said;
+      if (!calls.length) break;
+      S.ai.contents.push({ role: "user", parts: calls.map((p) => ({ functionResponse: { name: p.functionCall.name, ...(p.functionCall.id ? { id: p.functionCall.id } : {}),
+        response: aiRunTool(p.functionCall, reply.proposals) } })) });
+    }
+    if (!reply.text && !reply.proposals.length) reply.text = "Sorry, I couldn't work that out. Try saying it another way.";
+  } catch (err) {
+    reply.error = err.message || "Something went wrong.";
+    // drop the unanswered turn so the next message starts cleanly
+    while (S.ai.contents.length && !(S.ai.contents[S.ai.contents.length - 1].role === "user" && S.ai.contents[S.ai.contents.length - 1].parts.some((p) => p.text))) S.ai.contents.pop();
+    S.ai.contents.pop();
+  }
+  S.ai.msgs.push(reply); S.ai.busy = false; aiPersist(); renderAiChat();
+  setTimeout(() => $("#ai-input")?.focus({ preventScroll: true }), 50);
+}
+const idByName = (arr, name) => name ? (arr.find((x) => lc(x.name) === lc(name)) || arr.find((x) => lc(x.name).includes(lc(name)) || lc(name).includes(lc(x.name))))?.id || null : null;
+function aiOpenProposal(mi, pi, autoSave) {
+  const pr = S.ai.msgs[mi]?.proposals?.[pi]; if (!pr || pr.state !== "pending") return;
+  if (!AI_KINDS[pr.kind].perm()) return toast("Your access doesn't include adding this.");
+  const v = { ...pr.values };
+  S.ai.pending = { mi: Number(mi), pi: Number(pi), form: pr.kind === "asset" ? "asset" : pr.kind === "ledger" ? "ledger" : "person" };
+  if (pr.kind === "asset") assetForm({ ...v, category_id: idByName(S.categories, v.category), location_id: idByName(S.locations, v.location), ministry_id: idByName(S.ministries, v.ministry) });
+  else if (pr.kind === "ledger") {
+    const known = lgTypeNames().find((n) => lc(n) === lc(v.activity_type));
+    if (known) v.activity_type = known;
+    lgForm(null, null, v);
+    if (v.activity_type && !known) { const sel = document.getElementById("p_activity_type"); if (sel) { sel.value = "__new"; const nt = document.getElementById("p_new_type"); if (nt) nt.value = v.activity_type; syncLedgerForm(); } }
+  } else {
+    if (v.ministry) v.ministry = P.ministries.find((m) => lc(m).startsWith(lc(v.ministry).replace(/'?s? ministry$/, "").slice(0, 4))) || v.ministry;
+    personForm({ status: "Active", ...v, stage: pr.kind }, pr.kind);
+  }
+  if (autoSave) setTimeout(() => document.querySelector("#modal form[data-form]")?.requestSubmit(), 60);
+}
+document.addEventListener("form-saved", (e) => {
+  const p = S.ai.pending; if (!p || p.form !== e.detail.form) return;
+  const pr = S.ai.msgs[p.mi]?.proposals?.[p.pi]; if (pr) pr.state = "saved";
+  S.ai.pending = null; aiPersist();
+});
 
 /* ----- Leaving the app with the phone's back button ----- */
 const BACK_TRAP = matchMedia("(pointer: coarse)").matches || matchMedia("(display-mode: standalone)").matches;
@@ -6435,7 +6744,7 @@ function assetForm(a = {}) {
           <input class="form-control" id="f_name" name="name" required value="${esc(a.name)}" placeholder="e.g. Plastic chairs, or Yamaha MG16 mixer">
           <div class="invalid-feedback">Enter a name for this asset.</div></div>
         <div class="col-md-4"><label class="form-label fw-bold" for="f_qty">Quantity</label>
-          <input type="number" class="form-control" id="f_qty" name="quantity" required min="${Math.max(1, out)}" max="100000" step="1" value="${editing ? qty(a) : 1}">
+          <input type="number" class="form-control" id="f_qty" name="quantity" required min="${Math.max(1, out)}" max="100000" step="1" value="${editing ? qty(a) : Math.max(1, Number(a.quantity) || 1)}">
           <div class="invalid-feedback">${out ? `At least ${out}, the number on loan.` : "Enter a whole number, 1 or more."}</div></div>
         ${editing ? (qty(a) > 1 ? `<div class="col-12"><div class="alert alert-info small py-2 mb-0 d-flex gap-2">${ic("info")}<div>If some of these are broken, moved or given away, use <b>Split group</b> instead of lowering the number, so the history stays clear.</div></div></div>` : "") : `
         <div class="col-12" id="f_mode_wrap" hidden>
@@ -7249,6 +7558,7 @@ document.addEventListener("change", (e) => {
   const form = e.target.closest("form"); if (form) syncAccess(form, e.target);
 });
 document.addEventListener("keydown", (e) => {
+  if (e.target.id === "ai-input" && e.key === "Enter" && !e.shiftKey && !matchMedia("(pointer: coarse)").matches) { e.preventDefault(); aiSend(); return; }
   const form = e.target.closest?.("form.stepper");
   if (!form || e.key !== "Enter" || e.target.tagName === "TEXTAREA" || e.target.type === "submit" || e.target.type === "button") return;
   if (!form.querySelector(".js-final").hidden) return;
@@ -7275,6 +7585,7 @@ document.addEventListener("submit", async (e) => {
   if (errBox) errBox.hidden = true;
   try {
     const res = await FORMS[form.dataset.form](form);
+    document.dispatchEvent(new CustomEvent("form-saved", { detail: { form: form.dataset.form } }));
     if (res.reload) { await startApp(S.session); }
     else if (!res.stay) await refresh(FORM_SCOPE[form.dataset.form]);
     if (res.msg) toast(res.msg);
@@ -7299,6 +7610,7 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "pf-amin" || e.target.id === "pf-amax") { S.pf[e.target.id.slice(3)] = e.target.value.trim(); renderPeopleResults(); }
   if (e.target.id === "rv-q") { S.rv.q = e.target.value; renderReviewResults(); }
   if (e.target.id === "cl-q") { S.cl.q = e.target.value; renderCallsResults(); }
+  if (e.target.id === "ai-input") { S.ai.draft = e.target.value; e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 180) + "px"; }
   if (e.target.id === "lg-q" || e.target.id === "rlg-q") { S.lg.q = e.target.value; ledgerRerender(); }
   if (e.target.closest?.('form[data-form="ledger"]')) syncLedgerForm();
   if (e.target.id === "gp-q" || e.target.id === "gp-scope") groupPickerFilter();
@@ -7344,6 +7656,7 @@ document.addEventListener("change", (e) => {
   if (cmap[e.target.id]) { S.cl[cmap[e.target.id]] = e.target.value; renderCallsResults(); }
   if (e.target.id === "cl-kids") { S.cl.kids = e.target.checked; renderCallsResults(); }
   if (e.target.id === "p_photo" || e.target.id === "p_remove_photo") syncPhotoField(e.target.closest("form"));
+  if (e.target.id === "ai-photo") aiPickPhoto(e.target);
   const lmap = { "lg-type": "type", "lg-year": "year", "lg-month": "month", "rlg-type": "type", "rlg-year": "year", "rlg-month": "month" };
   if (lmap[e.target.id]) { S.lg[lmap[e.target.id]] = e.target.value; ledgerRerender(); }
   if (e.target.closest?.('form[data-form="ledger"]')) syncLedgerForm();
