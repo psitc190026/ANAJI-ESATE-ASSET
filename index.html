@@ -1356,7 +1356,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v26";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v27";   // keep in step with VERSION in sw.js
 let refreshing = false;
 async function refreshApp() {
   if (refreshing) return;
@@ -5898,7 +5898,7 @@ function renderAiChat() {
   const el = $("#ai-chat"); if (!el) return;
   const st = S.ai.status;
   const setup = st && !st.ready ? `<div class="alert alert-warning small d-flex gap-2">${ic("info")}<div>${isAdmin()
-    ? `The assistant isn't set up yet. In Supabase, add the <b>assistant</b> Edge Function and the <b>GEMINI_API_KEY</b> secret (see “Setting up the assistant” in the README).`
+    ? `The assistant isn't set up yet. In Supabase, add the <b>assistant</b> Edge Function and a free <b>MISTRAL_API_KEY</b> secret (see “Setting up the assistant” in the README).`
     : "The assistant isn't set up yet. Ask an admin to switch it on."}</div></div>` : "";
   const sugg = AI_SUGGEST();
   el.innerHTML = setup + (S.ai.msgs.length ? S.ai.msgs.map((m, mi) => m.role === "user"
@@ -5923,7 +5923,7 @@ function renderAiComposer() {
       <label class="btn btn-icon btn-outline-secondary flex-none" title="Attach a photo" aria-label="Attach a photo">${ic("image")}<input type="file" id="ai-photo" accept="image/*" hidden></label>
       <textarea id="ai-input" class="form-control" rows="1" placeholder="Ask, or describe what to add…" aria-label="Message to the assistant" ${S.ai.busy ? "disabled" : ""}>${esc(S.ai.draft)}</textarea>
       <button class="btn btn-icon btn-primary flex-none" data-action="ai-send" aria-label="Send" ${S.ai.busy ? "disabled" : ""}>${ic("send")}</button></div>
-    <div class="small text-body-secondary mt-1">Uses Google Gemini. Check what it fills in before saving.</div>`;
+    <div class="small text-body-secondary mt-1">${S.ai.status?.provider ? `Uses ${({ gemini: "Google Gemini", mistral: "Mistral AI", groq: "Groq" })[S.ai.status.provider] || "AI"}. ` : ""}Check what it fills in before saving.</div>`;
 }
 async function aiPickPhoto(input) {
   const f = input.files?.[0]; if (!f) return;

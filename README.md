@@ -555,15 +555,21 @@ and change it first). It can only see and add what that person's access allows. 
 anything important. The conversation is kept on that device until you tap **New chat**.
 
 ### Setting up the assistant (admin, once)
-1. Go to https://aistudio.google.com, sign in with a Google account and click **Get API key → Create API key**. Copy it.
-2. **Important for members' privacy:** on Google's free tier, Google may use what you send to improve its products and
-   staff may read it. Turn on billing for the key's Google Cloud project (Google AI Studio → your key → **Set up billing**)
-   so that it counts as a paid service and your data is not used that way. Light church use usually stays within a few dollars a month or less.
+The assistant works with any one of three AI services. **Mistral is free, needs no card and can read photos**, so start there.
+
+1. **Get a free key** (pick one):
+   - **Mistral** (recommended): go to https://console.mistral.ai, sign up, verify your phone number, choose the free plan,
+     then **API Keys → Create new key**. Copy it.
+   - **Groq**: https://console.groq.com → **API Keys → Create API Key**. Free and very fast, but it can't read photos.
+   - **Google Gemini**: https://aistudio.google.com → **Get API key**. If the project shows **Restricted**, Google requires billing.
+2. **Privacy:** free plans may let the company use what you send to improve its AI. Members' names, birthdays and phone numbers
+   go to the service when you ask about them. In the service's settings, switch off any option that shares your data for
+   training, or use a paid plan if your assembly prefers.
 3. Supabase → **Edge Functions → Deploy a new function → Via editor**. Name it exactly **assistant**, paste
-   `for-supabase/assistant-index.ts`, and **Deploy** (leave "Verify JWT" on).
-4. Supabase → **Edge Functions → Secrets**: add `GEMINI_API_KEY` = the key from step 1.
-   Optional: `GEMINI_MODEL` (default `gemini-3.5-flash`); change it if Google says that model isn't available to you.
-5. In the app, tap **Refresh**, open **Assistant** and ask something.
+   `for-supabase/assistant-index.ts`, and **Deploy** (leave "Verify JWT" on). If it already exists, open it → **Code**, paste, **Deploy**.
+4. Supabase → **Edge Functions → Secrets**: add **one** of `MISTRAL_API_KEY`, `GROQ_API_KEY` or `GEMINI_API_KEY` with your key.
+   Optional: `AI_MODEL` to use a different model of that service.
+5. In the app, tap **Refresh**, open **Assistant** and ask something, e.g. "How many members do we have?"
 
 ## Refreshing the app
 Tap the **refresh** button (two curved arrows) at the top of the screen on a phone, or next to your name at the bottom of the menu on a computer. It:
