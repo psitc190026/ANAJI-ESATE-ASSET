@@ -1382,7 +1382,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v29";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v30";   // keep in step with VERSION in sw.js
 let refreshing = false;
 async function refreshApp() {
   if (refreshing) return;
@@ -3389,7 +3389,8 @@ const P = {
   memberTypes: ["Member", "New Convert", "New Member", "Officer", "Minister", "Minister's Wife"],
   occupations: ["Student", "Teacher", "Doctor", "Nurse", "Engineer", "Accountant", "Police Officer", "Fire Fighter", "Chef", "Waiter / Waitress",
     "Farmer", "Carpenter", "Electrician", "Librarian", "Retail Salesperson", "Cashier", "Receptionist", "Janitor / Cleaner", "Driver", "Mechanic",
-    "Trader", "Self-employed", "Civil servant", "Retired", "Unemployed"],
+    "Trader", "Self-employed", "Civil servant", "Retired", "Unemployed", "Banker", "Business owner", "Hairdresser / Barber", "Tailor / Seamstress",
+    "Mason", "Plumber", "Welder", "Pharmacist", "Lawyer", "Lecturer", "IT professional", "Soldier", "Fisherman / Fishmonger", "Caterer", "Security officer"],
   education: ["Basic", "Secondary", "Vocational / Technical", "Professional certificate", "Diploma", "Bachelor or equivalent", "Master or equivalent", "Doctorate or equivalent", "None"],
   ministries: ["Children's Ministry", "Youth Ministry", "Women's Ministry", "Men's Ministry"],
   status: ["Active", "Inactive", "Not confirmed", "Moved away", "Transferred", "Deceased"],
@@ -3478,6 +3479,18 @@ const sel = (name, label, arr, value, { col = "col-sm-6", req = false, blank = "
   `<div class="${col} ${wrap}"><label class="form-label" for="p_${name}">${label}${req ? " *" : ""}</label>
     <select class="form-select" id="p_${name}" name="${name}" ${req ? "required" : ""}><option value="">${blank}</option>
       ${arr.map((v) => `<option ${v === value ? "selected" : ""}>${esc(v)}</option>`).join("")}${value && !arr.includes(value) ? `<option selected>${esc(value)}</option>` : ""}</select></div>`;
+// Occupation: a dropdown like Level of education, A–Z, with "Other" to type anything not listed
+function occupationField(value) {
+  const list = [...P.occupations].sort((a, b) => a.localeCompare(b));
+  const known = value ? list.find((o) => o.toLowerCase() === String(value).trim().toLowerCase()) : "";
+  const other = !!value && !known;
+  return `<div class="col-sm-6"><label class="form-label" for="p_occupation">Occupation</label>
+    <select class="form-select" id="p_occupation" name="occupation"><option value="">— Choose —</option>
+      ${list.map((o) => `<option ${o === known ? "selected" : ""}>${esc(o)}</option>`).join("")}
+      <option value="__other" ${other ? "selected" : ""}>Other (type it)</option></select>
+    <div class="occ-other mt-2" ${other ? "" : "hidden"}><label class="visually-hidden" for="p_occupation_other">Occupation not in the list</label>
+      <input class="form-control" id="p_occupation_other" name="occupation_other" maxlength="80" placeholder="Type the occupation" value="${other ? esc(value) : ""}"></div></div>`;
+}
 const choice = (name, label, arr, value, { col = "col-sm-6", req = false, wrap = "" } = {}) =>
   `<div class="${col} ${wrap}"><span class="form-label d-block">${label}${req ? " *" : ""}</span>
     <div class="btn-group seg" role="radiogroup" aria-label="${esc(label)}">${arr.map((v, i) => `
@@ -3602,7 +3615,7 @@ function personForm(p = {}, stage = p.stage || "member") {
         ${ynField("communicant", "Communicant?", p.communicant)}
         <div class="col-12 form-text mt-0">If someone can't remember an exact date, use an estimate (for example 1 January of the year).</div>` },
       { id: "work", title: "Work & notes", icon: "briefcase", body: `
-        ${fld("occupation", "Occupation", p.occupation, { list: "dl-occ" })}${datalist("dl-occ", P.occupations)}
+        ${occupationField(p.occupation)}
         ${sel("education", "Level of education", P.education, p.education)}
         ${fld("school_or_work", "Name of school / organisation", p.school_or_work)}${fld("school_location", "Location of school / place of work", p.school_location)}
         ${fld("course", "Course / programme (higher institutions)", p.course, { col: "col-12", wrap: "student-only" })}
@@ -3690,7 +3703,9 @@ function syncPersonForm() {
   show(".ded-only", v("dedicated") === "Yes");
   show(".hs-only", v("holy_spirit_baptism") === "Yes");
   show(".wb-only", v("water_baptism") === "Yes");
-  show(".student-only", /student/i.test(v("occupation")) || /bachelor|master|doctor|diploma/i.test(v("education")));
+  const occOther = v("occupation") === "__other";
+  show(".occ-other", occOther);
+  show(".student-only", /student/i.test(occOther ? v("occupation_other") : v("occupation")) || /bachelor|master|doctor|diploma/i.test(v("education")));
   const hint = $("#p_min_hint");
   if (hint) {
     const sug = suggestMinistry({ category: v("category"), gender: v("gender"), date_of_birth: v("date_of_birth") });
@@ -3720,7 +3735,7 @@ function readPerson(form, stage) {
     water_baptism: wb, water_baptism_date: wb ? d("water_baptism_date") : null,
     baptism_place: wb ? t("baptism_place") : null, baptism_minister: wb ? t("baptism_minister") : null, baptism_minister_church: wb ? t("baptism_minister_church") : null,
     conversion_date: d("conversion_date"), joined_date: d("joined_date"), communicant: readYn(fd, "communicant"),
-    occupation: t("occupation"), education: t("education"), school_or_work: t("school_or_work"), school_location: t("school_location"), course: t("course")
+    occupation: form.elements.occupation?.value === "__other" ? t("occupation_other") : t("occupation"), education: t("education"), school_or_work: t("school_or_work"), school_location: t("school_location"), course: t("course")
   });
   if (rec.date_of_birth && rec.date_of_birth > today()) throw new Error("The date of birth is in the future.");
   return rec;
