@@ -334,6 +334,9 @@ body:not(.perm-ledger) .needs-ledger { display: none !important; }
 .rv-row { display: flex; gap: .85rem; align-items: center; padding-top: .8rem; padding-bottom: .8rem; }
 .rv-row.is-done { background: color-mix(in srgb, var(--bs-success) 5%, var(--bs-body-bg)); }
 .rv-confirm { min-width: 7.5rem; font-weight: 700; }
+.rv-open { display: flex; align-items: center; gap: .75rem; flex: 1 1 auto; min-width: 0; background: none; border: 0; padding: .25rem; margin: -.25rem; text-align: left; color: inherit; border-radius: .5rem; }
+.rv-open:hover .rv-name, .rv-open:focus-visible .rv-name { color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px; }
+.rv-open:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
 .rv-unconf { max-height: 55vh; overflow-y: auto; }
 @media (max-width: 575.98px) {
   .rv-row { flex-wrap: wrap; } .rv-row > .d-flex:last-child, .rv-row > .rv-done { width: 100%; justify-content: flex-end; text-align: right; }
@@ -1382,7 +1385,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v30";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v31";   // keep in step with VERSION in sw.js
 let refreshing = false;
 async function refreshApp() {
   if (refreshing) return;
@@ -5123,8 +5126,9 @@ function renderReviewResults() {
           <div class="dropdown"><button class="btn btn-outline-secondary btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More for ${esc(pShort(p))}">${ic("ellipsis")}</button>
             <ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item" data-action="rv-excuse" data-id="${p.id}">${ic("clipboard-check")}Excused (sick, travelling…)</button></li>
             <li><button class="dropdown-item" data-action="open-person" data-id="${p.id}">${ic("user-round")}Open their details</button></li></ul></div></div>`;
-    return `<div class="list-group-item rv-row ${c ? "is-done" : ""}">${avatar(p)}
-      <div class="flex-grow-1 min-w-0"><div class="fw-bold text-truncate">${esc(pName(p, true))} ${p.status !== "Active" ? pStatus(p) : ""}</div><div class="small text-body-secondary">${sub}</div></div>${right}</div>`;
+    return `<div class="list-group-item rv-row ${c ? "is-done" : ""}">
+      <button type="button" class="rv-open" data-action="open-person" data-id="${p.id}" aria-label="Open ${esc(pName(p, true))}'s details">${avatar(p)}
+        <span class="flex-grow-1 min-w-0"><span class="d-block fw-bold text-truncate rv-name">${esc(pName(p, true))} ${p.status !== "Active" ? pStatus(p) : ""}</span><span class="d-block small text-body-secondary">${sub}</span></span></button>${right}</div>`;
   };
   el.innerHTML = `<ul class="nav nav-pills mb-3 gap-1 ${q ? "opacity-50" : ""}">${tabs.map(([k, label, n]) => `<li class="nav-item"><button class="nav-link ${S.rv.tab === k ? "active" : ""}" data-action="rv-tab" data-tab="${k}">${label}
       <span class="badge rounded-pill ${S.rv.tab === k ? "bg-white text-dark" : "text-bg-primary"}">${n}</span></button></li>`).join("")}</ul>
