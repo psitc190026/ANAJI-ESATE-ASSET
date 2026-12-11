@@ -165,7 +165,7 @@ body { background: var(--page-bg); }
   .sidebar .offcanvas-body { flex-direction: column; height: 100%; padding: 1.5rem 1rem !important; }
 }
 main { min-width: 0; flex: 1; }
-.page { max-width: 1240px; padding: 1.75rem clamp(1rem, 3vw, 2.25rem) 3rem; }
+.page { max-width: var(--page-max, 1240px); margin-inline: auto; padding: 1.75rem clamp(1rem, 3vw, 2.25rem) 3rem; }
 .page-title { font-size: 1.6rem; font-weight: 700; margin: 0; }
 .page-actions .btn { min-height: 2.5rem; }
 
@@ -298,10 +298,10 @@ body:not(.perm-ledger) .needs-ledger { display: none !important; }
   .steps .t { display: none; } .step-mobile { display: flex; } .step-title { display: none; }
   .step-foot .btn { flex: 1 1 auto; } .step-foot .ms-auto { display: none; }
 }
-.filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .5rem; margin-top: .6rem; }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: .5rem; margin-top: .6rem; }
 .filter-grid .span-2 { grid-column: span 2; }
 @media (max-width: 575.98px) { .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-#rep-filters .filter-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .75rem; margin-top: 0; }
+#rep-filters .filter-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: .75rem; margin-top: 0; }
 @media (max-width: 575.98px) { #rep-filters .filter-grid { grid-template-columns: 1fr 1fr; } }
 .hbar-fill.warn { background: #e0a400; }
 .fbar { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin-top: .75rem; padding-top: .75rem; border-top: 1px dashed var(--bs-border-color); }
@@ -452,7 +452,7 @@ body:not(.perm-ledger) .needs-ledger { display: none !important; }
 .report-table td.long { white-space: normal; min-width: 16rem; }
 .perm-chips .badge { font-weight: 600; }
 
-.net-wrap { max-width: 1240px; padding: 1rem clamp(1rem, 3vw, 2.25rem) 0; }
+.net-wrap { max-width: var(--page-max, 1240px); margin-inline: auto; padding: 1rem clamp(1rem, 3vw, 2.25rem) 0; }
 .net-wrap .alert .ic { margin-top: .15rem; }
 /* ---------- Phones ---------- */
 .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; display: flex; background: var(--bs-body-bg);
@@ -618,6 +618,30 @@ body:not(.perm-ledger) .needs-ledger { display: none !important; }
 .lg-att-cell.sum { background: var(--bs-tertiary-bg); } .lg-att-cell.total { background: var(--bs-primary-bg-subtle); border-color: var(--bs-primary-border-subtle); }
 #p_att_total[readonly] { background: var(--bs-tertiary-bg); font-weight: 700; }
 
+
+/* ---------- Large screens: use the width, keep lines readable, scale up on very big monitors ---------- */
+@media (min-width: 1600px) {
+  :root { --page-max: 1480px; }
+  .sidebar-wrap { width: 290px; }
+  .modal-lg, .modal-xl { --bs-modal-width: 960px; }
+}
+@media (min-width: 1920px) {
+  :root { --page-max: 1640px; }
+  /* analytics: three charts across instead of two */
+  .row > .col-lg-6:has(> .an-card) { width: 33.3333%; }
+}
+@media (min-width: 2200px) {
+  html { font-size: 17.5px; }
+  :root { --page-max: 1840px; }
+  .sidebar-wrap { width: 320px; }
+  .modal-lg, .modal-xl { --bs-modal-width: 1080px; }
+  .modal-dialog:not(.modal-lg):not(.modal-xl):not(.modal-sm) { --bs-modal-width: 620px; }
+}
+@media (min-width: 3000px) {
+  html { font-size: 20px; }
+  :root { --page-max: 2100px; }
+  .sidebar-wrap { width: 360px; }
+}
 /* ---------- Polish borrowed from shadcn/ui, kept in the church blue ---------- */
 :root, [data-bs-theme="light"] { --bs-border-color: #E3E8EF; --bs-border-color-translucent: rgba(15, 23, 42, .08); }
 body { -webkit-font-smoothing: antialiased; letter-spacing: -.003em; }
@@ -633,6 +657,8 @@ h1, h2, h3, .page-title, .h4, .h5 { letter-spacing: -.015em; }
 .table-hover > tbody > tr:hover > * { --bs-table-hover-bg: color-mix(in srgb, var(--brand-tint) 55%, transparent); }
 /* Badges: small, squarer, softer */
 .badge { font-weight: 600; border-radius: .375rem; padding: .3em .55em; }
+.badge { max-width: 100%; }
+.perm-chips .badge { white-space: normal; text-align: left; line-height: 1.3; }
 .badge.rounded-pill { border-radius: 999px; }
 /* Filters: dashed while unused, solid blue once something is chosen */
 .filter-grid .form-select { border-style: dashed; }
@@ -1356,7 +1382,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v27";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v28";   // keep in step with VERSION in sw.js
 let refreshing = false;
 async function refreshApp() {
   if (refreshing) return;
