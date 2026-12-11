@@ -1344,7 +1344,7 @@ const ACTION_PERMS = {
   "add-asset": ["assets"], "edit-asset": ["assets", "dispose"], "split-asset": ["assets"], "delete-asset": ["delete"], "lbl-tags": ["assets"],
   "lend": ["loans"], "quick-return": ["loans"], "return-loan": ["loans"],
   "log-service": ["maintenance"], "add-plan": ["maintenance"], "edit-plan": ["maintenance"], "toggle-plan": ["maintenance"], "delete-plan": ["maintenance"], "delete-service": ["maintenance"],
-  "open-import": ["import"], "print-labels": ["labels"], "delete-item": ["lists"],
+  "open-import": ["import"], "print-labels": ["labels"], "delete-item": ["lists"], "list-edit": ["lists"],
   "export-xlsx": ["reports"], "export-pdf": ["reports"], "report-cols": ["reports"], "export-activity": ["activity"],
   "add-member": ["members_edit", "members_add"], "import-people": ["members_edit"], "run-people-import": ["members_edit"], "make-member": ["members_edit"],
   "add-visitor": ["outreach", "members_edit", "outreach_add"], "add-contact": ["outreach", "members_edit", "outreach_add"], "add-outreach": ["outreach", "members_edit"],
@@ -1355,7 +1355,7 @@ const ACTION_PERMS = {
   "call-log": ["calls", "members_edit"], "p-message": ["messages"], "msg-group": ["messages"], "msg-new": ["messages"], "rv-message": ["messages"], "cl-message": ["messages"], "bday-sms": ["messages"], "group-new": ["groups", "members_edit"], "group-edit": ["groups", "members_edit"], "group-add": ["groups", "members_edit"], "group-remove": ["groups", "members_edit"], "group-delete": ["groups", "members_edit"],
   "lg-new": ["ledger"], "lg-edit": ["ledger"], "lg-delete": ["ledger"], "lg-types": ["ledger"]
 };
-const OFFLINE_FORMS = new Set(["asset", "loan", "return", "service", "find-tag", "person", "followup", "visit", "outreach"]);
+const OFFLINE_FORMS = new Set(["list-rename", "asset", "loan", "return", "service", "find-tag", "person", "followup", "visit", "outreach"]);
 const ONLINE_ACTIONS = new Set(["lbl-tags", "push-on", "push-off", "push-test", "reminders-now", "split-asset", "delete-asset", "delete-service", "delete-item", "open-import", "run-import", "invite-user",
   "share-invite", "edit-user", "set-password", "toggle-user", "remove-user", "add-plan", "edit-plan", "toggle-plan", "delete-plan", "export-activity", "more-activity",
   "import-people", "run-people-import", "delete-person", "delete-outreach", "clear-data", "rv-undo", "rv-close", "rv-inactive", "rv-inactive-all", "group-delete", "group-new", "group-edit"]);
@@ -1385,7 +1385,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v31";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v32";   // keep in step with VERSION in sw.js
 let refreshing = false;
 async function refreshApp() {
   if (refreshing) return;
@@ -2243,6 +2243,7 @@ async function exportPdf(btn) {
 }
 
 /* ----- Lists ----- */
+const listUse = (table, id) => S.assets.filter((a) => a[{ categories: "category_id", locations: "location_id", ministries: "ministry_id" }[table]] === id).length;
 function viewLists() {
   const block = (table, title, icon, list) => `
     <div class="col-md-6 col-xl-4"><div class="card h-100">
@@ -2253,8 +2254,14 @@ function viewLists() {
           <button class="btn btn-primary btn-icon" style="height:auto;width:2.75rem" type="submit" aria-label="Add ${title.toLowerCase()}" title="Add">${ic("plus")}</button>
         </form>
       </div>
-      <ul class="list-group list-group-flush">${list.map((x) => `<li class="list-group-item d-flex justify-content-between align-items-center gap-2">
-        <span>${esc(x.name)}</span>
+      <ul class="list-group list-group-flush">${list.map((x) => S.listEdit?.table === table && S.listEdit.id === x.id
+        ? `<li class="list-group-item"><form class="d-flex gap-2 align-items-center" data-form="list-rename" data-table="${table}" data-id="${x.id}">
+            <input class="form-control form-control-sm" name="name" required maxlength="80" value="${esc(x.name)}" aria-label="New name for ${esc(x.name)}" autofocus>
+            <button class="btn btn-sm btn-primary btn-icon" type="submit" aria-label="Save" title="Save">${ic("check")}</button>
+            <button class="btn btn-sm btn-outline-secondary btn-icon" type="button" data-action="list-edit-cancel" aria-label="Cancel" title="Cancel">${ic("x")}</button></form></li>`
+        : `<li class="list-group-item d-flex align-items-center gap-2">
+        <span class="me-auto">${esc(x.name)} <span class="small text-body-secondary">${listUse(table, x.id) ? `· ${plural(listUse(table, x.id), "item")}` : ""}</span></span>
+        <button class="btn btn-sm btn-outline-primary btn-icon needs-lists" data-action="list-edit" data-table="${table}" data-id="${x.id}" aria-label="Rename ${esc(x.name)}" title="Rename">${ic("pencil")}</button>
         <button class="btn btn-sm btn-outline-danger btn-icon needs-lists" data-action="delete-item" data-table="${table}" data-id="${x.id}" aria-label="Remove ${esc(x.name)}" title="Remove">${ic("trash-2")}</button></li>`).join("")
         || '<li class="list-group-item text-body-secondary">None yet</li>'}</ul>
     </div></div>`;
@@ -4537,6 +4544,8 @@ async function peopleAction(action, el, id) {
     case "groups-manage": closeModal(); S.view = "groups"; render(); window.scrollTo(0, 0); return true;
     case "group-new": groupForm(); return true;
     case "lg-new": lgForm(); return true;
+    case "list-edit": S.listEdit = { table: el.dataset.table, id: Number(id) }; render(); setTimeout(() => { const i = document.querySelector('form[data-form="list-rename"] input'); i?.focus(); i?.select(); }, 30); return true;
+    case "list-edit-cancel": S.listEdit = null; render(); return true;
     case "an-xlsx": exportAnalyticsXlsx(el); return true;
     case "an-pdf": exportAnalyticsPdf(el); return true;
     case "an-print": window.print(); return true;
@@ -7675,6 +7684,19 @@ const FORMS = {
     const { error } = await sb.from("maintenance_plans").insert(rec); if (error) throw error;
     S.maintTab = "plans";
     return { msg: `Schedule created: ${rec.task}, ${everyText(rec)}` };
+  },
+  async "list-rename"(form) {
+    const table = form.dataset.table, id = Number(form.dataset.id), name = textOrNull(new FormData(form).get("name"));
+    const arr = { categories: S.categories, locations: S.locations, ministries: S.ministries }[table] || [];
+    const x = arr.find((r) => r.id === id); if (!x) return {};
+    if (!name) throw new Error("Type a name.");
+    if (name === x.name) { S.listEdit = null; render(); return { stay: true, after: () => {} }; }
+    if (arr.some((r) => r.id !== id && r.name.toLowerCase() === name.toLowerCase())) throw new Error(`There is already one called “${name}”.`);
+    const old = x.name;
+    const r = await save({ kind: "update", table, id, rec: { name }, label: `Renamed “${old}” to “${name}”` }, () => (x.name = name));
+    if (!r.queued) x.name = name;
+    S.listEdit = null;
+    return { msg: r.queued ? QUEUED_MSG : `Renamed to “${name}”. Items using it show the new name.` };
   },
   async list(form) {
     const name = textOrNull(new FormData(form).get("name")); if (!name) return {};
