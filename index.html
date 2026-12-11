@@ -1382,7 +1382,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v28";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v29";   // keep in step with VERSION in sw.js
 let refreshing = false;
 async function refreshApp() {
   if (refreshing) return;
@@ -1659,6 +1659,7 @@ function render() {
   if (S.view === "calls") renderCallsResults();
   if (S.view === "ledger") renderLedgerResults();
   if (S.view === "assistant") renderAiChat();
+  if (S.view === "analytics") addAnalyticsExport();
   if (S.view === "reports" && S.report === "ledger") filterBar("rep-lg-fbar", "ledger", ledgerChips());
   enhancePasswords($("#view"));
   if (S.view === "messages") renderMessagesExtras();
@@ -2114,7 +2115,7 @@ function exportXlsx() {
 }
 
 /* ----- Designed PDF reports (jsPDF + AutoTable, loaded when first needed) ----- */
-const PDF_MAP = { "ɛ": "e", "Ɛ": "E", "ɔ": "o", "Ɔ": "O", "→": "->", "₵": "C", " ": " ", " ": " ", " ": " " };
+const PDF_MAP = { "ɛ": "e", "Ɛ": "E", "ɔ": "o", "Ɔ": "O", "→": "->", "▲": "up", "▼": "down", "₵": "C", " ": " ", " ": " ", " ": " " };
 const WINANSI = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
 const pdfText = (v) => String(v ?? "").normalize("NFC").replace(/[^\x20-\x7e\xa0-\xff]/g, (ch) =>
   PDF_MAP[ch] ?? (WINANSI.includes(ch) ? ch : ch.normalize("NFD").replace(/[^\x20-\x7e\xa0-\xff]/g, "") || "?"));
@@ -4518,6 +4519,9 @@ async function peopleAction(action, el, id) {
     case "groups-manage": closeModal(); S.view = "groups"; render(); window.scrollTo(0, 0); return true;
     case "group-new": groupForm(); return true;
     case "lg-new": lgForm(); return true;
+    case "an-xlsx": exportAnalyticsXlsx(el); return true;
+    case "an-pdf": exportAnalyticsPdf(el); return true;
+    case "an-print": window.print(); return true;
     case "ai-send": aiSend(); return true;
     case "ai-suggest": { const t = $("#ai-input"); if (t) { t.value = el.dataset.text; S.ai.draft = el.dataset.text; t.focus(); } return true; }
     case "ai-clear": aiClear(); return true;
@@ -5692,7 +5696,7 @@ function viewLedgerDashboard() {
 function viewLedgerAnalytics() {
   const years = lgYears(); if (!years.includes(S.anYear)) S.anYear = years[0];
   const y = S.anYear, list = S.ledger.filter((e) => e.entry_date.startsWith(y));
-  const head = pageHead("Analytics", `Church ledger, ${y}`, `<label class="d-flex align-items-center gap-2 small">Year
+  const head = pageHead("Ledger analytics", `Services and attendance, ${y}`, `<label class="d-flex align-items-center gap-2 small">Year
     <select class="form-select" id="an-year" style="width:auto">${years.map((v) => `<option ${v === y ? "selected" : ""}>${v}</option>`).join("")}</select></label>`);
   if (S.ledgerUpgrade) return head + (isAdmin() ? ledgerUpgradeNote() : "");
   if (!list.length) return head + `<div class="card">${emptyState("chart-pie", `Nothing recorded in ${y} yet.`)}</div>`;
@@ -6105,6 +6109,145 @@ document.addEventListener("form-saved", (e) => {
   const pr = S.ai.msgs[p.mi]?.proposals?.[p.pi]; if (pr) pr.state = "saved";
   S.ai.pending = null; aiPersist();
 });
+
+
+/* ----- Export analytics: the numbers behind every chart, as Excel or a designed PDF ----- */
+function addAnalyticsExport() {
+  const bar = $("#view .page-actions"); if (!bar || bar.querySelector(".an-export") || !$("#view .an-card, #view .an-tile")) return;
+  bar.insertAdjacentHTML("beforeend", `<div class="dropdown an-export">
+    <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">${ic("download")}Export</button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li><button class="dropdown-item" data-action="an-pdf">${ic("file-text")}PDF report</button></li>
+      <li><button class="dropdown-item" data-action="an-xlsx">${ic("file-spreadsheet")}Excel (numbers)</button></li>
+      <li><hr class="dropdown-divider"></li>
+      <li><button class="dropdown-item" data-action="an-print">${ic("printer")}Print the charts</button></li></ul></div>`);
+  const t = $("#view .page-title")?.textContent || "Analytics", yr = $("#an-year")?.value || "";
+  $("#view").insertAdjacentHTML("afterbegin", `<div class="print-head"><img src="logo.png" alt=""><div>
+    <div class="fw-bold fs-5">${esc(CFG.CHURCH_NAME)}, ${esc(CFG.BRANCH_NAME)}</div><div class="fw-bold">${esc(t)}${yr ? ` ${esc(yr)}` : ""}</div>
+    <div class="small text-body-secondary">Printed ${new Date().toLocaleString()}</div></div></div>`);
+}
+const anNum = (t) => { const v = String(t).trim().replace(/,/g, ""); return /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : String(t).trim(); };
+// Read what is on the analytics page: the summary tiles and, for every chart, its numbers.
+function anCollect() {
+  const view = $("#view"), txt = (el) => (el?.textContent || "").replace(/\s+/g, " ").trim();
+  const title = txt(view.querySelector(".page-title")), sub = txt(view.querySelector(".page-title")?.nextElementSibling);
+  const year = $("#an-year")?.value || "";
+  const tiles = [...view.querySelectorAll(".an-tile .card-body")].map((b) => {
+    const smalls = b.querySelectorAll(":scope > .small");
+    return [txt(smalls[0]), txt(b.querySelector(".an-value")), txt(smalls[1])];
+  });
+  const sections = [...view.querySelectorAll(".an-card .card-body")].map((b) => {
+    const name = txt(b.querySelector("h2")), note = txt(b.querySelector("h2 + .small"));
+    const table = b.querySelector("table");
+    if (table) return { name, note, head: [...table.querySelectorAll("thead th")].map(txt),
+      rows: [...table.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((td) => anNum(txt(td)))) };
+    const bars = [...b.querySelectorAll(".hbar")];
+    if (bars.length) {
+      const rows = bars.map((h) => { const [v, p] = txt(h.querySelector(".hbar-val")).split(" · ");
+        return [txt(h.querySelector(".hbar-label")), anNum(v), p ? anNum(p.replace("%", "")) : ""]; });
+      const hasPct = rows.some((r) => r[2] !== "");
+      return { name, note, head: hasPct ? ["", "Number", "%"] : ["", "Number"], rows: hasPct ? rows : rows.map((r) => r.slice(0, 2)), bars: true };
+    }
+    const meters = [...b.querySelectorAll(".meter-row")];
+    if (meters.length) return { name, note, head: ["", "%", "Number", "Out of"], bars: true, pctBars: true,
+      rows: meters.map((m) => { const lab = txt(m.querySelector("span")), mm = (m.dataset.tip || "").match(/(\d+) of (\d+)\s*$/) || [];
+        const n = Number(mm[1] || 0), d = Number(mm[2] || 0); return [lab, d ? Math.round((n / d) * 100) : 0, n, d]; }) };
+    const lines = (b.innerText || "").split("\n").map((l) => l.trim()).filter(Boolean).slice(name ? 1 : 0).filter((l) => l !== note && !/^Show the numbers$/i.test(l));
+    return { name, note, head: [""], rows: lines.map((l) => [l]) };
+  }).filter((x) => x.rows.length);
+  return { title, sub, year, tiles, sections };
+}
+const anFile = (ext) => `${CFG.BRANCH_NAME} ${$("#view .page-title")?.textContent || "Analytics"} ${$("#an-year")?.value || today().slice(0, 4)}`.replace(/[\\/:*?"<>|]+/g, "").trim() + "." + ext;
+async function exportAnalyticsXlsx(btn) {
+  const d = anCollect(); if (!d.tiles.length && !d.sections.length) return toast("There is nothing to export yet.");
+  try {
+    const wb = XLSX.utils.book_new(), used = new Set();
+    const sheetName = (n) => { let base = (n || "Sheet").replace(/[\[\]:*?\/\\]/g, "").slice(0, 28) || "Sheet", name = base, i = 2; while (used.has(name.toLowerCase())) name = `${base.slice(0, 26)} ${i++}`; used.add(name.toLowerCase()); return name; };
+    const summary = [[`${CFG.CHURCH_NAME}, ${CFG.BRANCH_NAME}`], [`${d.title}${d.year ? `, ${d.year}` : ""}`], [`Exported ${new Date().toLocaleString()}`], [],
+      ["Measure", "Value", "Note"], ...d.tiles.map(([l, v, n]) => [l, anNum(v), n])];
+    if (d.sections.length) summary.push([], ["Charts in this file"], ...d.sections.map((x) => [x.name, "", x.note]));
+    const ws0 = XLSX.utils.aoa_to_sheet(summary); ws0["!cols"] = [{ wch: 34 }, { wch: 16 }, { wch: 44 }];
+    XLSX.utils.book_append_sheet(wb, ws0, sheetName("Summary"));
+    for (const x of d.sections) {
+      const head = x.head.map((h, i) => h || (i === 0 ? "Item" : ""));
+      const ws = XLSX.utils.aoa_to_sheet([[x.name], ...(x.note ? [[x.note]] : []), [], head, ...x.rows]);
+      ws["!cols"] = head.map((_, i) => ({ wch: i === 0 ? 30 : 14 }));
+      XLSX.utils.book_append_sheet(wb, ws, sheetName(x.name));
+    }
+    XLSX.writeFile(wb, anFile("xlsx"));
+    toast("Excel file downloaded");
+  } catch (err) { toast(friendlyError(err)); }
+}
+async function exportAnalyticsPdf(btn) {
+  const d = anCollect(); if (!d.tiles.length && !d.sections.length) return toast("There is nothing to export yet.");
+  const toggle = btn.closest(".dropdown")?.querySelector(".dropdown-toggle"), label = toggle?.innerHTML;
+  if (toggle) { toggle.disabled = true; toggle.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Making PDF`; }
+  try {
+    await loadScript(LIBS.jspdf); await loadScript(LIBS.autotable);
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14;
+    const BLUE = [12, 74, 154], NAVY = [10, 44, 92], YELLOW = [242, 183, 5], RED = [204, 31, 47], GREY = [96, 108, 122], INK = [30, 36, 44], TINT = [234, 241, 251];
+    const T = pdfText, logo = await logoData(), who = S.me?.full_name || S.me?.email || "";
+    const stamp = new Date().toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+    const font = (size, style = "normal", color = INK) => { doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(...color); };
+    let y = M;
+    if (logo) doc.addImage(logo, "JPEG", M, y - 1, 19, 19);
+    const tx = logo ? M + 23 : M;
+    font(13.5, "bold", NAVY); doc.text(T(CFG.CHURCH_NAME), tx, y + 5.5);
+    font(9.5, "normal", GREY); doc.text(T(CFG.BRANCH_NAME), tx, y + 11);
+    font(16, "bold", BLUE); doc.text(T(`${d.title}${d.year ? ` ${d.year}` : ""}`), W - M, y + 5.5, { align: "right" });
+    font(8.5, "normal", GREY); doc.text(T(`Generated ${stamp}`), W - M, y + 11, { align: "right" });
+    if (who) doc.text(T(`by ${who}`), W - M, y + 15.5, { align: "right" });
+    y += 21; const w = W - 2 * M;
+    doc.setFillColor(...BLUE); doc.rect(M, y, w - 34, 1.1, "F"); doc.setFillColor(...YELLOW); doc.rect(M + w - 33, y, 18, 1.1, "F"); doc.setFillColor(...RED); doc.rect(M + w - 14, y, 14, 1.1, "F");
+    y += 6;
+    // summary tiles, three per row
+    const per = 3, gap = 4, tw = (w - gap * (per - 1)) / per, th = 17;
+    d.tiles.forEach(([l, v, n], i) => {
+      const x = M + (i % per) * (tw + gap), yy = y + Math.floor(i / per) * (th + gap);
+      doc.setFillColor(...TINT); doc.roundedRect(x, yy, tw, th, 2, 2, "F"); doc.setFillColor(...BLUE); doc.rect(x, yy + 2, 0.9, th - 4, "F");
+      font(7, "bold", GREY); doc.text(T(l.toUpperCase()), x + 4, yy + 5, { maxWidth: tw - 6 });
+      font(12, "bold", NAVY); doc.text(T(v), x + 4, yy + 11.2, { maxWidth: tw - 6 });
+      if (n) { font(7, "normal", GREY); doc.text(T(n), x + 4, yy + 15, { maxWidth: tw - 6 }); }
+    });
+    if (d.tiles.length) y += Math.ceil(d.tiles.length / per) * (th + gap) + 2;
+    // one titled table per chart; simple lists get a bar drawn in the last column
+    for (const x of d.sections) {
+      if (y > H - 45) { doc.addPage(); y = M + 4; }
+      font(11, "bold", NAVY); doc.text(T(x.name), M, y + 4);
+      if (x.note) { font(8, "normal", GREY); doc.text(T(x.note), M, y + 8.5, { maxWidth: w }); }
+      const startY = y + (x.note ? 11 : 7);
+      const vi = x.pctBars ? 1 : 1, max = Math.max(1, ...x.rows.map((r) => Number(r[vi]) || 0));
+      const head = [x.head.map((h, i) => T(h || (i === 0 ? "Item" : ""))).concat(x.bars ? [""] : [])];
+      const body = x.rows.map((r) => r.map((v) => T(typeof v === "number" ? (Number.isInteger(v) ? num0(v) : String(v)) : v)).concat(x.bars ? [""] : []));
+      const barCol = head[0].length - 1;
+      doc.autoTable({ startY, head, body, margin: { left: M, right: M, top: 18, bottom: 17 }, theme: "grid",
+        styles: { font: "helvetica", fontSize: 8.5, cellPadding: { top: 1.8, bottom: 1.8, left: 2.2, right: 2.2 }, textColor: INK, lineColor: [221, 228, 238], lineWidth: 0.15, valign: "middle" },
+        headStyles: { fillColor: BLUE, textColor: 255, fontStyle: "bold", lineColor: BLUE },
+        alternateRowStyles: { fillColor: [247, 249, 253] },
+        columnStyles: { 0: { cellWidth: x.bars ? 62 : "auto" }, ...(x.bars ? { [barCol]: { cellWidth: 60 } } : {}) },
+        didParseCell: (c) => { if (c.column.index > 0 && c.column.index !== barCol || (!x.bars && c.column.index > 0)) c.cell.styles.halign = "right"; },
+        didDrawCell: (c) => {
+          if (!x.bars || c.section !== "body" || c.column.index !== barCol) return;
+          const v = Number(x.rows[c.row.index]?.[vi]) || 0, frac = x.pctBars ? v / 100 : v / max;
+          const bw = (c.cell.width - 4) * Math.max(0, Math.min(1, frac));
+          doc.setFillColor(...TINT); doc.rect(c.cell.x + 2, c.cell.y + c.cell.height / 2 - 1.6, c.cell.width - 4, 3.2, "F");
+          doc.setFillColor(...BLUE); if (bw > 0) doc.rect(c.cell.x + 2, c.cell.y + c.cell.height / 2 - 1.6, bw, 3.2, "F");
+        } });
+      y = doc.lastAutoTable.finalY + 8;
+    }
+    const pages = doc.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+      doc.setPage(i); font(7.5, "normal", GREY);
+      doc.text(T(`${CFG.CHURCH_NAME}, ${CFG.BRANCH_NAME} · ${d.title}`), M, H - 8);
+      doc.text(`Page ${i} of ${pages}`, W - M, H - 8, { align: "right" });
+    }
+    doc.save(anFile("pdf"));
+    toast("PDF downloaded");
+  } catch (err) { toast(friendlyError(err)); }
+  finally { if (toggle) { toggle.disabled = false; toggle.innerHTML = label; } }
+}
 
 /* ----- Leaving the app with the phone's back button ----- */
 const BACK_TRAP = matchMedia("(pointer: coarse)").matches || matchMedia("(display-mode: standalone)").matches;
