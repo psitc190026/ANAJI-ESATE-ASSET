@@ -31,6 +31,7 @@ Hosted free on GitHub Pages, with data stored in Supabase.
 | `upgrade-groups.sql` | Adds the list of Bible study groups (run after `upgrade-messages-calls.sql`) |
 | `upgrade-access-ledger.sql` | Adds the Church Ledger and access by module (run after `upgrade-groups.sql`) |
 | `upgrade-review-access.sql` | Lets invited people help with the membership review (run after `upgrade-access-ledger.sql`) |
+| `upgrade-dup-check.sql` | Lets you mark people with the same name (e.g. twins) as different people |
 | `supabase/functions/send-reminders/index.ts` | The small Supabase function that sends the notifications |
 | `supabase/functions/send-sms/index.ts` | The small Supabase function that sends group SMS (only needed if you use SMS) |
 

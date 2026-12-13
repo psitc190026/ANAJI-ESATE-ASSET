@@ -1018,8 +1018,12 @@ const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 const daysUntil = (d) => Math.round((new Date(d + "T00:00") - new Date(today() + "T00:00")) / 86400000);
-const fmtDate = (d) => d ? new Date(d + "T00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
-const fmtWhen = (ts) => ts ? new Date(ts).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "Never";
+// Dates are shown as dd/mm/yy everywhere (e.g. 13/12/26)
+const pad2 = (n) => String(n).padStart(2, "0");
+const ddmmyy = (dt) => `${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}/${String(dt.getFullYear()).slice(-2)}`;
+const fmtDate = (d) => { if (!d) return "—"; const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[3]}/${m[2]}/${m[1].slice(2)}`; const dt = new Date(d); return isNaN(dt) ? String(d) : ddmmyy(dt); };
+const fmtTime = (dt) => dt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+const fmtWhen = (ts) => { if (!ts) return "Never"; const dt = new Date(ts); return `${ddmmyy(dt)}, ${fmtTime(dt)}`; };
 const plural = (n, w, pl) => `${n} ${n === 1 ? w : pl || w + "s"}`;
 let moneyFmt, wholeFmt;
 function setupFormats() {
@@ -1242,6 +1246,7 @@ async function loadPeople(q) {
   }
   S.peopleUpgrade = false;
   [S.people, S.outreaches, S.followups] = pr.map((r) => r.data || []);
+  S.hasNotDup = S.people.some((p) => "not_duplicate" in p);
   await Promise.all([loadReviews(), loadCallsMsgs(), loadCells(), signPhotos(PEOPLE_BUCKET, S.people.map((p) => p.photo_path).filter(Boolean), S.pPhotos)]);
 }
 const wsScope = () => ({ assets: "assets", people: "people", ledger: "ledger" })[curWs()] || "all";
@@ -1386,7 +1391,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v33";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v34";   // keep in step with VERSION in sw.js
 let refreshing = false;
 async function refreshApp() {
   if (refreshing) return;
@@ -2110,8 +2115,11 @@ function exportXlsx() {
   }
   ws["!cols"] = shown.map((c) => ({ wch: Math.min(45, Math.max(c.length, ...data.map((d) => String(d[c] ?? "").length)) + 2) }));
   const range = XLSX.utils.decode_range(ws["!ref"]);
-  shown.forEach((c, ci) => { if (!isMoneyCol(c)) return;
-    for (let ri = 1; ri <= range.e.r; ri++) { const cell = ws[XLSX.utils.encode_cell({ r: ri, c: ci })]; if (cell && cell.t === "n") cell.z = "#,##0.00"; } });
+  shown.forEach((c, ci) => {
+    for (let ri = 1; ri <= range.e.r; ri++) { const cell = ws[XLSX.utils.encode_cell({ r: ri, c: ci })]; if (!cell) continue;
+      if (isMoneyCol(c) && cell.t === "n") cell.z = "#,##0.00";
+      else if (cell.t === "s" && isDateVal(cell.v)) { const [y, m, d] = cell.v.split("-").map(Number); cell.t = "n"; cell.v = (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5; cell.z = "dd/mm/yy"; }
+    } });
   ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: shown.length - 1 } }) };
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, r.title.slice(0, 31));
@@ -2148,7 +2156,7 @@ async function exportPdf(btn) {
     const BLUE = [12, 74, 154], NAVY = [10, 44, 92], YELLOW = [242, 183, 5], RED = [204, 31, 47], GREY = [96, 108, 122], INK = [30, 36, 44], TINT = [234, 241, 251];
     const T = pdfText, logo = await logoData();
     const who = S.me?.full_name || S.me?.email || "";
-    const stamp = new Date().toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+    const stamp = fmtWhen(new Date());
     const font = (size, style = "normal", color = INK) => { doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(...color); };
     const accent = (y) => { const w = W - 2 * M; doc.setFillColor(...BLUE); doc.rect(M, y, w - 34, 1.1, "F");
       doc.setFillColor(...YELLOW); doc.rect(M + w - 33, y, 18, 1.1, "F"); doc.setFillColor(...RED); doc.rect(M + w - 14, y, 14, 1.1, "F"); };
@@ -2755,7 +2763,7 @@ function dayLabel(ts) {
   const d = new Date(ts), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
   if (d.toDateString() === t.toDateString()) return "Today";
   if (d.toDateString() === y.toDateString()) return "Yesterday";
-  return d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return `${d.toLocaleDateString(undefined, { weekday: "long" })}, ${ddmmyy(d)}`;
 }
 function activityItem(r, compact) {
   const info = ACT_INFO[r.table_name] || { icon: "activity" };
@@ -2841,7 +2849,7 @@ async function exportActivity(btn) {
   if (!all.length) { toast("Nothing to download."); return; }
   const rows = all.map((r) => {
     const [main, rest] = actLabel(r);
-    return { "When": new Date(r.at).toLocaleString(), "Who": actWho(r), "Did": actVerb(r), "What": main + rest, "Details": actLines(r).join("; ") };
+    return { "When": fmtWhen(r.at), "Who": actWho(r), "Did": actVerb(r), "What": main + rest, "Details": actLines(r).join("; ") };
   });
   const wb = XLSX.utils.book_new(), ws = XLSX.utils.json_to_sheet(rows);
   ws["!cols"] = [22, 24, 26, 40, 80].map((w) => ({ wch: w }));
@@ -3462,7 +3470,7 @@ const openFollowUps = () => S.people.filter((p) => p.stage !== "member" && FU_OP
 const isDueFollowUp = (p) => p.next_follow_up ? daysUntil(p.next_follow_up) <= 0 : p.follow_up === "New";
 const followUpsDue = () => openFollowUps().filter(isDueFollowUp);
 const yn = (v) => (v === true ? "Yes" : v === false ? "No" : "");
-const birthdayText = (p) => new Date(p.date_of_birth + "T00:00").toLocaleDateString(undefined, { day: "numeric", month: "long" });
+const birthdayText = (p) => `${p.date_of_birth.slice(8, 10)}/${p.date_of_birth.slice(5, 7)}`;
 const ageText = (p) => { const a = ageOf(p); return a === null ? "" : `${p.dob_estimated ? "about " : ""}${a}`; };
 const myUid = () => S.session?.user?.id || S.me?.user_id || null;
 const mine = (p) => !!p.created_by && p.created_by === myUid();
@@ -4404,8 +4412,9 @@ const PEOPLE_FORMS = {
     if (!rec.first_name) throw new Error("Enter the first name.");
     if (!id && !form.dataset.dupOk) {
       const d = findDuplicate(rec);
-      if (d) { form.dataset.dupOk = "1"; throw new Error(`${pName(d)} is already recorded as a ${STAGE[d.stage].label.toLowerCase()}${d.phone ? ` (${d.phone})` : ""}. Press the button again to add a second record anyway, or cancel and search for the existing one.`); }
+      if (d) { const e = new Error(`${pName(d)} is already recorded as a ${STAGE[d.stage].label.toLowerCase()}.`); e.dup = d; throw e; }
     }
+    if (!id && form.dataset.dupOk && S.hasNotDup) rec.not_duplicate = true;
     const file = new FormData(form).get("photo");
     let photoLater = false, dropPhoto = null;
     if (file && file.size) { if (isOffline()) photoLater = true; else rec.photo_path = await uploadPersonPhoto(file, old?.photo_path); }
@@ -4546,6 +4555,9 @@ async function peopleAction(action, el, id) {
     case "groups-manage": closeModal(); S.view = "groups"; render(); window.scrollTo(0, 0); return true;
     case "group-new": groupForm(); return true;
     case "lg-new": lgForm(); return true;
+    case "dup-confirm": { const f = el.closest("form"); if (f) { f.dataset.dupOk = "1"; f.requestSubmit(); } return true; }
+    case "dup-cancel": closeModal(); return true;
+    case "dq-notdup": dqNotDuplicate(Number(id)); return true;
     case "list-edit": S.listEdit = { table: el.dataset.table, id: Number(id) }; render(); setTimeout(() => { const i = document.querySelector('form[data-form="list-rename"] input'); i?.focus(); i?.select(); }, 30); return true;
     case "list-edit-cancel": S.listEdit = null; render(); return true;
     case "an-xlsx": exportAnalyticsXlsx(el); return true;
@@ -5017,7 +5029,7 @@ const checkMap = () => { const r = lastReview(); return new Map((S.checks || [])
 const isNewSince = (p, r) => !!p.created_at && p.created_at >= r.started_at;
 const reviewPool = () => S.people.filter((p) => p.stage === "member" && !RV_OUT.includes(p.status));
 const myName = () => S.me?.full_name || S.me?.email || "";
-const timeShort = (iso) => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const timeShort = (iso) => fmtWhen(iso);
 const normName = (v) => (v || "").toLowerCase().replace(/\b(mr|mrs|miss|ms|madam|dr|elder|deacon|deaconess|pastor|apostle|prophet|evangelist|overseer|rev)\b\.?/g, " ").replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
 function childrenOf(p) {
   if (catOf(p) === "Child") return [];
@@ -5812,7 +5824,7 @@ function dataIssues() {
       .forEach(([k, l]) => { const v = p[k]; if (!v) return;
         if (v > now) add("dates", `${l} date is in the future (${fmtDate(v)})`);
         else if (p.date_of_birth && !p.dob_estimated && v < p.date_of_birth) add("dates", `${l} date is before they were born`); });
-    const twins = (byName.get(nameKey(p)) || []).filter((o) => o.id !== p.id
+    const twins = (byName.get(nameKey(p)) || []).filter((o) => o.id !== p.id && !o.not_duplicate && !p.not_duplicate
       && ((o.date_of_birth && o.date_of_birth === p.date_of_birth) || (phoneKey(o.phone) && phoneKey(o.phone) === phoneKey(p.phone)) || (!o.date_of_birth && !p.date_of_birth)));
     if (twins.length) add("dup", `May be entered twice: same name${twins.some((o) => o.date_of_birth && o.date_of_birth === p.date_of_birth) ? " and date of birth" : twins.some((o) => phoneKey(o.phone) === phoneKey(p.phone) && phoneKey(p.phone)) ? " and phone" : ""} as another record`);
     if (out.length) map.set(p.id, out);
@@ -5842,7 +5854,8 @@ function dqPanel(p) {
   const is = pIssues(p); if (!is.length || !pCanEdit(p)) return "";
   return `<div class="alert alert-warning small mb-3"><div class="fw-bold mb-1">${ic("triangle-alert")}${plural(is.length, "detail")} to check</div>
     <ul class="mb-2 ps-3">${is.map((i) => `<li>${esc(i.text)}</li>`).join("")}</ul>
-    <button class="btn btn-sm btn-warning" data-action="dq-fix" data-id="${p.id}" data-kind="${is[0].kind}">${ic("pencil")}Correct now</button></div>`;
+    <div class="d-flex flex-wrap gap-2"><button class="btn btn-sm btn-warning" data-action="dq-fix" data-id="${p.id}" data-kind="${is[0].kind}">${ic("pencil")}Correct now</button>
+    ${is.some((i) => i.kind === "dup") ? `<button class="btn btn-sm btn-outline-success" data-action="dq-notdup" data-id="${p.id}">${ic("check")}They're different people</button>` : ""}</div></div>`;
 }
 function syncPhotoField(form) {
   if (!form) return;
@@ -5858,6 +5871,15 @@ function syncPhotoField(form) {
     const lab = cur.querySelector(".js-rm-label"); if (lab) lab.textContent = rm?.checked ? "Undo" : "Remove photo";
     const note = cur.querySelector(".small"); if (note) note.textContent = rm?.checked ? "Removed when you save" : "Current photo";
   }
+}
+async function dqNotDuplicate(id) {
+  const p = personById(id); if (!p) return;
+  if (!S.hasNotDup) return toast("Ask an admin to run upgrade-dup-check.sql in Supabase first.");
+  try {
+    const r = await save({ kind: "update", table: "people", id, rec: { not_duplicate: true }, label: `${pName(p)}: not a duplicate` }, () => (p.not_duplicate = true));
+    if (!r.queued) p.not_duplicate = true;
+    DQ_CACHE = null; toast(r.queued ? QUEUED_MSG : "Noted: they're different people. The flag is gone."); personDetail(id); render();
+  } catch (err) { toast(friendlyError(err)); }
 }
 function dqFix(id, kind) {
   const p = personById(id); if (!p) return;
@@ -6155,7 +6177,7 @@ function addAnalyticsExport() {
   const t = $("#view .page-title")?.textContent || "Analytics", yr = $("#an-year")?.value || "";
   $("#view").insertAdjacentHTML("afterbegin", `<div class="print-head"><img src="logo.png" alt=""><div>
     <div class="fw-bold fs-5">${esc(CFG.CHURCH_NAME)}, ${esc(CFG.BRANCH_NAME)}</div><div class="fw-bold">${esc(t)}${yr ? ` ${esc(yr)}` : ""}</div>
-    <div class="small text-body-secondary">Printed ${new Date().toLocaleString()}</div></div></div>`);
+    <div class="small text-body-secondary">Printed ${fmtWhen(new Date())}</div></div></div>`);
 }
 const anNum = (t) => { const v = String(t).trim().replace(/,/g, ""); return /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : String(t).trim(); };
 // Read what is on the analytics page: the summary tiles and, for every chart, its numbers.
@@ -6194,7 +6216,7 @@ async function exportAnalyticsXlsx(btn) {
   try {
     const wb = XLSX.utils.book_new(), used = new Set();
     const sheetName = (n) => { let base = (n || "Sheet").replace(/[\[\]:*?\/\\]/g, "").slice(0, 28) || "Sheet", name = base, i = 2; while (used.has(name.toLowerCase())) name = `${base.slice(0, 26)} ${i++}`; used.add(name.toLowerCase()); return name; };
-    const summary = [[`${CFG.CHURCH_NAME}, ${CFG.BRANCH_NAME}`], [`${d.title}${d.year ? `, ${d.year}` : ""}`], [`Exported ${new Date().toLocaleString()}`], [],
+    const summary = [[`${CFG.CHURCH_NAME}, ${CFG.BRANCH_NAME}`], [`${d.title}${d.year ? `, ${d.year}` : ""}`], [`Exported ${fmtWhen(new Date())}`], [],
       ["Measure", "Value", "Note"], ...d.tiles.map(([l, v, n]) => [l, anNum(v), n])];
     if (d.sections.length) summary.push([], ["Charts in this file"], ...d.sections.map((x) => [x.name, "", x.note]));
     const ws0 = XLSX.utils.aoa_to_sheet(summary); ws0["!cols"] = [{ wch: 34 }, { wch: 16 }, { wch: 44 }];
@@ -6220,7 +6242,7 @@ async function exportAnalyticsPdf(btn) {
     const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14;
     const BLUE = [12, 74, 154], NAVY = [10, 44, 92], YELLOW = [242, 183, 5], RED = [204, 31, 47], GREY = [96, 108, 122], INK = [30, 36, 44], TINT = [234, 241, 251];
     const T = pdfText, logo = await logoData(), who = S.me?.full_name || S.me?.email || "";
-    const stamp = new Date().toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+    const stamp = fmtWhen(new Date());
     const font = (size, style = "normal", color = INK) => { doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(...color); };
     let y = M;
     if (logo) doc.addImage(logo, "JPEG", M, y - 1, 19, 19);
@@ -7808,7 +7830,19 @@ document.addEventListener("submit", async (e) => {
     else if (form.closest("#modal")) closeModal();
   } catch (err) {
     const msg = friendlyError(err);
-    if (errBox) { errBox.textContent = msg; errBox.hidden = false; } else toast(msg);
+    if (err.dup && errBox) {
+      const d = err.dup, facts = [d.phone && `Phone ${d.phone}`, d.date_of_birth && `Born ${fmtDate(d.date_of_birth)}`, d.home_cell, d.ministry].filter(Boolean).map(esc).join(" · ");
+      errBox.innerHTML = `<div class="fw-bold">${ic("users-round")}Same name as someone already registered</div>
+        <div class="mt-1">${esc(msg)}${facts ? `<div class="small mt-1">${facts}</div>` : ""}</div>
+        <div class="small mt-2">If this is a different person (for example twins, or two people with the same name), confirm and save.</div>
+        <div class="d-flex flex-wrap gap-2 mt-2"><button type="button" class="btn btn-sm btn-success" data-action="dup-confirm">${ic("check")}Yes, a different person: save</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-action="dup-cancel">${ic("x")}No, don't add it</button></div>`;
+      errBox.classList.add("alert-warning", "dup-ask"); errBox.classList.remove("alert-danger");
+      errBox.hidden = false; errBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    } else if (errBox) {
+      if (errBox.classList.contains("dup-ask")) { errBox.classList.remove("alert-warning", "dup-ask"); errBox.classList.add("alert-danger"); }
+      errBox.textContent = msg; errBox.hidden = false;
+    } else toast(msg);
   } finally {
     if (btn.isConnected) { btn.disabled = false; btn.innerHTML = label; }
   }
