@@ -1,6 +1,6 @@
 {
-  "name": "Church Asset Manager",
-  "short_name": "Assets",
+  "name": "Church Manager",
+  "short_name": "Church Manager",
   "description": "Assets, borrowing and maintenance for the church",
   "start_url": "./",
   "scope": "./",

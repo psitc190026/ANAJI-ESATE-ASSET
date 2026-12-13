@@ -1,8 +1,8 @@
-/* Church Asset Manager: keeps the app on this device so it opens without internet.
+/* Church Manager: keeps the app on this device so it opens without internet.
    The app's own files: network first (so updates arrive), saved copy when offline.
    Libraries and fonts: saved copy first. Item photos: saved after first view.
    Database requests are never cached here; the app keeps its own saved copy of the data. */
-const VERSION = "cam-v36";
+const VERSION = "cam-v37";
 const APP_FILES = ["./", "./index.html", "./config.js", "./logo.png", "./apple-touch-icon.png",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "./manifest.webmanifest"];
 const LIBS = [
@@ -84,7 +84,7 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data ? event.data.text() : "" }; }
-  event.waitUntil(self.registration.showNotification(data.title || "Church Asset Manager", {
+  event.waitUntil(self.registration.showNotification(data.title || "Church Manager", {
     body: data.body || "",
     icon: "icon-192.png",
     badge: "badge-96.png",

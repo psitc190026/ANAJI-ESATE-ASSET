@@ -1,4 +1,4 @@
-# Church Asset Manager
+# Church Manager
 
 A web app for tracking church property: assets, borrowing, maintenance schedules, disposals,
 a change history, audit reports, Excel import, user roles, light or dark mode, daily phone notifications,
