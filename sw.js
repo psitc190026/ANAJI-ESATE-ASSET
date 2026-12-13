@@ -2,7 +2,7 @@
    The app's own files: network first (so updates arrive), saved copy when offline.
    Libraries and fonts: saved copy first. Item photos: saved after first view.
    Database requests are never cached here; the app keeps its own saved copy of the data. */
-const VERSION = "cam-v37";
+const VERSION = "cam-v38";
 const APP_FILES = ["./", "./index.html", "./config.js", "./logo.png", "./apple-touch-icon.png",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "./manifest.webmanifest"];
 const LIBS = [
@@ -43,7 +43,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(VERSION);
       try {
-        const res = await fetch(req);
+        // skip the browser's own short-term copy, so a new version shows up straight away
+        const res = await fetch(req.mode === "navigate" ? url.href : req, req.mode === "navigate" ? { cache: "no-cache", credentials: "same-origin" } : { cache: "no-cache" });
         if (res.ok) cache.put(req, res.clone());
         return res;
       } catch {

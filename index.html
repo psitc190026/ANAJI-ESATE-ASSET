@@ -1025,10 +1025,10 @@ const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 const daysUntil = (d) => Math.round((new Date(d + "T00:00") - new Date(today() + "T00:00")) / 86400000);
-// Dates are shown as dd/mm/yy everywhere (e.g. 13/12/26)
+// Dates are shown as dd/mm/yyyy everywhere (e.g. 13/12/2026)
 const pad2 = (n) => String(n).padStart(2, "0");
-const ddmmyy = (dt) => `${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}/${String(dt.getFullYear()).slice(-2)}`;
-const fmtDate = (d) => { if (!d) return "—"; const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[3]}/${m[2]}/${m[1].slice(2)}`; const dt = new Date(d); return isNaN(dt) ? String(d) : ddmmyy(dt); };
+const ddmmyy = (dt) => `${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}/${dt.getFullYear()}`;
+const fmtDate = (d) => { if (!d) return "—"; const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[3]}/${m[2]}/${m[1]}`; const dt = new Date(d); return isNaN(dt) ? String(d) : ddmmyy(dt); };
 const fmtTime = (dt) => dt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 const fmtWhen = (ts) => { if (!ts) return "Never"; const dt = new Date(ts); return `${ddmmyy(dt)}, ${fmtTime(dt)}`; };
 const plural = (n, w, pl) => `${n} ${n === 1 ? w : pl || w + "s"}`;
@@ -1183,6 +1183,10 @@ function enhanceDates(root = document) {
     group.append(vis, btn, pick);
     const err = document.createElement("div"); err.className = "small text-danger mt-1 dmy-err"; err.hidden = true; err.setAttribute("aria-live", "polite");
     iso.type = "hidden"; group.after(iso); iso.after(err); iso._dmy = vis;
+    let fromBox = false;
+    const vd = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    Object.defineProperty(iso, "value", { configurable: true, get() { return vd.get.call(this); },
+      set(v) { vd.set.call(this, v); if (!fromBox) { vis.value = isoToDmy(v); vis.setCustomValidity(""); vis.classList.remove("is-invalid"); err.hidden = true; } } });
     const commit = (fromPicker) => {
       const t = vis.value.trim(), v = t ? dmyToIso(t) : "";
       let msg = "";
@@ -1192,7 +1196,7 @@ function enhanceDates(root = document) {
       vis.setCustomValidity(msg); vis.title = msg; vis.classList.toggle("is-invalid", !!msg);
       const complete = !t || t.length >= 10 || !!v; err.textContent = msg; err.hidden = !msg || (!complete && !fromPicker && document.activeElement === vis);
       const nv = msg ? "" : v || "";
-      if (iso.value !== nv) { iso.value = nv; iso.dispatchEvent(new Event("input", { bubbles: true })); iso.dispatchEvent(new Event("change", { bubbles: true })); }
+      if (iso.value !== nv) { fromBox = true; iso.value = nv; fromBox = false; iso.dispatchEvent(new Event("input", { bubbles: true })); iso.dispatchEvent(new Event("change", { bubbles: true })); }
       if (fromPicker) vis.dispatchEvent(new Event("change", { bubbles: true }));
     };
     vis.addEventListener("input", (e) => {
@@ -1458,8 +1462,34 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v37";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v38";   // keep in step with VERSION in sw.js
 let refreshing = false;
+/* Is a newer version of the app on the website? Returns its version, or "" if this one is current. */
+async function liveVersion() {
+  try {
+    const txt = await fetch("sw.js?check=" + Date.now(), { cache: "no-store" }).then((r) => r.ok ? r.text() : "");
+    const live = (txt.match(/VERSION\s*=\s*"([^"]+)"/) || [])[1];
+    return live && live !== APP_VERSION ? live : "";
+  } catch { return ""; }
+}
+async function loadNewVersion(live) {
+  const reg = await navigator.serviceWorker?.getRegistration?.();
+  await reg?.update?.().catch(() => {});
+  try { sessionStorage.setItem("cam-reloaded-for", live); } catch {}
+  setTimeout(() => location.reload(), 900);
+}
+/* Checked by itself when the app opens and whenever it comes back on screen, so nobody stays on an old version. */
+let lastUpdateCheck = 0;
+async function autoUpdate() {
+  if (Date.now() - lastUpdateCheck < 60000 || refreshing || navigator.onLine === false) return;
+  lastUpdateCheck = Date.now();
+  const live = await liveVersion(); if (!live) return;
+  let tried = ""; try { tried = sessionStorage.getItem("cam-reloaded-for") || ""; } catch {}
+  if (tried === live) return;   // already reloaded once for this version; don't loop
+  if (modalOpen || outbox().length) { toast("A new version of the app is ready. Tap Refresh to load it."); return; }
+  toast("Updating the app to the newest version…");
+  loadNewVersion(live);
+}
 async function refreshApp() {
   if (refreshing) return;
   refreshing = true;
@@ -1470,17 +1500,8 @@ async function refreshApp() {
     const pending = outbox().length;
     await syncOutbox();
     // a newer version of the app on the website? load it
-    try {
-      const txt = await fetch("sw.js?check=" + Date.now(), { cache: "no-store" }).then((r) => r.ok ? r.text() : "");
-      const live = (txt.match(/VERSION\s*=\s*"([^"]+)"/) || [])[1];
-      if (live && live !== APP_VERSION) {
-        toast("A new version of the app is ready. Loading it…");
-        const reg = await navigator.serviceWorker?.getRegistration?.();
-        await reg?.update?.().catch(() => {});
-        setTimeout(() => location.reload(), 900);
-        return;
-      }
-    } catch {}
+    const live = await liveVersion();
+    if (live) { toast("A new version of the app is ready. Loading it…"); try { sessionStorage.removeItem("cam-reloaded-for"); } catch {} loadNewVersion(live); return; }
     await loadAll("all");
     if (modalOpen) closeModal();
     render();
@@ -2185,7 +2206,7 @@ function exportXlsx() {
   shown.forEach((c, ci) => {
     for (let ri = 1; ri <= range.e.r; ri++) { const cell = ws[XLSX.utils.encode_cell({ r: ri, c: ci })]; if (!cell) continue;
       if (isMoneyCol(c) && cell.t === "n") cell.z = "#,##0.00";
-      else if (cell.t === "s" && isDateVal(cell.v)) { const [y, m, d] = cell.v.split("-").map(Number); cell.t = "n"; cell.v = (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5; cell.z = "dd/mm/yy"; }
+      else if (cell.t === "s" && isDateVal(cell.v)) { const [y, m, d] = cell.v.split("-").map(Number); cell.t = "n"; cell.v = (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5; cell.z = "dd/mm/yyyy"; }
     } });
   ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: shown.length - 1 } }) };
   const wb = XLSX.utils.book_new();
@@ -2665,6 +2686,7 @@ function viewSettings() {
         <div class="card-header">${ic("info")}About</div>
         <div class="card-body small text-body-secondary">
           ${esc(fullName())} Church Manager. Link to share: <a href="${esc(APP_URL)}">${esc(APP_URL)}</a>
+          <div class="mt-1">App version: <b>${esc(APP_VERSION.replace("cam-", ""))}</b>. Tap the Refresh button to check for a newer one.</div>
         </div>
       </div>
     </div>`;
@@ -3539,7 +3561,7 @@ const openFollowUps = () => S.people.filter((p) => p.stage !== "member" && FU_OP
 const isDueFollowUp = (p) => p.next_follow_up ? daysUntil(p.next_follow_up) <= 0 : p.follow_up === "New";
 const followUpsDue = () => openFollowUps().filter(isDueFollowUp);
 const yn = (v) => (v === true ? "Yes" : v === false ? "No" : "");
-const birthdayText = (p) => `${p.date_of_birth.slice(8, 10)}/${p.date_of_birth.slice(5, 7)}`;
+const birthdayText = (p) => { const md = p.date_of_birth.slice(5, 10), t = today(); const y = +t.slice(0, 4) + (md < t.slice(5, 10) ? 1 : 0); return `${md.slice(3)}/${md.slice(0, 2)}/${y}`; };
 const ageText = (p) => { const a = ageOf(p); return a === null ? "" : `${p.dob_estimated ? "about " : ""}${a}`; };
 const myUid = () => S.session?.user?.id || S.me?.user_id || null;
 const mine = (p) => !!p.created_by && p.created_by === myUid();
@@ -8212,8 +8234,10 @@ init();
 
 /* Works offline: cache the app on this device (needs https, e.g. GitHub Pages) */
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}));
 }
+setTimeout(autoUpdate, 4000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") autoUpdate(); });
 </script>
 </body>
 </html>
