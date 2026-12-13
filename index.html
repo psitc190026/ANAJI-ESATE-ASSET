@@ -1391,7 +1391,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v34";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v35";   // keep in step with VERSION in sw.js
 let refreshing = false;
 async function refreshApp() {
   if (refreshing) return;
@@ -3404,7 +3404,9 @@ function openPendingAsset() {
    ===================================================================== */
 const PEOPLE_BUCKET = "member-photos";
 const P = {
-  titles: ["Apostle", "Prophet", "Evangelist", "Pastor", "Overseer", "Elder", "Deacon", "Deaconess", "Mr.", "Mrs.", "Miss", "Dr.", "Prof."],
+  titles: ["Apostle", "Prophet", "Evangelist", "Pastor", "Overseer", "Elder", "Deacon", "Deaconess", "Rev.", "Very Rev.", "Rt. Rev.",
+    "Mr.", "Mrs.", "Miss", "Ms.", "Madam", "Master", "Dr.", "Prof.", "Assoc. Prof.", "Ing.", "Esq.", "Arc.", "Surv.", "Pharm.", "Hon.", "Justice",
+    "Nana", "Togbe", "Naa", "Lt.", "Capt.", "Maj.", "Col.", "Gen.", "Insp.", "Supt."],
   marital: ["Single", "Married", "Divorced", "Separated", "Widowed"],
   memberTypes: ["Member", "New Convert", "New Member", "Officer", "Minister", "Minister's Wife"],
   occupations: ["Student", "Teacher", "Doctor", "Nurse", "Engineer", "Accountant", "Police Officer", "Fire Fighter", "Chef", "Waiter / Waitress",
@@ -3957,7 +3959,7 @@ S.pf = { ...PF0 };
 const TITLE_GROUPS = { officers: ["Elder", "Deacon", "Deaconess"], ministers: ["Apostle", "Prophet", "Evangelist", "Pastor", "Overseer"] };
 function describeFilter(f) {
   const parts = [];
-  if (f.title) parts.push(f.title === "officers" ? "Officers (elders, deacons, deaconesses)" : f.title === "ministers" ? "Ministers" : f.title === "-" ? "No title" : `${f.title}s`);
+  if (f.title) parts.push(f.title === "officers" ? "Officers (elders, deacons, deaconesses)" : f.title === "ministers" ? "Ministers" : f.title === "-" ? "No title" : `Title: ${f.title}`);
   if (f.tab !== "all") parts.push(f.tab === "children" ? "Children" : "Adults");
   if (f.gender) parts.push(f.gender === "Male" ? "Men" : "Women");
   if (f.ministry) parts.push(f.ministry === "-" ? "No ministry" : f.ministry);
@@ -4255,7 +4257,9 @@ function convertCell(c, raw, notes, label) {
     case "gender": { const k = String(v).toLowerCase(); if (/^(m|male|man|boy)$/.test(k)) return { value: "Male" }; if (/^(f|female|woman|girl)$/.test(k)) return { value: "Female" }; return keep(); }
     case "category": { const k = String(v).toLowerCase(); return k.startsWith("child") ? { value: "Child" } : k.startsWith("adult") ? { value: "Adult" } : keep(); }
     case "marital": return { value: pick(P.marital, v, { seperated: "Separated" }) || String(v) };
-    case "title": return { value: pick(P.titles, v, { mrs: "Mrs.", mr: "Mr.", dr: "Dr.", prof: "Prof.", rev: "Pastor" }) || String(v) };
+    case "title": return { value: pick(P.titles, v, { mrs: "Mrs.", mr: "Mr.", ms: "Ms.", dr: "Dr.", doctor: "Dr.", prof: "Prof.", professor: "Prof.", rev: "Rev.", reverend: "Rev.",
+      ing: "Ing.", engineer: "Ing.", esq: "Esq.", esquire: "Esq.", hon: "Hon.", honourable: "Hon.", honorable: "Hon.", arch: "Arc.", architect: "Arc.", pharm: "Pharm.",
+      lieutenant: "Lt.", captain: "Capt.", major: "Maj.", colonel: "Col.", general: "Gen.", inspector: "Insp.", superintendent: "Supt.", mad: "Madam", mme: "Madam" }) || String(v) };
     case "memberType": return { value: pick(P.memberTypes, v, { "ministers wife": "Minister's Wife", "minister wife": "Minister's Wife", "new conver": "New Convert" }) || String(v) };
     case "education": return { value: pick(P.education, v, { "bachelor of equivalent": "Bachelor or equivalent", "master of equivalent": "Master or equivalent", "doctorial of equivalent": "Doctorate or equivalent",
       "vocational / technical": "Vocational / Technical", secondary: "Secondary", "professional certificate": "Professional certificate" }) || String(v) };
