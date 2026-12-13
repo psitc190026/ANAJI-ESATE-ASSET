@@ -591,6 +591,10 @@ body:not(.perm-ledger) .needs-ledger { display: none !important; }
 .dq-chip { --bs-btn-color: var(--bs-warning-text-emphasis); --bs-btn-border-color: var(--bs-warning-border-subtle); --bs-btn-bg: var(--bs-body-bg); --bs-btn-hover-color: var(--bs-warning-text-emphasis); --bs-btn-hover-bg: var(--bs-warning-bg-subtle); --bs-btn-hover-border-color: var(--bs-warning); font-weight: 600; }
 .dq-chip b { margin-left: .25rem; }
 .dq-focus { box-shadow: 0 0 0 .25rem rgba(var(--bs-warning-rgb), .5) !important; border-color: var(--bs-warning) !important; }
+.dmy-group { position: relative; flex-wrap: nowrap; }
+.dmy-group .dmy-cal { width: 2.9rem; padding: 0; display: grid; place-items: center; border-color: var(--bs-border-color); }
+.dmy-picker { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+.dmy-group > .form-control { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .pw-wrap { position: relative; }
 .pw-wrap > input { padding-right: 3rem !important; }
 .pw-eye { position: absolute; top: 0; right: 0; height: 100%; min-height: 44px; width: 3rem; border: 0; background: none; color: var(--bs-secondary-color);
@@ -810,6 +814,7 @@ h1, h2, h3, .page-title, .h4, .h5 { letter-spacing: -.015em; }
 </div>
 
 <!-- Main dialog -->
+<span id="dmy-hint" class="visually-hidden">Type the date as day, month, year, for example 03/05/1990</span>
 <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="modal-title" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
     <div class="modal-content">
@@ -1145,6 +1150,66 @@ function confirmDialog(title, bodyHtml, okLabel = "Delete", okClass = "btn-dange
     bsConfirm.show();
   });
 }
+
+/* Every date box is typed as dd/mm/yyyy (day, month, year), whatever the phone's own setting.
+   The original date input stays in the form, hidden, holding the date the app saves (yyyy-mm-dd). */
+const isoToDmy = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
+function dmyToIso(t) {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((t || "").trim()); if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3], dt = new Date(y, mo - 1, d);
+  if (y < 1900 || dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  return `${y}-${pad2(mo)}-${pad2(d)}`;
+}
+function enhanceDates(root = document) {
+  root.querySelectorAll('input[type="date"]:not([data-dmy])').forEach((iso) => {
+    iso.dataset.dmy = "1";
+    const id = iso.id || `d${Math.random().toString(36).slice(2, 8)}`, vis = document.createElement("input");
+    vis.type = "text"; vis.className = iso.className.replace(/\bform-control-sm\b/, "") + (iso.classList.contains("form-control-sm") ? " form-control-sm" : "");
+    if (!vis.classList.contains("form-control")) vis.classList.add("form-control");
+    vis.id = id + "_dmy"; vis.inputMode = "numeric"; vis.autocomplete = "off"; vis.placeholder = "dd/mm/yyyy"; vis.maxLength = 10;
+    vis.value = isoToDmy(iso.value); vis.required = iso.required; vis.disabled = iso.disabled;
+    const lab = iso.id && root.querySelector(`label[for="${iso.id}"]`); if (lab) lab.htmlFor = vis.id; else if (iso.getAttribute("aria-label")) vis.setAttribute("aria-label", iso.getAttribute("aria-label"));
+    vis.setAttribute("aria-describedby", (iso.getAttribute("aria-describedby") ? iso.getAttribute("aria-describedby") + " " : "") + "dmy-hint");
+    // a calendar button, for people who prefer picking a day
+    const pick = document.createElement("input");
+    pick.type = "date"; pick.tabIndex = -1; pick.className = "dmy-picker"; pick.setAttribute("aria-hidden", "true"); pick.dataset.dmy = "1";
+    if (iso.min) pick.min = iso.min; if (iso.max) pick.max = iso.max;
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn btn-outline-secondary dmy-cal"; btn.setAttribute("aria-label", "Pick from a calendar"); btn.innerHTML = ic("calendar", "m-0");
+    const group = document.createElement("div"); group.className = "input-group dmy-group" + (iso.classList.contains("form-control-sm") ? " input-group-sm" : "");
+    iso.parentNode.insertBefore(group, iso);
+    group.append(vis, btn, pick);
+    const err = document.createElement("div"); err.className = "small text-danger mt-1 dmy-err"; err.hidden = true; err.setAttribute("aria-live", "polite");
+    iso.type = "hidden"; group.after(iso); iso.after(err); iso._dmy = vis;
+    const commit = (fromPicker) => {
+      const t = vis.value.trim(), v = t ? dmyToIso(t) : "";
+      let msg = "";
+      if (t && !v) msg = "Enter a real date as dd/mm/yyyy, e.g. 03/05/1990";
+      else if (v && iso.min && v < iso.min) msg = `The date can't be before ${isoToDmy(iso.min)}`;
+      else if (v && iso.max && v > iso.max) msg = `The date can't be after ${isoToDmy(iso.max)}`;
+      vis.setCustomValidity(msg); vis.title = msg; vis.classList.toggle("is-invalid", !!msg);
+      const complete = !t || t.length >= 10 || !!v; err.textContent = msg; err.hidden = !msg || (!complete && !fromPicker && document.activeElement === vis);
+      const nv = msg ? "" : v || "";
+      if (iso.value !== nv) { iso.value = nv; iso.dispatchEvent(new Event("input", { bubbles: true })); iso.dispatchEvent(new Event("change", { bubbles: true })); }
+      if (fromPicker) vis.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    vis.addEventListener("input", (e) => {
+      const del = (e.inputType || "").startsWith("delete");
+      if (/^\d{4}-\d{2}-\d{2}$/.test(vis.value.trim())) { vis.value = isoToDmy(vis.value.trim()); commit(); return; }
+      // "3/" becomes 03/, "03/5/" becomes 03/05/
+      const t = vis.value.replace(/[^\d/]/g, "").replace(/^(\d)\//, "0$1/").replace(/^(\d{2})\/(\d)\//, "$1/0$2/");
+      const d = t.replace(/\//g, "").slice(0, 8);
+      let out = d.slice(0, 2); if (d.length > 2) out += "/" + d.slice(2, 4); if (d.length > 4) out += "/" + d.slice(4);
+      if (!del && (d.length === 2 || d.length === 4)) out += "/";
+      vis.value = out; commit();
+    });
+    vis.addEventListener("blur", () => commit());
+    btn.addEventListener("click", () => { pick.value = iso.value || ""; try { pick.showPicker(); } catch { pick.focus(); pick.click(); } });
+    pick.addEventListener("change", () => { vis.value = isoToDmy(pick.value); commit(true); vis.focus({ preventScroll: true }); });
+    if (vis.value) commit();
+  });
+}
+
 /* An eye button in every password box, to show or hide what was typed. */
 function enhancePasswords(root = document) {
   root.querySelectorAll('input[type="password"]:not([data-eye])').forEach((inp) => {
@@ -1391,7 +1456,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v35";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v36";   // keep in step with VERSION in sw.js
 let refreshing = false;
 async function refreshApp() {
   if (refreshing) return;
@@ -1670,7 +1735,7 @@ function render() {
   if (S.view === "assistant") renderAiChat();
   if (S.view === "analytics") addAnalyticsExport();
   if (S.view === "reports" && S.report === "ledger") filterBar("rep-lg-fbar", "ledger", ledgerChips());
-  enhancePasswords($("#view"));
+  enhancePasswords($("#view")); enhanceDates($("#view"));
   if (S.view === "messages") renderMessagesExtras();
   if (S.pendingOpen && S.me && S.savedAt) { const o = S.pendingOpen; S.pendingOpen = null; if (o === "birthdays" && can("members")) setTimeout(birthdaysTodayDialog, 350); }
   if (S.view === "outreach") renderOutreachResults();
@@ -3705,6 +3770,7 @@ function stepValid(pane) {
   const err = pane.closest("form").querySelector(".js-error");
   err.textContent = "Fill in the fields marked * to continue."; err.hidden = false;
   bad.focus({ preventScroll: true }); bad.scrollIntoView({ block: "center" });
+  if (bad.validationMessage && bad.closest(".dmy-group")) err.textContent = bad.validationMessage;
   return false;
 }
 function stepMove(form, dir, target) {
@@ -5890,7 +5956,7 @@ function dqFix(id, kind) {
   personForm(p);
   const form = document.querySelector('#modal form[data-form="person"]'); if (!form) return;
   goStep(form, DQ_STEP[kind] ?? 1);
-  const el = document.getElementById(DQ_FIELD[kind]); if (el) setTimeout(() => { el.focus(); el.scrollIntoView({ block: "center" }); el.classList.add("dq-focus"); }, 150);
+  const el0 = document.getElementById(DQ_FIELD[kind]), el = el0?._dmy || el0; if (el) setTimeout(() => { el.focus(); el.scrollIntoView({ block: "center" }); el.classList.add("dq-focus"); }, 150);
   form.insertAdjacentHTML("afterbegin", `<div class="alert alert-warning small">${ic("triangle-alert")}${pIssues(p).map((i) => esc(i.text)).join(" · ")}</div>`);
 }
 
@@ -6857,7 +6923,7 @@ function dashboardPeople() {
 function openModal(title, body) {
   $("#modal-title").innerHTML = title;
   $("#modal-body").innerHTML = body;
-  enhancePasswords($("#modal-body"));
+  enhancePasswords($("#modal-body")); enhanceDates($("#modal-body"));
   $("#modal-body").scrollTop = 0;
   const focusFirst = () => {
     const field = $("#modal-body").querySelector("form .form-control:not([disabled]):not([readonly]), form .form-select");
