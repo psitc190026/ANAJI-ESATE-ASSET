@@ -1436,6 +1436,7 @@ const OFFLINE_FORMS = new Set(["list-rename", "asset", "loan", "return", "servic
 const ONLINE_ACTIONS = new Set(["lbl-tags", "push-on", "push-off", "push-test", "reminders-now", "split-asset", "delete-asset", "delete-service", "delete-item", "open-import", "run-import", "invite-user",
   "share-invite", "edit-user", "set-password", "toggle-user", "remove-user", "add-plan", "edit-plan", "toggle-plan", "delete-plan", "export-activity", "more-activity",
   "import-people", "run-people-import", "delete-person", "delete-outreach", "clear-data", "rv-undo", "rv-close", "rv-inactive", "rv-inactive-all", "group-delete", "group-new", "group-edit"]);
+document.head.insertAdjacentHTML("beforeend", `<style>body:not(.is-admin) [data-action="rv-close"],body:not(.is-admin) [data-action="rv-start"]{display:none!important}</style>`);
 document.head.insertAdjacentHTML("beforeend", `<style>${[...ONLINE_ACTIONS].map((a) => `body.is-offline [data-action="${a}"]`).join(",")}{opacity:.45}</style>`);
 let syncing = false;
 async function syncOutbox() {
@@ -1462,7 +1463,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v38";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v39";   // keep in step with VERSION in sw.js
 let refreshing = false;
 /* Is a newer version of the app on the website? Returns its version, or "" if this one is current. */
 async function liveVersion() {
@@ -1725,6 +1726,7 @@ function getAlerts() {
 /* ---------- Render ---------- */
 function render() {
   DQ_CACHE = null;
+  document.body.classList.toggle("is-admin", isAdmin());
   const tipEl = document.querySelector(".chart-tip"); if (tipEl) tipEl.hidden = true;
   const ws = curWs();
   const navOk = (n) => (!n.admin || isAdmin()) && (!n.perm || [].concat(n.perm).some(can)) && (!n.ws || n.ws === ws) && (!n.show || n.show());
@@ -4612,12 +4614,12 @@ async function peopleAction(action, el, id) {
       if (el.dataset.key === "age") { f.amin = ""; f.amax = ""; }
       render(); return true;
     }
-    case "rv-start": reviewStartForm(); return true;
+    case "rv-start": if (!isAdmin()) { toast("Only an admin can start a membership review."); return true; } reviewStartForm(); return true;
     case "rv-tab": S.rv.tab = el.dataset.tab; renderReviewResults(); return true;
     case "rv-confirm": reviewConfirmClick(Number(id)); return true;
     case "rv-excuse": reviewExcuseForm(Number(id)); return true;
     case "rv-undo": reviewUndo(Number(id)); return true;
-    case "rv-close": reviewClose(); return true;
+    case "rv-close": if (!isAdmin()) { toast("Only an admin can close the membership review."); return true; } reviewClose(); return true;
     case "rv-unconfirmed": unconfirmedDialog(); return true;
     case "rv-late": reviewLate(Number(id)); return true;
     case "rv-inactive": markInactive([Number(id)]); return true;
@@ -5151,7 +5153,7 @@ function reviewAlerts() {
       <button class="btn btn-sm btn-primary text-nowrap" data-action="nav" data-view="review">${ic("arrow-right")}Open the review</button></div>`;
   }
   const due = reviewDue();
-  if (due && S.view !== "review") out += `<div class="alert rv-alert d-flex flex-wrap gap-2 align-items-center mb-3" role="status">${ic("calendar-clock")}
+  if (due && S.view !== "review" && isAdmin()) out += `<div class="alert rv-alert d-flex flex-wrap gap-2 align-items-center mb-3" role="status">${ic("calendar-clock")}
       <div class="flex-grow-1" style="min-width:12rem"><b>It's time for the membership review.</b> The last one started ${fmtDate(due.started_at.slice(0, 10))}.</div>
       <button class="btn btn-sm btn-primary text-nowrap" data-action="rv-start">${ic("plus")}Start a review</button></div>`;
   const n = S.people.filter((p) => p.stage === "member" && p.status === "Not confirmed").length;
