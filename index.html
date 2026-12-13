@@ -902,6 +902,7 @@ const PERMS = [
   { key: "groups", mod: "people", sub: "More", icon: "book-open", label: "Manage Bible study groups", hint: "Create groups and put people in them", short: "Groups" },
   { key: "calls", mod: "people", sub: "More", icon: "phone-call", label: "Log check-up calls", hint: "Record calls to members and how they are", short: "Calls" },
   { key: "messages", mod: "people", sub: "More", icon: "message-square", label: "Send messages to groups", hint: "SMS or WhatsApp to members", short: "Messages" },
+  { key: "review", mod: "people", sub: "More", icon: "clipboard-check", label: "Help with the membership review", hint: "Confirm or excuse members while a review is open. Starting and closing a review stays with admins.", short: "Membership review" },
   { key: "people_reports", mod: "people", sub: "More", icon: "chart-column", label: "Membership reports", hint: "Member register, birthdays, visitors and more; Excel or PDF", short: "Membership reports" },
   { key: "ledger_view", mod: "ledger", icon: "eye", label: "Read the ledger", hint: "Services, sermons, ceremonies and attendance", short: "Read ledger" },
   { key: "ledger", mod: "ledger", icon: "pencil", label: "Add and edit ledger entries", hint: "Including adding new activity types", short: "Write ledger" },
@@ -917,7 +918,7 @@ const MODULES = [
 // Some features need others (the database applies the same rules).
 const IMPLIES = { import: ["assets"], assets: ["assets_view"], loans: ["assets_view"], maintenance: ["assets_view"], dispose: ["assets_view"], delete: ["assets_view"],
   labels: ["assets_view"], lists: ["assets_view"], reports: ["assets_view"], members_edit: ["members"], messages: ["members"], calls: ["members"], groups: ["members"],
-  people_reports: ["members"], outreach: ["outreach_view"], ledger: ["ledger_view"] };
+  people_reports: ["members"], review: ["members"], outreach: ["outreach_view"], ledger: ["ledger_view"] };
 const ALL_PERMS = PERMS.map((p) => p.key);
 const ASSET_PERMS = PERMS.filter((p) => p.mod === "assets").map((p) => p.key);
 const PEOPLE_PERMS = PERMS.filter((p) => p.mod === "people").map((p) => p.key);
@@ -959,7 +960,7 @@ const NAV = [
   { id: "members", label: "Members", icon: "users-round", perm: ["members", "members_add"], ws: "people" },
   { id: "groups", label: "Bible study groups", icon: "book-open", perm: "members", ws: "people" },
   { id: "gallery", label: "Gallery", icon: "images", perm: "members", ws: "people" },
-  { id: "review", label: "Membership review", icon: "clipboard-check", admin: true, perm: "members", ws: "people" },
+  { id: "review", label: "Membership review", icon: "clipboard-check", perm: "review", ws: "people" },
   { id: "calls", label: "Check-up calls", icon: "phone-call", perm: "members", ws: "people" },
   { id: "messages", label: "Messages", icon: "message-square", perm: "messages", ws: "people" },
   { id: "outreach", label: "Outreach", icon: "megaphone", perm: ["outreach", "outreach_view", "outreach_add", "members"], ws: "people" },
@@ -1350,7 +1351,7 @@ const ACTION_PERMS = {
   "add-visitor": ["outreach", "members_edit", "outreach_add"], "add-contact": ["outreach", "members_edit", "outreach_add"], "add-outreach": ["outreach", "members_edit"],
   "edit-outreach": ["outreach", "members_edit"], "delete-outreach": ["outreach", "members_edit"], "log-followup": ["outreach", "members_edit"],
   "make-visitor": ["outreach", "members_edit"], "edit-person": ["outreach", "members_edit", "members_add", "outreach_add"], "delete-person": ["outreach", "members_edit"],
-  "p-report": ["people_reports"], "nav-report": ["people_reports", "outreach"], "teen-edit": ["members_edit"], "teen-move": ["members_edit"], "teen-move-all": ["members_edit"], "rv-confirm": ["members"], "rv-excuse": ["members"], "rv-undo": ["members"], "rv-close": ["members"],
+  "p-report": ["people_reports"], "nav-report": ["people_reports", "outreach"], "teen-edit": ["members_edit"], "teen-move": ["members_edit"], "teen-move-all": ["members_edit"], "rv-confirm": ["review"], "rv-excuse": ["review"], "rv-undo": ["review"], "rv-close": ["members"],
   "rv-late": ["members"], "rv-inactive": ["members"], "rv-inactive-all": ["members"], "rv-start": ["members"],
   "call-log": ["calls", "members_edit"], "p-message": ["messages"], "msg-group": ["messages"], "msg-new": ["messages"], "rv-message": ["messages"], "cl-message": ["messages"], "bday-sms": ["messages"], "group-new": ["groups", "members_edit"], "group-edit": ["groups", "members_edit"], "group-add": ["groups", "members_edit"], "group-remove": ["groups", "members_edit"], "group-delete": ["groups", "members_edit"],
   "lg-new": ["ledger"], "lg-edit": ["ledger"], "lg-delete": ["ledger"], "lg-types": ["ledger"]
@@ -1385,7 +1386,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v32";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v33";   // keep in step with VERSION in sw.js
 let refreshing = false;
 async function refreshApp() {
   if (refreshing) return;
@@ -2403,6 +2404,7 @@ function inviteMessage(m) {
     p.has("groups") && "manage the Bible study groups",
     p.has("calls") && "log check-up calls to members",
     p.has("messages") && "send SMS and WhatsApp messages to groups of members",
+    p.has("review") && "confirm members during the membership review",
     p.has("people_reports") && "download membership reports",
     p.has("ledger_view") && (p.has("ledger") ? "keep the church ledger: services, sermons, ceremonies and attendance" : "read the church ledger"),
     p.has("analytics") && "see analytics",
@@ -5067,6 +5069,7 @@ function viewReview() {
       <div class="d-flex flex-wrap gap-1 mt-1">${badge("success", `${res.confirmed ?? 0} confirmed`)}${badge("warning", `${res.excused ?? 0} excused`)}${badge("secondary", `${res.not_confirmed ?? 0} not confirmed`)}${res.made_active ? badge("info", `${res.made_active} made active again`) : ""}</div></div>`; }).join("")}</div></div>` : "";
   if (!r) {
     const due = reviewDue(), months = Number(S.settings?.review_every_months ?? 12);
+    if (!isAdmin()) return head() + `<div class="card">${emptyState("clipboard-check", "No membership review is open right now. When an admin starts one, you can confirm members here.")}</div>` + hist;
     return head(`<button class="btn btn-primary" data-action="rv-start">${ic("plus")}Start a review</button>`) + reviewAlerts() + `
       <div class="card"><div class="card-body p-4">
         <h2 class="h5 mb-3">How a review works</h2>
@@ -5081,7 +5084,7 @@ function viewReview() {
       </div></div>` + hist;
   }
   return pageHead(esc(r.title), `Started ${fmtDate(r.started_at.slice(0, 10))}${r.closes_on ? ` · closes ${fmtDate(r.closes_on)}` : ""}${r.started_by ? ` by ${esc(r.started_by)}` : ""}`,
-      `<button class="btn btn-outline-danger" data-action="rv-close">${ic("lock")}Close the review</button>`) + `
+      isAdmin() ? `<button class="btn btn-outline-danger" data-action="rv-close">${ic("lock")}Close the review</button>` : "") + `
     <div id="rv-progress" class="mb-3"></div>
     <div class="card mb-3 rv-desk"><div class="card-body"><div class="row g-2 align-items-center">
       <div class="col-12 col-lg-8"><div class="input-group input-group-lg"><span class="input-group-text">${ic("search")}</span>
@@ -5168,7 +5171,7 @@ function deskReset() {
   renderReviewResults(); box?.focus({ preventScroll: true });
 }
 async function reviewConfirmClick(id) {
-  if (!isAdmin()) return toast("Only admins can confirm members.");
+  if (!can("review")) return toast("Your access doesn't include the membership review.");
   const p = personById(id), r = openReview(); if (!p || !r) return;
   const cm = checkMap(), kids = childrenOf(p).filter((c) => !cm.has(c.id) && !isNewSince(c, r));
   if (kids.length) {

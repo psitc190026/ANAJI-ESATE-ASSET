@@ -30,6 +30,7 @@ Hosted free on GitHub Pages, with data stored in Supabase.
 | `upgrade-messages-calls.sql` | Adds group messages, check-up calls and the birthday notification switch (run after `upgrade-review.sql`) |
 | `upgrade-groups.sql` | Adds the list of Bible study groups (run after `upgrade-messages-calls.sql`) |
 | `upgrade-access-ledger.sql` | Adds the Church Ledger and access by module (run after `upgrade-groups.sql`) |
+| `upgrade-review-access.sql` | Lets invited people help with the membership review (run after `upgrade-access-ledger.sql`) |
 | `supabase/functions/send-reminders/index.ts` | The small Supabase function that sends the notifications |
 | `supabase/functions/send-sms/index.ts` | The small Supabase function that sends group SMS (only needed if you use SMS) |
 
@@ -141,7 +142,7 @@ A module that's switched off doesn't appear for them at all, not even to look at
 | Module | Features you can tick |
 |---|---|
 | **Assets** | see the assets · add and edit items · lend and record returns · maintenance · disposals · delete items · import from Excel · QR labels · lists · asset reports |
-| **Membership** | *Register:* see the whole register · register new members · edit and delete any member. *Visitors and outreach:* see all visitors · record visitors and people reached · manage outreach and follow-up. *More:* Bible study groups · check-up calls · messages · membership reports |
+| **Membership** | *Register:* see the whole register · register new members · edit and delete any member. *Visitors and outreach:* see all visitors · record visitors and people reached · manage outreach and follow-up. *More:* Bible study groups · check-up calls · messages · membership reports · help with the membership review |
 | **Church Ledger** | read the ledger · add and edit entries (and new activity types) |
 | **Across the modules** | analytics · change history (only for the modules they have) |
 
