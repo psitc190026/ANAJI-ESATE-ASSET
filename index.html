@@ -372,10 +372,10 @@ body:not(.perm-ledger) .needs-ledger { display: none !important; }
 .idc-name { font-size: 3.3mm; font-weight: 700; color: #0C4A9A; margin-bottom: 1.2mm; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .idc-name.lg { font-size: 2.85mm; }
 .idc-name.xl { font-size: 2.45mm; }
-.idc dl { margin: 0; display: grid; gap: .5mm; }
-.idc dl div { display: flex; gap: 1mm; font-size: 2.15mm; min-width: 0; }
-.idc dt { font-weight: 400; color: #64748b; flex: none; width: 12mm; }
-.idc dd { margin: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.idc dl { margin: 0; display: grid; gap: .9mm; }
+.idc dl div { display: flex; gap: 1mm; font-size: 2.35mm; min-width: 0; }
+.idc dt { font-weight: 400; color: #64748b; flex: none; width: 14.5mm; white-space: nowrap; }
+.idc dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .idc-qr { width: 17mm; flex: none; display: flex; flex-direction: column; align-items: center; align-self: flex-end; margin-bottom: 1.5mm; }
 .idc-qr .qr { width: 17mm; height: 17mm; display: block; }
 .idc-qr small { font-size: 1.7mm; color: #64748b; margin-top: .3mm; white-space: nowrap; }
@@ -1498,7 +1498,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v41";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v42";   // keep in step with VERSION in sw.js
 let refreshing = false;
 /* Is a newer version of the app on the website? Returns its version, or "" if this one is current. */
 async function liveVersion() {
@@ -3541,7 +3541,10 @@ const memberNo = (p) => `${branchCode()}-${String(p.id).padStart(5, "0")}`;
 // "The Church of Pentecost - Anaji Estate Central" → "The Church of Pentecost" (the branch has its own line)
 const churchOnly = () => { const b = CFG.BRANCH_NAME.trim(), c = CFG.CHURCH_NAME.trim();
   return (b && c.toLowerCase().endsWith(b.toLowerCase()) ? c.slice(0, c.length - b.length).replace(/[\s,\-–—:|]+$/, "") : c) || c; };
-const idOpts = () => Object.assign({ phone: true, dob: false, sides: "both", back: "" }, store.get("cam-idcard") || {});
+const idOpts = () => { const old = store.get("cam-idcard") || {};   // the first version left the date of birth off
+  return Object.assign({ phone: true, dob: true, loc: true, sides: old.sides || "both", back: old.back || "" }, store.get("cam-idcard2") || {}); };
+const idLocation = (p) => { const st = (p.street || "").trim(), c = (p.city || "").trim();
+  return (c && st.toLowerCase().includes(c.toLowerCase()) ? st : [st, c].filter(Boolean).join(", ")) || (p.gps_address || "").trim(); };
 function idCardFront(p, o) {
   const url = pPhoto(p), name = pName(p, true) || "Unnamed";
   const ini = [p.first_name, p.last_name].filter(Boolean).map((x) => x.trim()[0] || "").join("").slice(0, 2).toUpperCase();
@@ -3554,7 +3557,7 @@ function idCardFront(p, o) {
       <div class="idc-photo">${url ? `<img src="${url}" alt="">` : `<span>${esc(ini || "?")}</span>`}</div>
       <div class="idc-info">
         <div class="idc-name${name.length > 34 ? " xl" : name.length > 24 ? " lg" : ""}">${esc(name)}</div>
-        <dl>${row("ID no.", memberNo(p))}${row("Ministry", p.ministry)}${row("Home cell", p.home_cell)}${o.phone ? row("Phone", p.phone) : ""}${o.dob && p.date_of_birth && !p.dob_estimated ? row("Born", fmtDate(p.date_of_birth)) : ""}${row(p.stage === "member" ? "Joined" : "First visit", p.stage === "member" ? (p.joined_date ? fmtDate(p.joined_date) : "") : (p.first_visit_date ? fmtDate(p.first_visit_date) : ""))}</dl>
+        <dl>${row("Member no.", memberNo(p))}${o.phone ? row("Phone", p.phone) : ""}${o.dob && p.date_of_birth && !p.dob_estimated ? row("Date of birth", fmtDate(p.date_of_birth)) : ""}${o.loc ? row("Location", idLocation(p)) : ""}</dl>
       </div>
       <div class="idc-qr">${qrSvg(personLink(p))}<small>Scan for details</small></div>
     </div>
@@ -3581,6 +3584,7 @@ async function idCardDialog(people) {
     <div class="mt-3 d-grid gap-2">
       <div class="form-check form-switch"><input class="form-check-input idc-opt" type="checkbox" id="idc-phone" ${o.phone ? "checked" : ""}><label class="form-check-label" for="idc-phone">Show phone number</label></div>
       <div class="form-check form-switch"><input class="form-check-input idc-opt" type="checkbox" id="idc-dob" ${o.dob ? "checked" : ""}><label class="form-check-label" for="idc-dob">Show date of birth</label></div>
+      <div class="form-check form-switch"><input class="form-check-input idc-opt" type="checkbox" id="idc-loc" ${o.loc ? "checked" : ""}><label class="form-check-label" for="idc-loc">Show location / street</label></div>
       <div><label class="form-label small fw-bold mb-1" for="idc-backtext">Contact on the back (optional)</label>
         <input class="form-control idc-opt" id="idc-backtext" maxlength="60" placeholder="e.g. the church office on 024 123 4567" value="${esc(o.back)}"></div>
       <div><span class="form-label small fw-bold d-block mb-1">Print</span>
@@ -3593,9 +3597,9 @@ async function idCardDialog(people) {
   idPreview();
 }
 function idRead() {
-  const o = { phone: !!$("#idc-phone")?.checked, dob: !!$("#idc-dob")?.checked, back: ($("#idc-backtext")?.value || "").trim(),
+  const o = { phone: !!$("#idc-phone")?.checked, dob: !!$("#idc-dob")?.checked, loc: !!$("#idc-loc")?.checked, back: ($("#idc-backtext")?.value || "").trim(),
     sides: document.querySelector('[name="idc-sides"]:checked')?.value || "both" };
-  store.set("cam-idcard", o); return o;
+  store.set("cam-idcard2", o); return o;
 }
 function idPreview() {
   const p = S.idPeople?.[0], o = idRead(); if (!p || !$("#idc-front")) return;
