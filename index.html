@@ -1498,7 +1498,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v43";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v44";   // keep in step with VERSION in sw.js
 let refreshing = false;
 /* Is a newer version of the app on the website? Returns its version, or "" if this one is current. */
 async function liveVersion() {
@@ -5300,7 +5300,7 @@ function viewPeopleDashboard(hello) {
 }
 
 /* ----- Membership review ----- */
-S.rv = { q: "", tab: "todo", method: (() => { try { return localStorage.getItem("cam-rv-method") || "In person"; } catch { return "In person"; } })() };
+S.rv = { q: "", tab: "todo", when: "", from: "", to: "", sort: "new", method: (() => { try { return localStorage.getItem("cam-rv-method") || "In person"; } catch { return "In person"; } })() };
 const RV_METHODS = ["In person", "Phone call", "Home visit", "Through home cell leader"];
 const RV_REASONS = ["Sick", "Travelling", "Away at school", "Elderly / housebound", "Working shifts", "Other"];
 const RV_OUT = ["Deceased", "Moved away", "Transferred"];
@@ -5400,6 +5400,40 @@ function viewReview() {
     </div></div></div>
     <div id="rv-results"></div>` + hist;
 }
+/* The day filter and sorting for people already confirmed or excused */
+const checkedDay = (c) => (c?.checked_at ? isoLocal(new Date(c.checked_at)) : "");
+function rvRange() {
+  const back = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return isoLocal(d); }, v = S.rv;
+  if (v.when === "today") return [back(0), back(0)];
+  if (v.when === "yesterday") return [back(1), back(1)];
+  if (v.when === "week") return [back(6), back(0)];
+  if (v.when === "pick") return v.from && v.to && v.from > v.to ? [v.to, v.from] : [v.from, v.to];
+  return ["", ""];
+}
+const rvFiltering = () => ["confirmed", "excused"].includes(S.rv.tab) && !S.rv.q.trim();
+function renderReviewFilter() {
+  const box = $("#rv-filter"), v = S.rv, on = rvFiltering(); if (!box) return;
+  const sig = on ? `${v.tab}|${v.when}|${v.sort}` : "off";
+  if (box.dataset.sig === sig) return;   // leave it alone while someone is typing a date
+  box.dataset.sig = sig;
+  const opts = (list, cur) => list.map(([k, l]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${l}</option>`).join("");
+  const done = v.tab === "excused" ? "Excused" : "Confirmed";
+  box.innerHTML = !on ? "" : `<div class="row g-2 mb-3">
+    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="rv-when">${done} on</label>
+      <select class="form-select" id="rv-when">${opts([["", "Any date"], ["today", "Today"], ["yesterday", "Yesterday"], ["week", "Last 7 days"], ["pick", "Choose dates…"]], v.when)}</select></div>
+    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="rv-sort">Sort by</label>
+      <select class="form-select" id="rv-sort">${opts([["new", "Latest first"], ["old", "Oldest first"], ["name", "Name A to Z"]], v.sort)}</select></div>
+    ${v.when === "pick" ? `<div class="col-12 col-sm-6 col-md-3"><label class="form-label small mb-1" for="rv-from">From</label><input type="date" class="form-control" id="rv-from" value="${esc(v.from)}"></div>
+    <div class="col-12 col-sm-6 col-md-3"><label class="form-label small mb-1" for="rv-to">To</label><input type="date" class="form-control" id="rv-to" value="${esc(v.to)}"></div>` : ""}</div>`;
+  enhanceDates(box);
+}
+document.addEventListener("change", (e) => {
+  const k = { "rv-when": "when", "rv-sort": "sort", "rv-from": "from", "rv-to": "to" }[e.target.id]; if (!k) return;
+  S.rv[k] = e.target.value;
+  if (k === "when" && e.target.value === "pick" && !S.rv.from && !S.rv.to) S.rv.from = S.rv.to = today();
+  renderReviewResults();
+  if (k === "when" || k === "sort") $("#" + e.target.id)?.focus({ preventScroll: true });
+});
 function renderReviewResults() {
   const el = $("#rv-results"); if (!el) return;
   const r = openReview(); if (!r) return;
@@ -5430,8 +5464,12 @@ function renderReviewResults() {
   const inTab = (p) => { const c = cm.get(p.id), nw = isNewSince(p, r);
     return { todo: !c && !nw, confirmed: c?.result === "confirmed", excused: c?.result === "excused", new: nw && !c, all: true }[S.rv.tab]; };
   // While searching, look across everyone so a confirmed person isn't reported as "not found".
-  const list = pool.filter((p) => match(p) && (q ? true : inTab(p))).sort((a, b) => pShort(a).localeCompare(pShort(b)));
-  const pg = pageSlice("review", list, S.rv.tab + "|" + q);
+  const byName = (a, b) => pShort(a).localeCompare(pShort(b)), filtering = rvFiltering(), [from, to] = filtering ? rvRange() : ["", ""];
+  const at = (p) => Date.parse(cm.get(p.id)?.checked_at || 0) || 0, dir = S.rv.sort === "old" ? 1 : -1;
+  const everyone = pool.filter((p) => match(p) && (q ? true : inTab(p)));
+  const list = everyone.filter((p) => { if (!from && !to) return true; const d = checkedDay(cm.get(p.id)); return !!d && (!from || d >= from) && (!to || d <= to); })
+    .sort(filtering && S.rv.sort !== "name" ? (a, b) => dir * (at(a) - at(b)) || byName(a, b) : byName);
+  const pg = pageSlice("review", list, [S.rv.tab, q, from, to, filtering ? S.rv.sort : ""].join("|"));
   const row = (p) => {
     const c = cm.get(p.id), nw = isNewSince(p, r), via = c?.via_person_id && c.via_person_id !== p.id && personById(c.via_person_id);
     const sub = [ageOf(p) !== null ? `${ageText(p)} yrs` : "", p.home_cell, p.phone && `…${String(p.phone).replace(/\D/g, "").slice(-4)}`,
@@ -5448,12 +5486,17 @@ function renderReviewResults() {
       <button type="button" class="rv-open" data-action="open-person" data-id="${p.id}" aria-label="Open ${esc(pName(p, true))}'s details">${avatar(p)}
         <span class="flex-grow-1 min-w-0"><span class="d-block fw-bold text-truncate rv-name">${esc(pName(p, true))} ${p.status !== "Active" ? pStatus(p) : ""}</span><span class="d-block small text-body-secondary">${sub}</span></span></button>${right}</div>`;
   };
-  el.innerHTML = `<ul class="nav nav-pills mb-3 gap-1 ${q ? "opacity-50" : ""}">${tabs.map(([k, label, n]) => `<li class="nav-item"><button class="nav-link ${S.rv.tab === k ? "active" : ""}" data-action="rv-tab" data-tab="${k}">${label}
-      <span class="badge rounded-pill ${S.rv.tab === k ? "bg-white text-dark" : "text-bg-primary"}">${n}</span></button></li>`).join("")}</ul>
+  if (!$("#rv-list")) el.innerHTML = `<div id="rv-tabs"></div><div id="rv-filter"></div><div id="rv-list"></div>`;
+  renderReviewFilter();
+  $("#rv-tabs").innerHTML = `<ul class="nav nav-pills mb-3 gap-1 ${q ? "opacity-50" : ""}">${tabs.map(([k, label, n]) => `<li class="nav-item"><button class="nav-link ${S.rv.tab === k ? "active" : ""}" data-action="rv-tab" data-tab="${k}">${label}
+      <span class="badge rounded-pill ${S.rv.tab === k ? "bg-white text-dark" : "text-bg-primary"}">${n}</span></button></li>`).join("")}</ul>`;
+  const span = !from && !to ? "" : from === to ? `on ${fmtDate(from)}` : from && to ? `from ${fmtDate(from)} to ${fmtDate(to)}` : from ? `from ${fmtDate(from)}` : `up to ${fmtDate(to)}`;
+  $("#rv-list").innerHTML = `
+    ${span ? `<div class="small text-body-secondary mb-2" role="status"><b>${list.length}</b> of ${everyone.length} ${S.rv.tab} ${span}</div>` : ""}
     ${q ? `<div class="small text-body-secondary mb-2">Searching everyone for “${esc(S.rv.q.trim())}”.</div>` : ""}
     ${list.length ? `<div class="card"><div class="list-group list-group-flush">${pg.rows.map(row).join("")}</div>
       <div class="card-footer bg-body small">${pager(pg, "members")}</div></div>`
-      : `<div class="card">${emptyState(q ? "search" : "circle-check", q ? `Nobody called “${esc(S.rv.q.trim())}” in the register. Check the spelling, or add them as a new member.` : S.rv.tab === "todo" ? "Everyone has been confirmed or excused." : "Nobody here yet.")}</div>`}`;
+      : `<div class="card">${emptyState(q ? "search" : "circle-check", q ? `Nobody called “${esc(S.rv.q.trim())}” in the register. Check the spelling, or add them as a new member.` : S.rv.tab === "todo" ? "Everyone has been confirmed or excused." : span && everyone.length ? `Nobody was ${S.rv.tab} ${span}. Try another date.` : "Nobody here yet.")}</div>`}`;
 }
 async function reviewChecksApply(ids, opts, r) {
   const now = new Date().toISOString(), cm = checkMap();
