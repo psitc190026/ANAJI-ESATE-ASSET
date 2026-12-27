@@ -1498,7 +1498,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v42";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v43";   // keep in step with VERSION in sw.js
 let refreshing = false;
 /* Is a newer version of the app on the website? Returns its version, or "" if this one is current. */
 async function liveVersion() {
@@ -1538,9 +1538,12 @@ async function refreshApp() {
     // a newer version of the app on the website? load it
     const live = await liveVersion();
     if (live) { toast("A new version of the app is ready. Loading it…"); try { sessionStorage.removeItem("cam-reloaded-for"); } catch {} loadNewVersion(live); return; }
-    await loadAll("all");
+    const acc = await checkAccess(true);
+    if (acc === "blocked") return;
+    if (acc !== "changed") await loadAll("all");
     if (modalOpen) closeModal();
     render();
+    if (acc === "changed") return;
     toast(`Up to date${pending && !outbox().length ? `: ${plural(pending, "change")} sent` : ""} · ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`);
   } catch (err) { toast(friendlyError(err)); }
   finally { refreshing = false; document.querySelectorAll(".js-refresh").forEach((b) => { b.classList.remove("spinning"); b.disabled = false; }); }
@@ -1664,7 +1667,52 @@ async function loadMe(session) {
     return { blocked: "The database needs the latest upgrade. An admin should run <b>upgrade-audit.sql</b> in Supabase (see the README)." };
   return { me };
 }
+/* The database quietly leaves out any permission it doesn't know yet (when an upgrade file hasn't been run). Say so instead of hiding it. */
+const lostAccess = (want, got) => want.role === "custom" && Array.isArray(got?.perms) ? (want.perms || []).filter((k) => !got.perms.includes(k)) : [];
+function lostAccessModal(m, lost, next) {
+  const files = [...new Set(lost.map((k) => k === "review" ? "upgrade-review-access.sql" : "upgrade-access-ledger.sql"))].sort();
+  openModal(`${ic("triangle-alert")}Some access was not saved`, `
+    <p>The database did not accept these for <b>${esc(m.full_name || m.email)}</b>:</p>
+    <ul>${lost.map((k) => `<li>${esc(PERMS.find((p) => p.key === k)?.label || k)}</li>`).join("")}</ul>
+    <p>It needs an upgrade first. In Supabase → SQL Editor, run ${files.map((x) => `<b>${x}</b>`).join(", then ")}. Then come back and give them this access again.</p>
+    ${next ? '<button type="button" class="btn btn-primary w-100" id="lost-next">Continue to the invitation</button>' : ""}`);
+  if (next) $("#lost-next").addEventListener("click", next);
+}
+/* An admin can change someone's access while they have the app open. This reads the person's own access again and applies it:
+   when the app comes back on screen, once a minute while it is open, and when they tap Refresh.
+   Returns "changed", "blocked", "later" (they are in the middle of a form) or "". */
+let accessBusy = false;
+async function checkAccess(force) {
+  if (accessBusy || !S.me || !S.session || isOffline()) return "";
+  accessBusy = true;
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session || session.user.id !== S.session.user.id) return "";
+    if (!S.accessV2) { const st = await sb.from("app_settings").select("access_v2").limit(1); if (!st.error && st.data?.[0]?.access_v2) S.accessV2 = true; }
+    const { data, error } = await sb.from("members").select("*");
+    if (error || !S.me) return "";
+    const email = (session.user.email || "").toLowerCase();
+    const me = (data || []).find((m) => m.user_id === session.user.id) || (data || []).find((m) => m.email === email);
+    if (!me || !me.active) {
+      closeModal(); store.del(KEYS.snap); S.me = null; S.session = null;
+      showLogin(me ? "Your access has been turned off. Contact an admin if this is a mistake." : `<b>${esc(email)}</b> no longer has access. Ask an admin to invite you.`);
+      return "blocked";
+    }
+    const key = (m) => m.role + "|" + permsOf(m).join();
+    if (key(me) === S.accessKey) return "";
+    const typing = document.activeElement?.closest?.("#view") && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (!force && (modalOpen || typing)) return "later";
+    S.me = me; enterApp();
+    await loadAll("all");
+    render();
+    toast("Your access was updated by an admin.");
+    return "changed";
+  } catch { return ""; }
+  finally { accessBusy = false; }
+}
+setInterval(() => { if (document.visibilityState === "visible") checkAccess(); }, 60000);
 function enterApp() {
+  S.accessKey = S.me.role + "|" + permsOf(S.me).join();
   [...document.body.classList].filter((c) => /^(role|perm)-/.test(c)).forEach((c) => document.body.classList.remove(c));
   document.body.classList.add(`role-${S.me.role}`, ...permsOf(S.me).map((p) => `perm-${p}`));
   document.body.classList.toggle("can-change", canEdit());
@@ -8026,16 +8074,19 @@ const FORMS = {
   async invite(form) {
     const fd = new FormData(form);
     const rec = { email: String(fd.get("email")).trim().toLowerCase(), full_name: textOrNull(fd.get("full_name")), ...readAccess(fd) };
-    const { error } = await sb.from("members").insert(rec); if (error) throw error;
-    return { msg: "Invitation created", after: () => shareInvite(rec) };
+    const { data, error } = await sb.from("members").insert(rec).select(); if (error) throw error;
+    const lost = lostAccess(rec, data?.[0]);
+    return { msg: "Invitation created", after: () => lost.length ? lostAccessModal(rec, lost, () => shareInvite(rec)) : shareInvite(rec) };
   },
   async "edit-user"(form) {
     const fd = new FormData(form), id = Number(form.dataset.id);
     const rec = { full_name: textOrNull(fd.get("full_name")), ...readAccess(fd) };
-    const { error } = await sb.from("members").update(rec).eq("id", id); if (error) throw error;
-    const m = S.members.find((x) => x.id === id);
+    const { data, error } = await sb.from("members").update(rec).eq("id", id).select(); if (error) throw error;
+    if (!data?.length) throw new Error("The change was not saved. Refresh and try again. Only an admin can change access.");
+    const m = S.members.find((x) => x.id === id), lost = lostAccess(rec, data[0]);
+    if (lost.length) return { msg: "Saved, but not everything", after: () => lostAccessModal({ ...m, ...rec }, lost) };
     if (m?.email === S.me.email) { Object.assign(S.me, rec); return { msg: "Changes saved", reload: true }; }
-    return { msg: "Changes saved" };
+    return { msg: `Changes saved. ${m?.full_name || m?.email || "They"} will see it within a minute if the app is open` };
   },
   async "set-password"(form) {
     const pw = String(new FormData(form).get("password"));
@@ -8176,6 +8227,7 @@ document.addEventListener("input", (e) => {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible" || !S.me || modalOpen) return;
   if (isOffline()) { if (navigator.onLine !== false) tryReconnect(); return; }
+  checkAccess();
   if (Date.now() - Date.parse(S.savedAt || 0) > 2 * 60 * 1000) refresh();
 });
 document.addEventListener("show.bs.collapse", (e) => { if (e.target.id === "h-changes") loadAssetHistory(e.target.dataset.asset); });
