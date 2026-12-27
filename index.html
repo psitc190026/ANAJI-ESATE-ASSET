@@ -1498,7 +1498,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v44";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v45";   // keep in step with VERSION in sw.js
 let refreshing = false;
 /* Is a newer version of the app on the website? Returns its version, or "" if this one is current. */
 async function liveVersion() {
@@ -5008,13 +5008,13 @@ S.rvRep = "";
 function reviewReportRows() {
   const r = lastReview(); if (!r) return [];
   const cm = checkMap();
-  const pool = S.people.filter((p) => p.stage === "member" && !isNewSince(p, r) && (!RV_OUT.includes(p.status) || cm.has(p.id)));
-  const res = (p) => { const c = cm.get(p.id); return c ? (c.result === "excused" ? "Excused" : "Confirmed") : r.closed_at ? "Not confirmed" : "Not yet confirmed"; };
-  return pool.filter((p) => !S.rvRep || { not: !cm.has(p.id), confirmed: cm.get(p.id)?.result === "confirmed", excused: cm.get(p.id)?.result === "excused" }[S.rvRep])
+  const pool = S.people.filter((p) => p.stage === "member" && (!isNewSince(p, r) || joinedInReview(p, r)) && (!RV_OUT.includes(p.status) || cm.has(p.id)));
+  const res = (p) => { const c = cm.get(p.id); return c ? (c.result === "excused" ? "Excused" : "Confirmed") : isNewSince(p, r) ? "Confirmed (new member)" : r.closed_at ? "Not confirmed" : "Not yet confirmed"; };
+  return pool.filter((p) => !S.rvRep || { not: !rvResult(p, r, cm), confirmed: rvResult(p, r, cm) === "confirmed", excused: rvResult(p, r, cm) === "excused" }[S.rvRep])
     .sort((a, b) => pShort(a).localeCompare(pShort(b))).map((p) => { const c = cm.get(p.id); return {
       "Name": pName(p, true), "Category": catOf(p), "Gender": p.gender || "", "Age": ageOf(p) ?? "", "Phone": p.phone || "", "Home cell": p.home_cell || "",
       "Ministry": p.ministry || "", "Status now": p.status, "Review result": res(p),
-      ...(S.rvRep === "not" ? {} : { "Reason": c?.reason || "", "How": c?.method || "", "Confirmed by": c?.checked_by_name || "", "Date": c?.checked_at ? c.checked_at.slice(0, 10) : "" }),
+      ...(S.rvRep === "not" ? {} : { "Reason": c?.reason || "", "How": c?.method || "", "Confirmed by": c?.checked_by_name || "", "Date": rvWhen(p, r, cm).slice(0, 10) }),
       "Parent": catOf(p) === "Child" ? p.parent_name || "" : "" }; });
 }
 
@@ -5178,15 +5178,15 @@ function peopleExtraCharts(act, adults, kids) {
   if (!S.reviewUpgrade) {
     const r = lastReview();
     if (r) {
-      const cm = checkMap(), base = reviewPool().filter((p) => !isNewSince(p, r));
-      const conf = base.filter((p) => cm.get(p.id)?.result === "confirmed").length, exc = base.filter((p) => cm.get(p.id)?.result === "excused").length;
-      const res = r.closed_at ? r.result || {} : null;
-      const cells = {}; base.forEach((p) => { const k = p.home_cell || "No home cell"; (cells[k] ||= { n: 0, d: 0 }).n++; if (cm.has(p.id)) cells[k].d++; });
+      const cm = checkMap(), base = reviewPool().filter((p) => !isNewSince(p, r) || joinedInReview(p, r)), nNew = rvNewCount(r);
+      const conf = base.filter((p) => rvResult(p, r, cm) === "confirmed").length, exc = base.filter((p) => rvResult(p, r, cm) === "excused").length;
+      const res = r.closed_at ? { ...(r.result || {}), confirmed: r.result?.confirmed == null ? conf : r.result.confirmed + nNew } : null;
+      const cells = {}; base.forEach((p) => { const k = p.home_cell || "No home cell"; (cells[k] ||= { n: 0, d: 0 }).n++; if (rvResult(p, r, cm)) cells[k].d++; });
       const cellRows = Object.entries(cells).map(([label, v]) => ({ label, value: pct(v.d, v.n) })).sort((a, b) => a.value - b.value).slice(0, 8);
       charts.push(chartCard("clipboard-check", r.title, r.closed_at ? `Closed ${fmtDate(r.closed_at.slice(0, 10))}` : `Open since ${fmtDate(r.started_at.slice(0, 10))}`,
         (res ? `${meter("Confirmed", res.confirmed ?? conf, (res.confirmed ?? conf) + (res.excused ?? exc) + (res.not_confirmed ?? 0))}
               ${meter("Excused", res.excused ?? exc, (res.confirmed ?? conf) + (res.excused ?? exc) + (res.not_confirmed ?? 0))}
-              <div class="small text-body-secondary mt-2">${res.not_confirmed ?? 0} marked Not confirmed when it closed${res.made_active ? ` · ${res.made_active} made active again` : ""}</div>`
+              <div class="small text-body-secondary mt-2">${res.not_confirmed ?? 0} marked Not confirmed when it closed${nNew ? ` · confirmed includes ${plural(nNew, "new member")}` : ""}${res.made_active ? ` · ${res.made_active} made active again` : ""}</div>`
              : `${meter("Confirmed or excused so far", conf + exc, base.length)}`)
         + (cellRows.length > 1 ? `<div class="fw-bold small mt-3 mb-2">Confirmed by home cell (lowest first)</div>${hbars(cellRows, { fmt: (v) => `${v}%` })}` : "")));
     }
@@ -5321,6 +5321,12 @@ const lastReview = () => S.reviews?.[0] || null;
 const openReview = () => (lastReview() && !lastReview().closed_at ? lastReview() : null);
 const checkMap = () => { const r = lastReview(); return new Map((S.checks || []).filter((c) => r && c.review_id === r.id).map((c) => [c.person_id, c])); };
 const isNewSince = (p, r) => !!p.created_at && p.created_at >= r.started_at;
+/* Members registered while the review is open count as confirmed: they were just met, so nobody has to confirm them again. */
+const rvResult = (p, r, cm) => cm.get(p.id)?.result || (isNewSince(p, r) ? "confirmed" : "");
+const rvWhen = (p, r, cm) => cm.get(p.id)?.checked_at || (!cm.has(p.id) && isNewSince(p, r) ? p.created_at : "");
+const joinedInReview = (p, r) => p.stage === "member" && isNewSince(p, r) && (!r.closed_at || p.created_at < r.closed_at);
+/* The total saved when a review closes counts only the people someone tapped Confirm for, so the new ones are added to it. */
+const rvNewCount = (r) => { const cm = r === lastReview() ? checkMap() : new Map(); return S.people.filter((p) => joinedInReview(p, r) && !cm.has(p.id)).length; };
 const reviewPool = () => S.people.filter((p) => p.stage === "member" && !RV_OUT.includes(p.status));
 const myName = () => S.me?.full_name || S.me?.email || "";
 const timeShort = (iso) => fmtWhen(iso);
@@ -5345,7 +5351,7 @@ function reviewAlerts() {
   let out = "";
   const r = openReview();
   if (r && isAdmin() && S.view !== "review") {
-    const cm = checkMap(), pool = reviewPool().filter((p) => !isNewSince(p, r)), done = pool.filter((p) => cm.has(p.id)).length;
+    const cm = checkMap(), pool = reviewPool(), done = pool.filter((p) => rvResult(p, r, cm)).length;
     out += `<div class="alert rv-alert d-flex flex-wrap gap-2 align-items-center mb-3" role="status">${ic("clipboard-check")}
       <div class="flex-grow-1" style="min-width:12rem"><b>${esc(r.title)} is open.</b> ${done} of ${pool.length} members confirmed.</div>
       <button class="btn btn-sm btn-primary text-nowrap" data-action="nav" data-view="review">${ic("arrow-right")}Open the review</button></div>`;
@@ -5368,11 +5374,11 @@ function viewReview() {
   const r = openReview();
   const history = S.reviews.filter((x) => x.closed_at);
   const hist = history.length ? `<div class="card mt-4"><div class="card-header">${ic("history")}Past reviews</div><div class="list-group list-group-flush">
-    ${history.map((x) => { const res = x.result || {}; return `<div class="list-group-item py-3"><div class="d-flex flex-wrap justify-content-between gap-2">
+    ${history.map((x) => { const res = x.result || {}, nw = rvNewCount(x); return `<div class="list-group-item py-3"><div class="d-flex flex-wrap justify-content-between gap-2">
       <b>${esc(x.title)}</b><span class="small text-body-secondary">${fmtDate(x.started_at.slice(0, 10))} to ${fmtDate(x.closed_at.slice(0, 10))}${x.closed_by ? ` · closed by ${esc(x.closed_by)}` : ""}</span></div>
       ${x === lastReview() && can("people_reports") ? `<div class="d-flex flex-wrap gap-2 my-2"><button class="btn btn-sm btn-outline-primary" data-action="rv-export" data-which="not">${ic("file-down")}Export not confirmed</button>
         <button class="btn btn-sm btn-outline-secondary" data-action="rv-export" data-which="">${ic("file-spreadsheet")}Export the full list</button></div>` : ""}
-      <div class="d-flex flex-wrap gap-1 mt-1">${badge("success", `${res.confirmed ?? 0} confirmed`)}${badge("warning", `${res.excused ?? 0} excused`)}${badge("secondary", `${res.not_confirmed ?? 0} not confirmed`)}${res.made_active ? badge("info", `${res.made_active} made active again`) : ""}</div></div>`; }).join("")}</div></div>` : "";
+      <div class="d-flex flex-wrap gap-1 mt-1">${badge("success", `${(res.confirmed ?? 0) + nw} confirmed${nw ? ` (${nw} new)` : ""}`)}${badge("warning", `${res.excused ?? 0} excused`)}${badge("secondary", `${res.not_confirmed ?? 0} not confirmed`)}${res.made_active ? badge("info", `${res.made_active} made active again`) : ""}</div></div>`; }).join("")}</div></div>` : "";
   if (!r) {
     const due = reviewDue(), months = Number(S.settings?.review_every_months ?? 12);
     if (!isAdmin()) return head() + `<div class="card">${emptyState("clipboard-check", "No membership review is open right now. When an admin starts one, you can confirm members here.")}</div>` + hist;
@@ -5401,7 +5407,7 @@ function viewReview() {
     <div id="rv-results"></div>` + hist;
 }
 /* The day filter and sorting for people already confirmed or excused */
-const checkedDay = (c) => (c?.checked_at ? isoLocal(new Date(c.checked_at)) : "");
+const dayOf = (iso) => (iso ? isoLocal(new Date(iso)) : "");
 function rvRange() {
   const back = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return isoLocal(d); }, v = S.rv;
   if (v.when === "today") return [back(0), back(0)];
@@ -5437,20 +5443,21 @@ document.addEventListener("change", (e) => {
 function renderReviewResults() {
   const el = $("#rv-results"); if (!el) return;
   const r = openReview(); if (!r) return;
-  const cm = checkMap(), pool = reviewPool(), base = pool.filter((p) => !isNewSince(p, r)), fresh = pool.filter((p) => isNewSince(p, r));
-  const conf = base.filter((p) => cm.get(p.id)?.result === "confirmed").length, exc = base.filter((p) => cm.get(p.id)?.result === "excused").length;
-  const todo = base.length - conf - exc, pct = base.length ? Math.round(((conf + exc) / base.length) * 100) : 0;
+  const cm = checkMap(), pool = reviewPool(), fresh = pool.filter((p) => isNewSince(p, r));
+  const conf = pool.filter((p) => rvResult(p, r, cm) === "confirmed").length, exc = pool.filter((p) => rvResult(p, r, cm) === "excused").length;
+  const all = pool.length, todo = all - conf - exc, pct = all ? Math.round(((conf + exc) / all) * 100) : 0;
+  const nNew = fresh.filter((p) => rvResult(p, r, cm) === "confirmed").length;
   const cells = {};
-  base.forEach((p) => { const k = p.home_cell || "No home cell"; (cells[k] ||= { n: 0, done: 0 }).n++; if (cm.has(p.id)) cells[k].done++; });
+  pool.forEach((p) => { const k = p.home_cell || "No home cell"; (cells[k] ||= { n: 0, done: 0 }).n++; if (rvResult(p, r, cm)) cells[k].done++; });
   const cellRows = Object.entries(cells).sort((a, b) => (b[1].n - b[1].done) - (a[1].n - a[1].done) || a[0].localeCompare(b[0]));
   const prog = $("#rv-progress");
   if (prog) prog.innerHTML = `<div class="card"><div class="card-body">
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-2">
-      <div><div class="rv-big">${conf + exc} <span>of ${base.length} done</span></div><div class="small text-body-secondary">${pct}% · updates every few seconds as other admins confirm people</div></div>
-      <div class="d-flex flex-wrap gap-1">${badge("success", `${conf} confirmed`)}${badge("warning", `${exc} excused`)}${badge("secondary", `${todo} not yet`)}${fresh.length ? badge("info", `${fresh.length} new since the start`) : ""}</div></div>
+      <div><div class="rv-big">${conf + exc} <span>of ${all} done</span></div><div class="small text-body-secondary">${pct}% · updates every few seconds as other admins confirm people</div></div>
+      <div class="d-flex flex-wrap gap-1">${badge("success", `${conf} confirmed${nNew ? ` (${nNew} new)` : ""}`)}${badge("warning", `${exc} excused`)}${badge("secondary", `${todo} not yet`)}</div></div>
     <div class="progress-stacked rv-bar" role="img" aria-label="${conf} confirmed, ${exc} excused, ${todo} not yet">
-      <div class="progress" style="width:${base.length ? (conf / base.length) * 100 : 0}%"><div class="progress-bar bg-success"></div></div>
-      <div class="progress" style="width:${base.length ? (exc / base.length) * 100 : 0}%"><div class="progress-bar bg-warning"></div></div></div>
+      <div class="progress" style="width:${all ? (conf / all) * 100 : 0}%"><div class="progress-bar bg-success"></div></div>
+      <div class="progress" style="width:${all ? (exc / all) * 100 : 0}%"><div class="progress-bar bg-warning"></div></div></div>
     ${can("people_reports") ? `<div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-sm btn-outline-primary" data-action="rv-export" data-which="not">${ic("file-down")}Export not yet confirmed (${todo})</button>
       <button class="btn btn-sm btn-outline-secondary" data-action="rv-export" data-which="">${ic("file-spreadsheet")}Export the full list</button></div>` : ""}
     ${cellRows.length > 1 ? `<details class="mt-3"><summary class="small fw-bold">By home cell</summary><div class="rv-cells mt-2">${cellRows.map(([k, v]) => `
@@ -5461,13 +5468,13 @@ function renderReviewResults() {
   if (!tabs.some(([k]) => k === S.rv.tab)) S.rv.tab = "todo";
   const q = S.rv.q.trim().toLowerCase(), digits = q.replace(/\D/g, "");
   const match = (p) => !q || [pName(p), p.home_cell, p.parent_name].some((v) => (v || "").toLowerCase().includes(q)) || (digits.length >= 3 && phoneKey(p.phone).includes(digits));
-  const inTab = (p) => { const c = cm.get(p.id), nw = isNewSince(p, r);
-    return { todo: !c && !nw, confirmed: c?.result === "confirmed", excused: c?.result === "excused", new: nw && !c, all: true }[S.rv.tab]; };
+  const inTab = (p) => { const res = rvResult(p, r, cm);
+    return { todo: !res, confirmed: res === "confirmed", excused: res === "excused", new: isNewSince(p, r), all: true }[S.rv.tab]; };
   // While searching, look across everyone so a confirmed person isn't reported as "not found".
   const byName = (a, b) => pShort(a).localeCompare(pShort(b)), filtering = rvFiltering(), [from, to] = filtering ? rvRange() : ["", ""];
-  const at = (p) => Date.parse(cm.get(p.id)?.checked_at || 0) || 0, dir = S.rv.sort === "old" ? 1 : -1;
+  const at = (p) => Date.parse(rvWhen(p, r, cm) || 0) || 0, dir = S.rv.sort === "old" ? 1 : -1;
   const everyone = pool.filter((p) => match(p) && (q ? true : inTab(p)));
-  const list = everyone.filter((p) => { if (!from && !to) return true; const d = checkedDay(cm.get(p.id)); return !!d && (!from || d >= from) && (!to || d <= to); })
+  const list = everyone.filter((p) => { if (!from && !to) return true; const d = dayOf(rvWhen(p, r, cm)); return !!d && (!from || d >= from) && (!to || d <= to); })
     .sort(filtering && S.rv.sort !== "name" ? (a, b) => dir * (at(a) - at(b)) || byName(a, b) : byName);
   const pg = pageSlice("review", list, [S.rv.tab, q, from, to, filtering ? S.rv.sort : ""].join("|"));
   const row = (p) => {
@@ -5477,12 +5484,13 @@ function renderReviewResults() {
     const right = c ? `<div class="text-end rv-done"><div>${c.result === "confirmed" ? badge("success", "Confirmed", "circle-check") : badge("warning", `Excused${c.reason ? `: ${esc(c.reason)}` : ""}`)}</div>
         <div class="small text-body-secondary">${esc(c.checked_by_name || "")}${c.checked_at ? ` · ${timeShort(c.checked_at)}` : ""}${via ? ` · with ${esc(pShort(via))}` : ""}</div>
         ${c.id > 0 ? `<button class="btn btn-link btn-sm p-0" data-action="rv-undo" data-id="${p.id}">Undo</button>` : `<span class="small text-body-secondary">${ic("cloud-off")}Waiting to send</span>`}</div>`
-      : nw ? badge("info", "New member: no need to confirm")
+      : nw ? `<div class="text-end rv-done"><div>${badge("success", "Confirmed", "circle-check")} ${badge("info", "New member")}</div>
+        <div class="small text-body-secondary">Registered ${timeShort(p.created_at)}</div></div>`
       : `<div class="d-flex gap-2 align-items-center"><button class="btn btn-success rv-confirm" data-action="rv-confirm" data-id="${p.id}">${ic("check")}Confirm</button>
           <div class="dropdown"><button class="btn btn-outline-secondary btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More for ${esc(pShort(p))}">${ic("ellipsis")}</button>
             <ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item" data-action="rv-excuse" data-id="${p.id}">${ic("clipboard-check")}Excused (sick, travelling…)</button></li>
             <li><button class="dropdown-item" data-action="open-person" data-id="${p.id}">${ic("user-round")}Open their details</button></li></ul></div></div>`;
-    return `<div class="list-group-item rv-row ${c ? "is-done" : ""}">
+    return `<div class="list-group-item rv-row ${c || nw ? "is-done" : ""}">
       <button type="button" class="rv-open" data-action="open-person" data-id="${p.id}" aria-label="Open ${esc(pName(p, true))}'s details">${avatar(p)}
         <span class="flex-grow-1 min-w-0"><span class="d-block fw-bold text-truncate rv-name">${esc(pName(p, true))} ${p.status !== "Active" ? pStatus(p) : ""}</span><span class="d-block small text-body-secondary">${sub}</span></span></button>${right}</div>`;
   };
@@ -5590,14 +5598,14 @@ async function reviewUndo(id) {
 async function reviewClose() {
   const r = openReview(); if (!r) return;
   const cm = checkMap(), pool = reviewPool(), base = pool.filter((p) => !isNewSince(p, r));
-  const conf = base.filter((p) => cm.get(p.id)?.result === "confirmed").length, exc = base.filter((p) => cm.get(p.id)?.result === "excused").length;
+  const conf = pool.filter((p) => rvResult(p, r, cm) === "confirmed").length, exc = pool.filter((p) => rvResult(p, r, cm) === "excused").length;
   const toUnconf = base.filter((p) => !cm.has(p.id) && p.status === "Active").length;
   const back = pool.filter((p) => cm.has(p.id) && ["Inactive", "Not confirmed"].includes(p.status)).length;
-  const fresh = pool.filter((p) => isNewSince(p, r)).length;
+  const fresh = pool.filter((p) => isNewSince(p, r) && !cm.has(p.id)).length;
   const ok = await confirmDialog(`Close ${r.title}?`, `<ul class="mb-2">
       <li><b>${conf}</b> confirmed and <b>${exc}</b> excused: they stay Active${back ? ` (${back} who were inactive become Active again)` : ""}.</li>
       <li><b>${toUnconf}</b> Active ${toUnconf === 1 ? "member wasn't" : "members weren't"} confirmed: they become <b>Not confirmed</b>.</li>
-      ${fresh ? `<li>${plural(fresh, "member")} added since the review started ${fresh === 1 ? "is" : "are"} left as they are.</li>` : ""}</ul>
+      ${fresh ? `<li>The confirmed number includes <b>${plural(fresh, "new member")}</b> registered during the review. ${fresh === 1 ? "They stay" : "They all stay"} in the register as ${fresh === 1 ? "they are" : "they are now"}.</li>` : ""}</ul>
     <p class="mb-0 small text-body-secondary">Nobody is made inactive yet. You can still confirm late arrivals afterwards.</p>`, "Close the review", "btn-danger");
   if (!ok) return;
   try {
