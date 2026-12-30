@@ -31,7 +31,7 @@ Hosted free on GitHub Pages, with data stored in Supabase.
 | `upgrade-groups.sql` | Adds the list of Bible study groups (run after `upgrade-messages-calls.sql`) |
 | `upgrade-access-ledger.sql` | Adds the Church Ledger and access by module (run after `upgrade-groups.sql`) |
 | `upgrade-review-access.sql` | Lets invited people help with the membership review (run after `upgrade-access-ledger.sql`) |
-| `upgrade-youth.sql` | Youth Ministry: meetings, attendance, money and the half-year and full-year reports (run after `upgrade-access-ledger.sql`; replaces `upgrade-youth-finance.sql`) |
+| `upgrade-everything-for-youth.sql` | Youth Ministry: meetings, attendance, money with signing and monthly approval, and the reports. One file with every step it needs; safe to run again after an update |
 | `upgrade-dup-check.sql` | Lets you mark people with the same name (e.g. twins) as different people |
 | `supabase/functions/send-reminders/index.ts` | The small Supabase function that sends the notifications |
 | `supabase/functions/send-sms/index.ts` | The small Supabase function that sends group SMS (only needed if you use SMS) |

@@ -662,6 +662,7 @@ body:not(.perm-ledger) .needs-ledger, body:not(.perm-youth) .needs-youth, body:n
 @media (max-width: 991.98px) { .yr-foot { bottom: calc(4.2rem + env(safe-area-inset-bottom)); } body:has(.yr-foot) .fab { display: none !important; } }
 .yr-table td:not(:first-child), .yr-table th:not(:first-child) { width: 6.5rem; text-align: right; } .yr-table input { text-align: right; min-width: 4.2rem; } .yr-table .yr-h td { background: var(--bs-tertiary-bg); font-weight: 700; text-align: left; }
 .yr-table input::placeholder { color: var(--bs-secondary-color); opacity: 1; }
+.yf-sign { border: 1px solid var(--bs-border-color); border-radius: .6rem; padding: .7rem .8rem .7rem 2.4rem; background: var(--bs-tertiary-bg); }
 .yf-big { font-size: 2rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .yf-table th:not(:first-child), .yf-table td:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .yf-table tfoot td { font-weight: 700; }
 .ws-seg.four { flex-wrap: wrap; } .ws-seg.four button { flex: 1 1 calc(50% - 4px); flex-direction: row; font-size: .8rem; }
@@ -967,7 +968,8 @@ const PERMS = [
   { key: "youthact_view", mod: "youth", sub: "Meetings, attendance and reports", icon: "eye", label: "See youth activities and reports", hint: "Topics, attendance, the full report and the statistics form (read only, no money)", short: "See youth activities" },
   { key: "youthact", mod: "youth", sub: "Meetings, attendance and reports", icon: "pencil", label: "Log youth activities", hint: "Log meetings and programmes, and prepare the half-year and full-year reports", short: "Log youth activities" },
   { key: "youth_view", mod: "youth", sub: "Youth money", icon: "eye", label: "See the youth finances", hint: "Offerings, money used and borrowed, what is left, and the reports (read only)", short: "See youth finance" },
-  { key: "youth", mod: "youth", sub: "Youth money", icon: "pencil", label: "Record youth money", hint: "Add, correct and delete offerings, money used and money borrowed", short: "Record youth finance" },
+  { key: "youth", mod: "youth", sub: "Youth money", icon: "pencil", label: "Record youth money", hint: "Add, correct and sign for offerings, money used and money borrowed", short: "Record youth finance" },
+  { key: "youth_approve", mod: "youth", sub: "Youth money", icon: "clipboard-check", label: "Approve the youth money", hint: "For the youth leader: check each month and approve it. An approved month is locked. They can look at the money, but not record it unless that is ticked too.", short: "Approve youth money" },
   { key: "analytics", mod: "general", icon: "chart-pie", label: "See analytics", hint: "Charts for the modules they can see", short: "Analytics" },
   { key: "activity", mod: "general", icon: "activity", label: "See the change history", hint: "Who changed what, and when, in the modules they can see", short: "History" }
 ];
@@ -981,7 +983,7 @@ const MODULES = [
 // Some features need others (the database applies the same rules).
 const IMPLIES = { import: ["assets"], assets: ["assets_view"], loans: ["assets_view"], maintenance: ["assets_view"], dispose: ["assets_view"], delete: ["assets_view"],
   labels: ["assets_view"], lists: ["assets_view"], reports: ["assets_view"], members_edit: ["members"], messages: ["members"], calls: ["members"], groups: ["members"],
-  people_reports: ["members"], review: ["members"], outreach: ["outreach_view"], ledger: ["ledger_view"], youth: ["youth_view"], youthact: ["youthact_view"] };
+  people_reports: ["members"], review: ["members"], outreach: ["outreach_view"], ledger: ["ledger_view"], youth: ["youth_view"], youth_approve: ["youth_view"], youthact: ["youthact_view"] };
 const ALL_PERMS = PERMS.map((p) => p.key);
 const ASSET_PERMS = PERMS.filter((p) => p.mod === "assets").map((p) => p.key);
 const PEOPLE_PERMS = PERMS.filter((p) => p.mod === "people").map((p) => p.key);
@@ -1007,7 +1009,7 @@ const S = {
   me: null, session: null, settings: {}, members: [],
   assets: [], categories: [], locations: [], ministries: [], borrowings: [], maintenance: [], plans: [],
   photos: {}, view: "dashboard", offline: false, savedAt: null,
-  people: [], outreaches: [], followups: [], pPhotos: {}, reviews: [], checks: [], calls: [], msgs: [], cells: [], ledger: [], lgTypes: [], youth: [], yevents: [], yreps: [],
+  people: [], outreaches: [], followups: [], pPhotos: {}, reviews: [], checks: [], calls: [], msgs: [], cells: [], ledger: [], lgTypes: [], youth: [], yevents: [], yreps: [], yapprovals: [],
   act: { rows: [], type: "", q: "", done: false, loading: false },
   filters: { q: "", category: "", location: "", ministry: "", status: "" },
   loanTab: "out", maintTab: "upcoming", report: "register", importPlan: null
@@ -1025,6 +1027,7 @@ const NAV = [
   { id: "youthloans", label: "Borrowed money", icon: "hand-coins", perm: "youth_view", ws: "youth" },
   { id: "youthsum", label: "Money summary", icon: "chart-pie", perm: "youth_view", ws: "youth" },
   { id: "yreps", label: "Half / full-year report", icon: "file-text", perm: ["youthact_view", "youth_view"], ws: "youth" },
+  { id: "yappr", label: "Monthly approval", icon: "clipboard-check", perm: "youth_view", ws: "youth" },
   { id: "members", label: "Members", icon: "users-round", perm: ["members", "members_add"], ws: "people" },
   { id: "groups", label: "Bible study groups", icon: "book-open", perm: "members", ws: "people" },
   { id: "gallery", label: "Gallery", icon: "images", perm: "members", ws: "people" },
@@ -1400,7 +1403,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
-const DATA_KEYS = ["assets", "categories", "locations", "ministries", "borrowings", "maintenance", "plans", "members", "photos", "people", "outreaches", "followups", "pPhotos", "reviews", "checks", "calls", "msgs", "cells", "ledger", "lgTypes", "youth", "yevents", "yreps"];
+const DATA_KEYS = ["assets", "categories", "locations", "ministries", "borrowings", "maintenance", "plans", "members", "photos", "people", "outreaches", "followups", "pPhotos", "reviews", "checks", "calls", "msgs", "cells", "ledger", "lgTypes", "youth", "yevents", "yreps", "yapprovals"];
 const isNetErr = (err) => /Failed to fetch|NetworkError|Load failed|fetch failed|network request|ERR_INTERNET|ERR_NAME_NOT_RESOLVED/i.test(err?.message || String(err || ""));
 const isOffline = () => S.offline || navigator.onLine === false;
 let tempSeq = 0;
@@ -1493,7 +1496,7 @@ const ACTION_PERMS = {
   "p-report": ["people_reports"], "nav-report": ["people_reports", "outreach"], "teen-edit": ["members_edit"], "teen-move": ["members_edit"], "teen-move-all": ["members_edit"], "rv-confirm": ["review"], "rv-excuse": ["review"], "rv-undo": ["review"], "rv-close": ["members"],
   "rv-late": ["members"], "rv-inactive": ["members"], "rv-inactive-all": ["members"], "rv-start": ["members"],
   "call-log": ["calls", "members_edit"], "p-message": ["messages"], "msg-group": ["messages"], "msg-new": ["messages"], "msg-pick": ["messages"], "p-idcard": ["members"], "p-idcards": ["members"], "p-msg-one": ["messages"], "rv-message": ["messages"], "cl-message": ["messages"], "bday-sms": ["messages"], "group-new": ["groups", "members_edit"], "group-edit": ["groups", "members_edit"], "group-add": ["groups", "members_edit"], "group-remove": ["groups", "members_edit"], "group-delete": ["groups", "members_edit"],
-  "lg-new": ["ledger"], "lg-edit": ["ledger"], "lg-delete": ["ledger"], "lg-types": ["ledger"], "yf-new": ["youth"], "yf-edit": ["youth"], "yf-delete": ["youth"], "ya-new": ["youthact"], "ya-edit": ["youthact"], "ya-delete": ["youthact"], "yr-save": ["youthact", "youth"], "yr-last": ["youthact"]
+  "lg-new": ["ledger"], "lg-edit": ["ledger"], "lg-delete": ["ledger"], "lg-types": ["ledger"], "yf-new": ["youth"], "yf-edit": ["youth"], "yf-delete": ["youth"], "ya-new": ["youthact"], "ya-edit": ["youthact"], "ya-delete": ["youthact"], "yr-save": ["youthact", "youth"], "yr-last": ["youthact"], "yp-approve": ["youth_approve"], "yp-undo": ["youth_approve"], "yf-sign": ["youth"]
 };
 const OFFLINE_FORMS = new Set(["list-rename", "asset", "loan", "return", "service", "find-tag", "person", "followup", "visit", "outreach"]);
 const ONLINE_ACTIONS = new Set(["lbl-tags", "push-on", "push-off", "push-test", "reminders-now", "split-asset", "delete-asset", "delete-service", "delete-item", "open-import", "run-import", "invite-user",
@@ -1526,7 +1529,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v48";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v49";   // keep in step with VERSION in sw.js
 let refreshing = false;
 /* Is a newer version of the app on the website? Returns its version, or "" if this one is current. */
 async function liveVersion() {
@@ -1648,7 +1651,7 @@ async function init() {
   if (linkedP) { S.pendingPerson = linkedP; S.view = "members"; S.ws = "people"; history.replaceState(null, "", location.pathname); }
   const want = new URLSearchParams(location.search).get("view");
   if (new URLSearchParams(location.search).get("open") === "birthdays") S.pendingOpen = "birthdays";
-  if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings", "members", "outreach", "analytics", "gallery", "review", "calls", "messages", "groups", "ledger", "youth", "youthloans", "youthsum", "yacts", "yreps", "assistant"].includes(want)) {
+  if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings", "members", "outreach", "analytics", "gallery", "review", "calls", "messages", "groups", "ledger", "youth", "youthloans", "youthsum", "yacts", "yreps", "yappr", "assistant"].includes(want)) {
     S.view = want; if (VIEW_WS[want]) S.ws = VIEW_WS[want]; history.replaceState(null, "", location.pathname);
   }
   if (S.pendingOpen) { S.ws = "people"; history.replaceState(null, "", location.pathname); }
@@ -1698,7 +1701,7 @@ async function loadMe(session) {
 /* The database quietly leaves out any permission it doesn't know yet (when an upgrade file hasn't been run). Say so instead of hiding it. */
 const lostAccess = (want, got) => want.role === "custom" && Array.isArray(got?.perms) ? (want.perms || []).filter((k) => !got.perms.includes(k)) : [];
 function lostAccessModal(m, lost, next) {
-  const files = [...new Set(lost.map((k) => k.startsWith("youth") ? "upgrade-youth.sql" : k === "review" ? "upgrade-review-access.sql" : "upgrade-access-ledger.sql"))].sort();
+  const files = [...new Set(lost.map((k) => k.startsWith("youth") ? "upgrade-everything-for-youth.sql" : k === "review" ? "upgrade-review-access.sql" : "upgrade-access-ledger.sql"))].sort();
   openModal(`${ic("triangle-alert")}Some access was not saved`, `
     <p>The database did not accept these for <b>${esc(m.full_name || m.email)}</b>:</p>
     <ul>${lost.map((k) => `<li>${esc(PERMS.find((p) => p.key === k)?.label || k)}</li>`).join("")}</ul>
@@ -1862,7 +1865,7 @@ function render() {
     ul.scrollLeft += a.getBoundingClientRect().left - ul.getBoundingClientRect().left - 12;
   }));
   const views = { dashboard: viewDashboard, assets: viewAssets, loans: viewLoans, maintenance: viewMaintenance, reports: viewReports, lists: viewLists, users: viewUsers, settings: viewSettings, activity: viewActivity,
-    members: viewMembers, outreach: viewOutreach, analytics: viewAnalytics, gallery: viewGallery, review: viewReview, calls: viewCalls, messages: viewMessages, groups: viewGroups, ledger: viewLedger, youth: viewYouth, youthloans: viewYouthLoans, youthsum: viewYouthSummary, yacts: viewYouthActs, yreps: viewYouthReports, assistant: viewAssistant };
+    members: viewMembers, outreach: viewOutreach, analytics: viewAnalytics, gallery: viewGallery, review: viewReview, calls: viewCalls, messages: viewMessages, groups: viewGroups, ledger: viewLedger, youth: viewYouth, youthloans: viewYouthLoans, youthsum: viewYouthSummary, yacts: viewYouthActs, yreps: viewYouthReports, yappr: viewYouthApprovals, assistant: viewAssistant };
   $("#view").innerHTML = (views[S.view] || viewDashboard)();
   if (S.view === "assets") renderAssetResults();
   if (S.view === "members") renderPeopleResults();
@@ -2190,7 +2193,7 @@ function viewMaintenance() {
 const REPORTS = {
   ledger: { noun: "Entries", title: "Church ledger", ws: "ledger", perm: "ledger_view", when: () => !S.ledgerUpgrade, hide: ["Notes", "Recorded by", "Scriptures"], rows: () => ledgerReportRows() },
   yacts: { noun: "Activities", title: "Youth activities and attendance", area: "Youth Ministry", ws: "youth", perm: "youthact_view", when: () => !S.yactUpgrade, hide: ["Speaker", "For", "About", "Place", "Visited by", "Souls won", "Recorded by"], rows: () => youthActRows() },
-  youth: { noun: "Records", title: "Youth finance records", area: "Youth Finance", ws: "youth", perm: "youth_view", when: () => !S.youthUpgrade, hide: ["Day", "Paid to", "Approved by", "Note", "Recorded by"], rows: () => youthReportRows() },
+  youth: { noun: "Records", title: "Youth finance records", area: "Youth Finance", ws: "youth", perm: "youth_view", when: () => !S.youthUpgrade, hide: ["Day", "Paid to", "Approved by", "Note", "Recorded by", "Month approved by"], rows: () => youthReportRows() },
   youthsum: { noun: "Months", title: "Youth finance summary", area: "Youth Finance", ws: "youth", perm: "youth_view", when: () => !S.youthUpgrade, rows: () => youthSummaryRows() },
   register: { noun: "Asset records", title: "Asset register", rows: () => S.assets.map((a) => ({
     "Asset tag": a.asset_tag || "", "Name": a.name, "Quantity": qty(a), "Category": nameOf(S.categories, a.category_id),
@@ -2635,6 +2638,7 @@ function inviteMessage(m) {
     p.has("ledger_view") && (p.has("ledger") ? "keep the church ledger: services, sermons, ceremonies and attendance" : "read the church ledger"),
     p.has("youthact_view") && (p.has("youthact") ? "log youth meetings and attendance, and prepare the youth reports" : "see the youth activities and reports"),
     p.has("youth_view") && (p.has("youth") ? "keep the youth finances: Monday offerings, money used and money borrowed" : "see the youth finances"),
+    p.has("youth_approve") && "approve the youth money each month",
     p.has("analytics") && "see analytics",
     p.has("activity") && "see the change history (who changed what)",
     m.role === "admin" && "invite people and manage church settings"
@@ -2900,7 +2904,7 @@ ADMIN_FORMS["clear-data"] = async (form) => {
 
 /* ----- Activity: the change history ----- */
 const ACT_TYPES = { "": "All changes", assets: "Items", borrowings: "Borrowing", maintenance: "Maintenance and schedules", lists: "Lists", people: "Members and outreach", youth: "Youth", app_settings: "Church details", members: "Users" };
-const ACT_TABLES = { assets: ["assets"], borrowings: ["borrowings"], maintenance: ["maintenance", "maintenance_plans"], lists: ["categories", "locations", "ministries"], people: ["people", "outreaches", "followups"], youth: ["youth_money", "youth_events"], app_settings: ["app_settings", "reset"], members: ["members"] };
+const ACT_TABLES = { assets: ["assets"], borrowings: ["borrowings"], maintenance: ["maintenance", "maintenance_plans"], lists: ["categories", "locations", "ministries"], people: ["people", "outreaches", "followups"], youth: ["youth_money", "youth_events", "youth_approvals"], app_settings: ["app_settings", "reset"], members: ["members"] };
 const ACT_INFO = {
   assets: { icon: "package", insert: "added", update: "edited", delete: "deleted" },
   borrowings: { icon: "arrow-left-right", insert: "lent", update: "updated the loan of", delete: "deleted the loan of" },
@@ -2916,7 +2920,8 @@ const ACT_INFO = {
   outreaches: { icon: "megaphone", insert: "created the outreach", update: "edited the outreach", delete: "deleted the outreach" },
   followups: { icon: "calendar-check", insert: "logged a follow-up with", update: "edited a follow-up with", delete: "deleted a follow-up with" },
   youth_money: { icon: "wallet", insert: "recorded", update: "changed", delete: "deleted" },
-  youth_events: { icon: "users-round", insert: "logged the youth activity", update: "changed the youth activity", delete: "deleted the youth activity" }
+  youth_events: { icon: "users-round", insert: "logged the youth activity", update: "changed the youth activity", delete: "deleted the youth activity" },
+  youth_approvals: { icon: "clipboard-check", insert: "approved", update: "changed the approval of", delete: "undid the approval of" }
 };
 const yesNo = (v) => (v ? "Yes" : "No");
 const FIELDS = {
@@ -2938,12 +2943,12 @@ const FIELDS = {
   category: "Category", title: "Title", follow_up: "Follow-up", next_follow_up: ["Next follow-up", fmtDate], response: "Response",
   water_baptism: ["Water baptism", yesNo], holy_spirit_baptism: ["Holy Ghost baptism", yesNo], communicant: ["Communicant", yesNo], dedicated: ["Dedicated", yesNo],
   held_on: ["Date", fmtDate], place: "Place", method: "How", note: "Note", amount: ["Amount", money], entry_date: ["Date", fmtDate], person: "Person", approved_by: "Approved by", event_date: ["Date", fmtDate], end_date: ["Last day", fmtDate], scripture: "Scripture", speaker: "Speaker", summary: "About", brothers: "Brothers", sisters: "Sisters", total: "Attendance",
-  souls_won: "Souls won", hg_baptised: "Holy Ghost baptism", converts_baptised: "Converts baptised"
+  souls_won: "Souls won", hg_baptised: "Holy Ghost baptism", converts_baptised: "Converts baptised", signed: ["Signed", yesNo], offering: ["Offering", money], balance: ["Money left", money]
 };
 const ACT_SHOW_ON_ADD = {
   assets: ["quantity", "status", "location_id", "cost"], borrowings: ["quantity", "due_on", "purpose"],
   maintenance: ["service_date", "cost", "performed_by"], maintenance_plans: ["every", "unit", "next_due"], members: ["role"],
-  people: ["phone", "member_type", "response"], outreaches: ["held_on", "place"], followups: ["method", "note"], youth_money: ["entry_date", "person", "note"], youth_events: ["event_date", "scripture", "total"]
+  people: ["phone", "member_type", "response"], outreaches: ["held_on", "place"], followups: ["method", "note"], youth_money: ["entry_date", "person", "note"], youth_events: ["event_date", "scripture", "total"], youth_approvals: ["offering", "balance"]
 };
 function fmtField(key, v) {
   if (v === null || v === undefined || v === "") return "—";
@@ -3265,7 +3270,7 @@ function renderBottomNav(urgent) {
        ["analytics", "chart-pie", "Analytics", "analytics"], ["reports", "chart-column", "Reports", ["people_reports", "outreach"]]].filter(([, , , perm]) => !perm || [].concat(perm).some(can)).slice(0, 4)
     : curWs() === "ledger" ? [["dashboard", "layout-dashboard", "Home"], ["ledger", "notebook-text", "Ledger"], ["analytics", "chart-pie", "Analytics", "analytics"],
        ["reports", "chart-column", "Reports", "ledger_view"]].filter(([, , , perm]) => !perm || [].concat(perm).some(can))
-    : curWs() === "youth" ? [["dashboard", "layout-dashboard", "Home"], ["yacts", "users-round", "Activities", "youthact_view"], ["youth", "wallet", "Money", "youth_view"], ["yreps", "file-text", "Report"], ["youthsum", "chart-pie", "Summary", "youth_view"]].filter(([, , , perm]) => !perm || can(perm)).slice(0, 4)
+    : curWs() === "youth" ? [["dashboard", "layout-dashboard", "Home"], ["yacts", "users-round", "Activities", "youthact_view"], ["youth", "wallet", "Money", "youth_view"], ["yreps", "file-text", "Report"], ["yappr", "clipboard-check", "Approve", "youth_approve"], ["youthsum", "chart-pie", "Summary", "youth_view"]].filter(([, , , perm]) => !perm || can(perm)).slice(0, 4)
     : [["dashboard", "layout-dashboard", "Home"], ["assets", "package", "Assets"], ["loans", "arrow-left-right", "Loans"], ["maintenance", "wrench", "Service"]];
   const inMain = BOTTOM_NAV.some(([v]) => v === S.view);
   el.innerHTML = BOTTOM_NAV.map(([v, icon, label]) => `<button type="button" class="${S.view === v ? "active" : ""}" data-action="nav" data-view="${v}" ${S.view === v ? 'aria-current="page"' : ""}>
@@ -4904,6 +4909,10 @@ async function peopleAction(action, el, id) {
     case "ya-open": yaDetail(Number(id)); return true;
     case "ya-edit": yaForm(Number(id)); return true;
     case "ya-delete": yaDelete(Number(id)); return true;
+    case "yp-open": ypOpen(el.dataset.month); return true;
+    case "yp-approve": ypApprove(el.dataset.month, el); return true;
+    case "yp-undo": ypUndo(el.dataset.month); return true;
+    case "yf-sign": { const e = S.youth.find((x) => x.id === Number(id)); if (!e) return true; el.disabled = true; yfSignNow(e).then((q) => { saveSnapshot(); render(); yfDetail(e.id); toast(q.queued ? QUEUED_MSG : "Signed"); }).catch((err) => { toast(friendlyError(err)); el.disabled = false; }); return true; }
     case "yr-tab": S.yr.tab = el.dataset.tab; render(); return true;
     case "yr-save": yrSave(el); return true;
     case "yr-word": yrDownload(el); return true;
@@ -6211,17 +6220,17 @@ const yfWhat = (e) => {
 const lastMonday = () => { const d = new Date(today() + "T00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoLocal(d); };
 const yfYears = () => [...new Set([today().slice(0, 4), ...S.youth.map((e) => e.entry_date.slice(0, 4))])].sort().reverse();
 async function loadYouth() {
-  S.youth = []; S.yevents = []; S.yreps = [];
+  S.youth = []; S.yevents = []; S.yreps = []; S.yapprovals = [];
   const money = can("youth_view"), act = can("youthact_view"); if (!money && !act) return;
   const none = { data: [], error: null };
-  const [m, e, rp] = await Promise.all([money ? fetchAll(() => sb.from("youth_money").select("*").order("entry_date", { ascending: false }).order("id", { ascending: false })) : none,
-    act ? fetchAll(() => sb.from("youth_events").select("*").order("event_date", { ascending: false }).order("id", { ascending: false })) : none, sb.from("youth_reports").select("*").order("id")]);
-  const net = [m, e, rp].find((x) => x.error && isNetErr(x.error)); if (net) throw net.error;
-  S.youthUpgrade = !!m.error; S.yactUpgrade = !!(e.error || rp.error);
+  const [m, e, rp, ap] = await Promise.all([money ? fetchAll(() => sb.from("youth_money").select("*").order("entry_date", { ascending: false }).order("id", { ascending: false })) : none,
+    act ? fetchAll(() => sb.from("youth_events").select("*").order("event_date", { ascending: false }).order("id", { ascending: false })) : none, sb.from("youth_reports").select("*").order("id"), money ? sb.from("youth_approvals").select("*").order("month") : none]);
+  const net = [m, e, rp, ap].find((x) => x.error && isNetErr(x.error)); if (net) throw net.error;
+  S.youthUpgrade = !!m.error; S.yactUpgrade = !!(e.error || rp.error); S.yapprUpgrade = !!ap.error; S.yapprovals = ap.data || [];
   S.youth = m.data || []; S.yevents = e.data || []; S.yreps = rp.data || []; yfSort(); yaSort();
 }
 const youthUpgradeNote = () => `<div class="alert alert-warning d-flex gap-2">${ic("triangle-alert")}<div>The youth section isn't fully set up in the database yet.
-  Run <b>upgrade-youth.sql</b> in Supabase (SQL Editor → New query → Run), then refresh this page.</div></div>`;
+  Run <b>upgrade-everything-for-youth.sql</b> in Supabase (SQL Editor → New query → Run), then refresh this page.</div></div>`;
 /* One line per month of a year: what came in, what went out and what was left */
 function yfMonths(y) {
   let bal = yfNet(S.youth.filter((e) => e.entry_date < `${y}-01-01`)), acc = 0;
@@ -6260,14 +6269,18 @@ function yfRow(e) {
   return `<a href="#" class="list-group-item list-group-item-action lg-row" data-action="yf-open" data-id="${e.id}">
     <div class="lg-date" aria-hidden="true"><b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined, { weekday: "short" })}</span></div>
     <div class="flex-grow-1 min-w-0"><div class="fw-bold text-truncate">${esc(yfWhat(e))}</div>
-      <div class="small text-body-secondary text-truncate">${sub || k.label}</div></div>
+      <div class="small text-body-secondary text-truncate">${sub || k.label}</div>
+      ${S.yapprUpgrade ? "" : `<div class="small text-truncate ${e.signed ? "text-body-secondary" : "text-danger"}">${e.signed ? `Signed: ${esc(e.signed_by_name || "—")}` : "Not signed"}${yMonth(e.entry_date) ? " · Approved" : ""}</div>`}</div>
     <div class="text-end flex-none"><div class="yf-amt ${k.sign > 0 ? "in" : "out"}">${k.sign > 0 ? "+" : "−"}${esc(num2(e.amount))}</div>
       ${e.kind === "loan" ? `<div class="small ${owed ? "text-danger" : "text-body-secondary"}">${owed ? `${esc(num2(owed))} owed` : "Paid back"}</div>` : ""}</div></a>`;
 }
 function viewYouthDashboard() {
-  const act = can("youthact_view") && !S.yactUpgrade, money = can("youth_view") && !S.youthUpgrade, note = isAdmin() && (S.youthUpgrade || S.yactUpgrade) ? youthUpgradeNote() : "";
+  const act = can("youthact_view") && !S.yactUpgrade, money = can("youth_view") && !S.youthUpgrade, note = isAdmin() && (S.youthUpgrade || S.yactUpgrade || S.yapprUpgrade) ? youthUpgradeNote() : "";
   const head = pageHead(`Welcome${S.me?.full_name ? `, ${esc(S.me.full_name.split(" ")[0])}` : ""}`, "Youth Ministry", `${act && can("youthact") ? `<button class="btn btn-primary" data-action="ya-new" data-kind="meeting">${ic("plus")}Log a meeting</button>` : ""}${yfActions().replace("btn btn-primary", act && can("youthact") ? "btn btn-outline-primary" : "btn btn-primary")}`);
-  return head + note + (act ? yaDash() : "") + (money ? yfDash(act) : "");
+  const wait = money && can("youth_approve") ? yWaiting() : [], toSign = money && can("youth") && !S.yapprUpgrade ? S.youth.filter((e) => !e.signed && !yMonth(e.entry_date)).length : 0;
+  const todo = `${wait.length ? `<div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center" role="status">${ic("clipboard-check")}<div class="flex-grow-1" style="min-width:12rem"><b>${plural(wait.length, "month")}</b> of youth money waiting for your approval.</div><button class="btn btn-sm btn-warning" data-action="nav" data-view="yappr">Review</button></div>` : ""}
+    ${toSign ? `<div class="alert alert-light border d-flex flex-wrap gap-2 align-items-center">${ic("pencil")}<div class="flex-grow-1" style="min-width:12rem"><b>${plural(toSign, "money record")}</b> not signed yet.</div><button class="btn btn-sm btn-outline-primary" data-action="nav" data-view="youth">See them</button></div>` : ""}`;
+  return head + note + todo + (act ? yaDash() : "") + (money ? yfDash(act) : "");
 }
 function yaDash() {
   const y = today().slice(0, 4), list = yaMeetings(y), all = yaMeetings(), last = all[0], lm = lastMonday(), counted = all.filter((e) => yaTotal(e) !== null).slice(0, 10).reverse();
@@ -6370,7 +6383,10 @@ function yfDetail(id) {
     ${e.kind === "loan" ? `<h3 class="h6 fw-bold mt-3">Payments</h3>${pays.length ? pays.map((p) => `<div class="d-flex justify-content-between py-1"><span>${fmtDate(p.entry_date)}</span><b>${money(p.amount)}</b></div>`).join("") : `<p class="small text-body-secondary mb-1">Nothing paid back yet.</p>`}
       <div class="d-flex justify-content-between py-1 border-top fw-bold"><span>Still owed</span><span>${money(owed)}</span></div>` : ""}
     <div class="small text-body-secondary mt-3">Recorded by ${esc(e.created_by_name || "—")}${e.created_at ? `, ${fmtWhen(e.created_at)}` : ""}${e.updated_by_name ? ` · changed by ${esc(e.updated_by_name)}, ${fmtWhen(e.updated_at)}` : ""}</div>
-    ${can("youth") ? `<div class="d-flex flex-wrap gap-2 justify-content-end mt-4"><button class="btn btn-outline-danger me-auto" data-action="yf-delete" data-id="${e.id}">${ic("trash-2")}Delete</button>
+    ${S.yapprUpgrade ? "" : `<div class="mt-2 fw-bold small ${e.signed ? "text-success-emphasis" : "text-danger"}">${ic(e.signed ? "circle-check" : "pencil")}${signedText(e)}</div>`}
+    ${yMonth(e.entry_date) ? `<div class="alert alert-success small mt-2 mb-0">${ic("circle-check")}${monthLabel(e.entry_date.slice(0, 7))} was approved by ${esc(yMonth(e.entry_date).approved_by_name || "—")}, ${fmtWhen(yMonth(e.entry_date).approved_at)}. This record is locked.</div>` : ""}
+    ${!S.yapprUpgrade && !e.signed && can("youth") && !yMonth(e.entry_date) ? `<button class="btn btn-success w-100 mt-3" data-action="yf-sign" data-id="${e.id}">${ic("pencil")}Sign as ${esc(myName())}</button>` : ""}
+    ${can("youth") && !yMonth(e.entry_date) ? `<div class="d-flex flex-wrap gap-2 justify-content-end mt-4"><button class="btn btn-outline-danger me-auto" data-action="yf-delete" data-id="${e.id}">${ic("trash-2")}Delete</button>
       ${owed ? `<button class="btn btn-outline-primary" data-action="yf-new" data-kind="repayment" data-loan="${e.id}">Record payment</button>` : ""}
       <button class="btn btn-primary" data-action="yf-edit" data-id="${e.id}">${ic("pencil")}Edit</button></div>` : ""}`);
 }
@@ -6400,6 +6416,7 @@ function yfForm(id, pre = {}) {
     <div class="row g-3">${fld("entry_date", "Date", date, { type: "date", req: true, attrs: `max="${today()}"` })}
     <div class="col-sm-6"><label class="form-label" for="p_amount">Amount *</label><div class="input-group"><span class="input-group-text">${esc(CFG.CURRENCY)}</span><input type="number" inputmode="decimal" min="0.01" step="0.01" max="9999999999" class="form-control" id="p_amount" name="amount" value="${amount}" required></div></div>
     ${extra}${area("note", "Note", e.note)}</div>
+    <div class="mt-3">${signBox(k === "offering" ? "offering" : "record")}</div>
     ${people}${datalist("yf-cats", past("category", "expense"))}${datalist("yf-appr", past("approved_by", "loan", "expense"))}
     ${formFoot(id ? "Save changes" : "Save")}</form>`);
 }
@@ -6412,6 +6429,8 @@ const YOUTH_FORMS = {
       due_on: fd.get("due_on") || null, note: textOrNull(fd.get("note")), loan_id: kind === "repayment" ? Number(old?.loan_id || fd.get("loan_id")) || null : null };
     if (!rec.entry_date) throw new Error("Choose the date.");
     if (rec.entry_date > today()) throw new Error("The date can't be in the future.");
+    if (yMonth(rec.entry_date) || (old && yMonth(old.entry_date))) throw new Error(LOCKED_MSG);
+    if (!S.yapprUpgrade && !fd.get("signed")) throw new Error("Tick the box to sign for it.");
     if (kind === "repayment") {
       const l = S.youth.find((x) => x.id === rec.loan_id); if (!l) throw new Error("Choose which borrowed money is being paid back.");
       const left = (pes(yfOwed(l)) + (old ? pes(old.amount) : 0)) / 100;
@@ -6431,10 +6450,11 @@ const YOUTH_FORMS = {
       const { kind: _k, ...upd } = rec;
       const r = await save({ kind: "update", table: "youth_money", id, rec: upd, label }, () => Object.assign(old, upd));
       if (!r.queued) Object.assign(old, upd);
+      if (!S.yapprUpgrade) await yfSignNow(old);
       yfSort(); return { msg: r.queued ? QUEUED_MSG : "Changes saved" };
     }
-    const row = { ...rec, id: tempId() };
-    const add = (nid) => { S.youth.push({ ...row, id: nid, created_by_name: myName(), created_at: new Date().toISOString() }); yfSort(); };
+    const row = { ...rec, id: tempId(), ...(S.yapprUpgrade ? {} : { signed: true }) };
+    const add = (nid) => { S.youth.push({ ...row, id: nid, created_by_name: myName(), created_at: new Date().toISOString(), ...(row.signed ? { signed_by_name: myName(), signed_at: new Date().toISOString() } : {}) }); yfSort(); };
     const r = await save({ kind: "insert", table: "youth_money", rows: [row], label }, () => add(row.id));
     if (!r.queued) add(r.data?.[0]?.id || row.id);
     return { msg: r.queued ? QUEUED_MSG : `${YF_KINDS[kind].label} saved. Money left: ${money(yfNet(S.youth))}` };
@@ -6444,6 +6464,7 @@ OFFLINE_FORMS.add("youth");
 async function yfDelete(id) {
   const e = S.youth.find((x) => x.id === id); if (!e) return;
   if (isOffline()) return toast("Deleting needs an internet connection.");
+  if (yMonth(e.entry_date)) return toast(LOCKED_MSG);
   if (S.youth.some((x) => x.loan_id === id)) return toast("Some of this has been paid back. Delete those payments first.");
   if (!(await confirmDialog("Delete this record?", `<p class="mb-0"><b>${YF_KINDS[e.kind].label}, ${money(e.amount)}</b>, ${fmtDate(e.entry_date)}. The balance changes. The change history keeps a note of who deleted it.</p>`, "Delete record"))) return;
   try { const { error } = await sb.from("youth_money").delete().eq("id", id); if (error) throw error;
@@ -6455,10 +6476,68 @@ function youthReportRows() {
   S.youth.slice().reverse().forEach((e) => { bal += YF_KINDS[e.kind].sign * pes(e.amount); at.set(e.id, bal / 100); });
   return yfFiltered().slice().reverse().map((e) => ({ "Date": e.entry_date, "Day": weekday(e.entry_date), "Record": YF_KINDS[e.kind].label, "Details": yfWhat(e) + (e.kind === "loan" && e.category ? `: ${e.category}` : ""),
     "Money in": YF_KINDS[e.kind].sign > 0 ? Number(e.amount) : "", "Money out": YF_KINDS[e.kind].sign < 0 ? Number(e.amount) : "", "Balance": at.get(e.id),
-    "Paid to": e.kind === "expense" ? e.person || "" : "", "Approved by": e.approved_by || "", "Note": e.note || "", "Recorded by": e.created_by_name || "" }));
+    "Paid to": e.kind === "expense" ? e.person || "" : "", "Approved by": e.approved_by || "", "Note": e.note || "", "Recorded by": e.created_by_name || "", ...(S.yapprUpgrade ? {} : { "Signed by": e.signed ? e.signed_by_name || "" : "Not signed", "Month approved by": yMonth(e.entry_date)?.approved_by_name || "" }) }));
 }
 const youthSummaryRows = () => yfMonths(yfFixYear()).map((r) => ({ "Month": `${r.name} ${S.yfYear}`, "Balance at start": r.start, "Youth offering": r.offering, "Offering so far": r.acc, "Other money in": r.other, "Money paid back": r.repaid,
-  "Money used": r.used, "Paid to District": r.district, "Money borrowed": r.lent, "Balance at end": r.end }));
+  "Money used": r.used, "Paid to District": r.district, "Money borrowed": r.lent, "Balance at end": r.end, ...(S.yapprUpgrade ? {} : { "Approved by": yMonth(r.k)?.approved_by_name || "" }) }));
+
+/* ----- Signing for money, and approving each month ----- */
+const yMonth = (d) => S.yapprovals.find((a) => String(a.month).slice(0, 7) === String(d).slice(0, 7)) || null;
+const LOCKED_MSG = "That month is already approved, so its records are locked. Ask the person who approves the youth money to undo the approval first.";
+const signBox = (what = "money") => S.yapprUpgrade ? "" : `<div class="form-check yf-sign"><input class="form-check-input" type="checkbox" id="p_signed" name="signed"><label class="form-check-label" for="p_signed">I, <b>${esc(myName())}</b>, sign that this ${what} is correct.</label></div>`;
+const signedText = (e) => S.yapprUpgrade ? "" : e.signed ? `Signed by ${esc(e.signed_by_name || "—")}${e.signed_at ? `, ${fmtWhen(e.signed_at)}` : ""}` : "Not signed";
+/* Sends the signature after an edit. The database puts in the name and time. */
+async function yfSignNow(e) {
+  const r = await save({ kind: "update", table: "youth_money", id: e.id, rec: { signed: true }, label: `Youth finance: signed for ${YF_KINDS[e.kind].label} ${num2(e.amount)}, ${fmtDate(e.entry_date)}` });
+  Object.assign(e, { signed: true, signed_by_name: myName(), signed_at: new Date().toISOString() });
+  return r;
+}
+function yaMonths() {   // months with money in them, latest first
+  const keys = [...new Set(S.youth.map((e) => e.entry_date.slice(0, 7)))].sort().reverse(), cur = today().slice(0, 7);
+  return keys.map((k) => { const list = S.youth.filter((e) => e.entry_date.startsWith(k)), of = (...ks) => yfSum(list.filter((e) => ks.includes(e.kind)));
+    return { k, label: monthLabel(k), list, n: list.length, offering: of("offering"), used: of("expense"), unsigned: list.filter((e) => !e.signed).length, bal: yfNet(S.youth.filter((e) => e.entry_date.slice(0, 7) <= k)), a: yMonth(k), over: k < cur }; });
+}
+const yWaiting = () => S.yapprUpgrade ? [] : yaMonths().filter((m) => !m.a && m.over);
+function viewYouthApprovals() {
+  const head = pageHead("Monthly approval", "Check each month's money, then approve it. An approved month is locked.");
+  if (S.youthUpgrade || S.yapprUpgrade) return head + (isAdmin() ? youthUpgradeNote() : `<div class="card">${emptyState("clipboard-check", "Approval isn't switched on yet. Ask an admin.")}</div>`);
+  const ms = yaMonths();
+  if (!ms.length) return head + `<div class="card">${emptyState("clipboard-check", "No money is recorded yet.")}</div>`;
+  return head + `<div class="card"><div class="list-group list-group-flush">${ms.map((m) => `<div class="list-group-item d-flex flex-wrap gap-2 align-items-center">
+      <div class="flex-grow-1 min-w-0"><div class="fw-bold">${m.label} ${m.a ? badge("success", "Approved", "circle-check") : m.over ? badge("warning", "Waiting for approval") : badge("secondary", "Month still running")}</div>
+        <div class="small text-body-secondary">Offering ${money(m.offering)} · used ${money(m.used)} · left ${money(m.bal)}</div>
+        <div class="small ${!m.a && m.unsigned ? "text-danger" : "text-body-secondary"}">${m.a ? `Approved by ${esc(m.a.approved_by_name || "—")}, ${fmtWhen(m.a.approved_at)}` : m.unsigned ? `${m.unsigned} of ${plural(m.n, "record")} not signed` : `${plural(m.n, "record")}, all signed`}</div></div>
+      <button class="btn btn-sm ${!m.a && can("youth_approve") ? "btn-primary" : "btn-outline-primary"}" data-action="yp-open" data-month="${m.k}">${!m.a && can("youth_approve") ? "Review and approve" : "Open"}</button></div>`).join("")}</div></div>`;
+}
+function ypOpen(k) {
+  const m = yaMonths().find((x) => x.k === k); if (!m) return;
+  const ok = can("youth_approve"), row = (e) => `<div class="list-group-item d-flex gap-2"><div class="flex-grow-1 min-w-0"><div class="fw-bold">${esc(yfWhat(e))}</div><div class="small text-body-secondary">${fmtDate(e.entry_date)} · recorded by ${esc(e.created_by_name || "—")}</div>
+      <div class="small ${e.signed ? "text-success-emphasis" : "text-danger"}">${signedText(e)}</div></div><div class="yf-amt ${YF_KINDS[e.kind].sign > 0 ? "in" : "out"}">${YF_KINDS[e.kind].sign > 0 ? "+" : "−"}${num2(e.amount)}</div></div>`;
+  openModal(`${ic("clipboard-check")}${m.label}`, `<div class="row g-2 mb-3">${[["Offering", m.offering], ["Money used", m.used], ["Money left", m.bal]].map(([l, v]) => `<div class="col-4"><div class="lg-att-cell"><span>${l}</span><b style="font-size:.95rem">${num2(v)}</b></div></div>`).join("")}</div>
+    <div class="list-group mb-3">${m.list.slice().reverse().map(row).join("")}</div>
+    ${m.a ? `<div class="alert alert-success d-flex gap-2">${ic("circle-check")}<div>Approved by <b>${esc(m.a.approved_by_name || "—")}</b>, ${fmtWhen(m.a.approved_at)}. These records are locked.</div></div>` : ""}
+    ${!m.a && m.unsigned ? `<div class="alert alert-warning">${plural(m.unsigned, "record is", "records are")} not signed. The person who recorded the money can open it under Money records and tap <b>Sign</b>.</div>` : ""}
+    ${!m.a && !m.over && ok ? `<div class="alert alert-warning">${m.label} isn't over yet. If you approve it now, nothing more can be added to it.</div>` : ""}
+    ${ok ? `<div class="d-flex justify-content-end">${m.a ? `<button class="btn btn-outline-danger" data-action="yp-undo" data-month="${k}">Undo approval</button>` : `<button class="btn btn-success btn-lg w-100" data-action="yp-approve" data-month="${k}">${ic("check")}Approve ${m.label}</button>`}</div>` : ""}`);
+}
+async function ypApprove(k, btn) {
+  if (isOffline()) return toast("Approving needs an internet connection.");
+  if (outbox().some((o) => o.table === "youth_money")) return toast("This device still has youth money waiting to be sent. Tap Refresh first.");
+  const m = yaMonths().find((x) => x.k === k); if (!m) return;
+  if (m.unsigned && !(await confirmDialog(`Approve ${m.label}?`, `<p class="mb-0"><b>${plural(m.unsigned, "record is", "records are")} not signed.</b> Once you approve, they can't be signed unless you undo it.</p>`, "Approve anyway", "btn-success"))) return;
+  btn.disabled = true;
+  try { const { data, error } = await sb.rpc("youth_approve_month", { p_month: `${k}-01`, p_records: m.n, p_offering: m.offering }); if (error) throw error;
+    const a = Array.isArray(data) ? data[0] : data; S.yapprovals = S.yapprovals.filter((x) => String(x.month).slice(0, 7) !== k); if (a) S.yapprovals.push(a);
+    saveSnapshot(); closeModal(); render(); toast(`${m.label} approved`); }
+  catch (err) { toast(friendlyError(err)); btn.disabled = false; if (/just changed/.test(err.message || "")) refresh("youth"); }
+}
+async function ypUndo(k) {
+  if (isOffline()) return toast("This needs an internet connection.");
+  if (!(await confirmDialog(`Undo the approval of ${monthLabel(k)}?`, `<p class="mb-0">Its records can be changed again, and it will need a new approval. The change history keeps a note of this.</p>`, "Undo approval"))) return;
+  try { const { error } = await sb.rpc("youth_unapprove_month", { p_month: `${k}-01` }); if (error) throw error;
+    S.yapprovals = S.yapprovals.filter((x) => String(x.month).slice(0, 7) !== k); saveSnapshot(); closeModal(); render(); toast("Approval undone"); }
+  catch (err) { toast(friendlyError(err)); }
+}
 
 /* ----- Youth meetings, activities and attendance ----- */
 const YA_KINDS = {
@@ -6583,7 +6662,8 @@ function syncYouthAct(changed) {
   const d = f.elements.event_date.value, had = offeringOn(d), key = `${d}|${had?.id || ""}`;
   if (off.dataset.key !== key) { const typed = f.elements.offering?.value || ""; off.dataset.key = key;
     off.innerHTML = had ? `<div>${money(had.amount)} is already recorded for this day. To change it, open it under Money records.</div>`
-      : `<label class="visually-hidden" for="p_offering">Offering amount</label><div class="input-group"><span class="input-group-text">${esc(CFG.CURRENCY)}</span><input type="number" inputmode="decimal" min="0" step="0.01" class="form-control" id="p_offering" name="offering" value="${esc(typed)}"></div><div class="form-text">Goes straight into the youth money records. Leave blank if there was none.</div>`; }
+      : `<label class="visually-hidden" for="p_offering">Offering amount</label><div class="input-group"><span class="input-group-text">${esc(CFG.CURRENCY)}</span><input type="number" inputmode="decimal" min="0" step="0.01" class="form-control" id="p_offering" name="offering" value="${esc(typed)}"></div><div class="form-text">Goes straight into the youth money records. Leave blank if there was none.</div><div class="mt-2" id="ya-sign" hidden>${signBox("offering")}</div>`; }
+  const sg = $("#ya-sign"); if (sg) sg.hidden = !(Number(f.elements.offering?.value) > 0);
 }
 YOUTH_FORMS.youthact = async (form) => {
   const fd = new FormData(form), id = Number(form.dataset.id) || null, [k, lvl] = fd.get("kind").split("@"), old = id && S.yevents.find((x) => x.id === id), meeting = k === "meeting";
@@ -6599,6 +6679,8 @@ YOUTH_FORMS.youthact = async (form) => {
   if (!rec.title) { if (["meeting", "programme", "other"].includes(k)) throw new Error(meeting ? "Type the topic." : "Type the name of the activity."); rec.title = YA_KINDS[k].label; }
   const offering = meeting && form.elements.offering ? pes(fd.get("offering")) / 100 : 0;
   if (offering < 0) throw new Error("The offering can't be less than 0.");
+  if (offering > 0 && yMonth(rec.event_date)) throw new Error(`The money for ${monthLabel(rec.event_date.slice(0, 7))} is already approved, so an offering can't be added. Clear the offering box to save the meeting only.`);
+  if (offering > 0 && !S.yapprUpgrade && !fd.get("signed")) throw new Error("Tick the box to sign for the offering.");
   const same = meeting && S.yevents.find((x) => x.id !== id && x.kind === "meeting" && x.event_date === rec.event_date && (x.audience === rec.audience || x.audience === "both" || rec.audience === "both"));
   if (same && form.dataset.ok !== rec.event_date) { form.dataset.ok = rec.event_date; throw new Error(`A meeting (“${same.title}”) is already logged for ${fmtDate(rec.event_date)}. If this is a second one, tap Save again.`); }
   const label = `Youth activity: ${rec.title}, ${fmtDate(rec.event_date)}`;
@@ -6611,7 +6693,7 @@ YOUTH_FORMS.youthact = async (form) => {
   yaSort();
   if (offering > 0) {   // the meeting is saved by now, so a problem here must not make them save it twice
     try {
-      const m = { entry_date: rec.event_date, kind: "offering", amount: offering, id: tempId() }, addM = (nid) => { S.youth.push({ ...m, id: nid, created_by_name: myName(), created_at: new Date().toISOString() }); yfSort(); };
+      const m = { entry_date: rec.event_date, kind: "offering", amount: offering, id: tempId(), ...(S.yapprUpgrade ? {} : { signed: true }) }, addM = (nid) => { S.youth.push({ ...m, id: nid, created_by_name: myName(), created_at: new Date().toISOString(), ...(m.signed ? { signed_by_name: myName(), signed_at: new Date().toISOString() } : {}) }); yfSort(); };
       const q = await save({ kind: "insert", table: "youth_money", rows: [m], label: `Youth finance: Youth offering ${num2(offering)}, ${fmtDate(rec.event_date)}` }, () => addM(m.id)); if (!q.queued) addM(q.data?.[0]?.id || m.id);
     } catch (err) { return { msg: `The meeting is saved, but the offering is not: ${friendlyError(err)} Record it under Money records.` }; }
   }
