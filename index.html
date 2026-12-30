@@ -1526,7 +1526,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v47";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v48";   // keep in step with VERSION in sw.js
 let refreshing = false;
 /* Is a newer version of the app on the website? Returns its version, or "" if this one is current. */
 async function liveVersion() {
@@ -6474,9 +6474,13 @@ const YA_QUIET = ["counselling", "smallgroup", "visit", "appoint"];   // counted
 const YA_LEVELS = { local: "Local", district: "District", area: "Area", national: "National" };
 const YA_AUD = { both: "Teens and young adults", teens: "Teens (13–19)", young: "Young adults (20–35)" };
 const YA_VIS = { district_pastor: "District Pastor", presiding_elder: "Presiding Elder", area_youth: "Area Youth Pastor / Leader" };
-const YA0 = { q: "", kind: "", year: "", month: "" };
+const YA0 = { q: "", kind: "", level: "", year: "", month: "" };
 S.ya = { ...YA0 };
-const yaKind = (e) => YA_KINDS[e.kind] || YA_KINDS.other;
+const YA_PROG = { local: "Local programme or event", district: "District programme", area: "Area programme", national: "National programme" };
+const yaKind = (e) => e.kind === "programme" ? { ...YA_KINDS.programme, label: YA_PROG[e.level] || YA_KINDS.programme.label } : YA_KINDS[e.kind] || YA_KINDS.other;
+/* The list in the form: a programme is chosen together with who organised it, e.g. "programme@district" */
+const yaKindOptions = (e) => Object.entries(YA_KINDS).flatMap(([k, v]) => k === "programme" ? Object.entries(YA_PROG).map(([l, t]) => [`programme@${l}`, t]) : [[k, v.label]])
+  .map(([k, t]) => `<option value="${k}" ${k === (e.kind === "programme" ? `programme@${e.level || "local"}` : e.kind) ? "selected" : ""}>${t}</option>`).join("");
 const yaTotal = (e) => e.total ?? (e.brothers != null || e.sisters != null ? (e.brothers || 0) + (e.sisters || 0) : null);
 const yaSort = () => S.yevents.sort((a, b) => b.event_date.localeCompare(a.event_date) || b.id - a.id);
 const yaMeetings = (prefix = "") => S.yevents.filter((e) => e.kind === "meeting" && e.event_date.startsWith(prefix));
@@ -6488,13 +6492,13 @@ const offeringOn = (d) => S.youth.find((x) => x.kind === "offering" && x.entry_d
 const youthActNote = () => youthUpgradeNote();
 function yaFiltered() {
   const f = S.ya, q = f.q.trim().toLowerCase();
-  return S.yevents.filter((e) => (!f.kind || e.kind === f.kind) && (!f.year || e.event_date.startsWith(f.year)) && (!f.month || e.event_date.slice(5, 7) === f.month)
+  return S.yevents.filter((e) => (!f.kind || e.kind === f.kind) && (!f.level || e.level === f.level) && (!f.year || e.event_date.startsWith(f.year)) && (!f.month || e.event_date.slice(5, 7) === f.month)
     && (!q || [e.title, e.scripture, e.speaker, e.summary, e.place, e.notes, yaKind(e).label].some((v) => (v || "").toLowerCase().includes(q))));
 }
-const yaChips = () => { const f = S.ya; return [["q", qChip(f.q)], ["kind", f.kind && YA_KINDS[f.kind].label], ["year", f.year && `Year: ${f.year}`], ["month", f.month && `Month: ${MONTH_NAMES[Number(f.month) - 1]}`]]; };
+const yaChips = () => { const f = S.ya; return [["q", qChip(f.q)], ["kind", f.kind && YA_KINDS[f.kind].label], ["level", f.level && `Organised by: ${YA_LEVELS[f.level]}`], ["year", f.year && `Year: ${f.year}`], ["month", f.month && `Month: ${MONTH_NAMES[Number(f.month) - 1]}`]]; };
 function yaRow(e) {
   const d = new Date(e.event_date + "T00:00"), t = yaTotal(e), off = e.kind === "meeting" && can("youth_view") ? offeringOn(e.event_date) : null;
-  const sub = [e.level !== "local" && YA_LEVELS[e.level], e.scripture, e.speaker, e.place].filter(Boolean).map(esc).join(" · ");
+  const sub = [e.level !== "local" && e.kind !== "programme" && `${YA_LEVELS[e.level]} level`, e.scripture, e.speaker, e.place].filter(Boolean).map(esc).join(" · ");
   return `<a href="#" class="list-group-item list-group-item-action lg-row" data-action="ya-open" data-id="${e.id}">
     <div class="lg-date" aria-hidden="true"><b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined, { weekday: "short" })}</span></div>
     <div class="flex-grow-1 min-w-0"><div class="small text-primary fw-bold">${yaKind(e).label}</div><div class="fw-bold text-truncate">${esc(e.title)}</div>
@@ -6508,6 +6512,7 @@ function viewYouthActs() {
   const f = S.ya;
   return head + `<div class="card mb-3 filter-card"><div class="card-body"><div class="input-group"><span class="input-group-text">${ic("search")}</span><input type="search" class="form-control" id="ya-q" placeholder="Search topic, scripture, speaker…" value="${esc(f.q)}" aria-label="Search the youth activities"></div>
     <div class="filter-grid"><div><select class="form-select" id="ya-kind" aria-label="Type of activity"><option value="">All activities</option>${Object.entries(YA_KINDS).map(([k, v]) => `<option value="${k}" ${k === f.kind ? "selected" : ""}>${v.label}</option>`).join("")}</select></div>
+      <div><select class="form-select" id="ya-level" aria-label="Organised by"><option value="">All levels</option>${Object.entries(YA_LEVELS).map(([k, l]) => `<option value="${k}" ${k === f.level ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <div><select class="form-select" id="ya-year" aria-label="Year"><option value="">All years</option>${yaYears().map((y) => `<option ${y === f.year ? "selected" : ""}>${y}</option>`).join("")}</select></div>
       <div><select class="form-select" id="ya-month" aria-label="Month"><option value="">All months</option>${MONTH_NAMES.map((m, i) => `<option value="${pad2(i + 1)}" ${pad2(i + 1) === f.month ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
     <div class="fbar" id="ya-fbar" hidden></div></div></div><div id="ya-results"></div>`;
@@ -6543,11 +6548,12 @@ function yaForm(id, pre = {}) {
   const date = e.event_date || (e.kind === "meeting" ? lastMonday() : today());
   const num = (k, label, only) => `<div class="col-6 col-sm-4" ${only ? `data-only="${only}"` : ""}>${lgNum(k, label, e[k], "w-100")}</div>`;
   openModal(`${ic("users-round")}${id ? "Edit activity" : "Log an activity"}`, `<form data-form="youthact" data-id="${id || ""}" novalidate><div class="row g-3">
-    <div class="col-12"><label class="form-label" for="p_kind">What was it?</label><select class="form-select" id="p_kind" name="kind">${Object.entries(YA_KINDS).map(([k, v]) => `<option value="${k}" ${k === e.kind ? "selected" : ""}>${v.label}</option>`).join("")}</select></div>
+    <div class="col-12"><label class="form-label" for="p_kind">What was it?</label><select class="form-select" id="p_kind" name="kind">${yaKindOptions(e)}</select>
+      <div class="form-text" data-only="meeting">Your own Monday meeting. For a District, Area or National programme, choose it in this list.</div></div>
+    <div class="col-12" data-not="meeting programme"><label class="form-label" for="p_level">Who organised it?</label><select class="form-select" id="p_level" name="level">${Object.entries(YA_LEVELS).map(([k, l]) => `<option value="${k}" ${k === (e.level || "local") ? "selected" : ""}>${k === "local" ? "Local (our own youth)" : l}</option>`).join("")}</select></div>
     ${fld("event_date", "Date", date, { type: "date", req: true, attrs: `max="${today()}"` })}
     <div class="col-sm-6" data-only="meeting"><label class="form-label" for="p_audience">Who was it for?</label><select class="form-select" id="p_audience" name="audience">${Object.entries(YA_AUD).map(([k, l]) => `<option value="${k}" ${k === (e.audience || "both") ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <div class="col-sm-6" data-not="meeting"><label class="form-label" for="p_end_date">Last day, if more than one</label><input type="date" class="form-control" id="p_end_date" name="end_date" value="${esc(e.end_date || "")}"></div>
-    <div class="col-sm-6" data-not="meeting"><label class="form-label" for="p_level">Organised by</label><select class="form-select" id="p_level" name="level">${Object.entries(YA_LEVELS).map(([k, l]) => `<option value="${k}" ${k === (e.level || "local") ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <div class="col-sm-6" data-not="meeting"><label class="form-label" for="p_place">Place</label><input class="form-control" id="p_place" name="place" value="${esc(e.place || "")}"></div>
     ${fld("title", '<span id="ya-title-label">Topic</span>', e.title, { col: "col-12", attrs: 'maxlength="160"' })}
     <div class="col-sm-6" data-not="counselling visit appoint">${fld("scripture", "Scripture", e.scripture, { col: "w-100", attrs: 'placeholder="e.g. Philippians 2:13"' })}</div>
@@ -6566,7 +6572,7 @@ function yaForm(id, pre = {}) {
 }
 function syncYouthAct(changed) {
   const f = document.querySelector('form[data-form="youthact"]'); if (!f) return;
-  const k = f.elements.kind.value;
+  const [k, lvl] = f.elements.kind.value.split("@"); if (lvl) f.elements.level.value = lvl;
   f.querySelectorAll("[data-only]").forEach((el) => (el.hidden = !el.dataset.only.split(" ").includes(k)));
   f.querySelectorAll("[data-not]").forEach((el) => (el.hidden = el.dataset.not.split(" ").includes(k)));
   $("#ya-title-label").textContent = k === "meeting" ? "Topic *" : k === "programme" || k === "other" ? "Name of the activity *" : "Topic or name";
@@ -6580,10 +6586,10 @@ function syncYouthAct(changed) {
       : `<label class="visually-hidden" for="p_offering">Offering amount</label><div class="input-group"><span class="input-group-text">${esc(CFG.CURRENCY)}</span><input type="number" inputmode="decimal" min="0" step="0.01" class="form-control" id="p_offering" name="offering" value="${esc(typed)}"></div><div class="form-text">Goes straight into the youth money records. Leave blank if there was none.</div>`; }
 }
 YOUTH_FORMS.youthact = async (form) => {
-  const fd = new FormData(form), id = Number(form.dataset.id) || null, k = fd.get("kind"), old = id && S.yevents.find((x) => x.id === id), meeting = k === "meeting";
+  const fd = new FormData(form), id = Number(form.dataset.id) || null, [k, lvl] = fd.get("kind").split("@"), old = id && S.yevents.find((x) => x.id === id), meeting = k === "meeting";
   const shown = (n) => { const el = form.elements[n]; return el && !el.closest("[hidden]"); };
   const int = (n) => { if (!shown(n)) return null; const v = String(fd.get(n) ?? "").trim(); if (!v) return null; const x = Number(v); if (!Number.isInteger(x) || x < 0) throw new Error("Numbers of people must be whole numbers, 0 or more."); return x; };
-  const rec = { event_date: fd.get("event_date"), end_date: meeting ? null : fd.get("end_date") || null, kind: k, level: meeting ? "local" : fd.get("level"), audience: meeting ? fd.get("audience") : null,
+  const rec = { event_date: fd.get("event_date"), end_date: meeting ? null : fd.get("end_date") || null, kind: k, level: meeting ? "local" : lvl || fd.get("level"), audience: meeting ? fd.get("audience") : null,
     title: textOrNull(fd.get("title")), scripture: shown("scripture") ? textOrNull(fd.get("scripture")) : null, speaker: shown("speaker") ? textOrNull(fd.get("speaker")) : null, summary: textOrNull(fd.get("summary")), place: meeting ? null : textOrNull(fd.get("place")),
     visitors: meeting ? fd.getAll("visitors") : [], notes: textOrNull(fd.get("notes")), brothers: int("brothers"), sisters: int("sisters"), total: int("total") };
   YA_NUMS.forEach(([n]) => (rec[n] = int(n)));
@@ -9079,7 +9085,7 @@ document.addEventListener("change", (e) => {
   if (e.target.id === "ai-photo") aiPickPhoto(e.target);
   const lmap = { "lg-type": "type", "lg-year": "year", "lg-month": "month", "rlg-type": "type", "rlg-year": "year", "rlg-month": "month" };
   if (lmap[e.target.id]) { S.lg[lmap[e.target.id]] = e.target.value; ledgerRerender(); }
-  const ak = /^ya-(kind|year|month)$/.exec(e.target.id || ""); if (ak) { S.ya[ak[1]] = e.target.value; renderYouthActs(); }
+  const ak = /^ya-(kind|level|year|month)$/.exec(e.target.id || ""); if (ak) { S.ya[ak[1]] = e.target.value; renderYouthActs(); }
   if (e.target.closest?.('form[data-form="youthact"]')) syncYouthAct();
   const yk = /^r?yf-(kind|year|month)$/.exec(e.target.id || ""); if (yk) { S.yf[yk[1]] = e.target.value; yfRerender(); }
   if (e.target.id === "yf-year-pick" || e.target.id === "ryf-year-pick") { S.yfYear = e.target.value; render(); }
