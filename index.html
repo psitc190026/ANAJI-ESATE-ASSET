@@ -1529,7 +1529,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v49";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v50";   // keep in step with VERSION in sw.js
 let refreshing = false;
 /* Is a newer version of the app on the website? Returns its version, or "" if this one is current. */
 async function liveVersion() {
@@ -4916,6 +4916,7 @@ async function peopleAction(action, el, id) {
     case "yr-tab": S.yr.tab = el.dataset.tab; render(); return true;
     case "yr-save": yrSave(el); return true;
     case "yr-word": yrDownload(el); return true;
+    case "yr-blank": yrDownload(el, true); return true;
     case "yr-last": { const d = yrDraft(), k = el.dataset.key, t = yrLastText(k, S.yr.year, S.yr.period), box = document.getElementById(`yr-texts.${k}`); d.texts[k] = t; box.value = t; d.dirtyMain = true; yrTouch(d); box.focus(); return true; }
     case "yf-open": yfDetail(Number(id)); return true;
     case "yf-edit": yfForm(Number(id)); return true;
@@ -6831,6 +6832,8 @@ function viewYouthReports() {
       <div><label class="form-label small mb-1" for="yr-year">Year</label><select class="form-select" id="yr-year">${years.map((v) => `<option ${v === y ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div class="flex-grow-1"><label class="form-label small mb-1" for="yr-period">Period</label><select class="form-select" id="yr-period">${[["FY", "Full year"], ["H1", "Half year: January to June"], ["H2", "Half year: July to December"]].map(([k, l]) => `<option value="${k}" ${k === p ? "selected" : ""}>${l}</option>`).join("")}</select></div></div></div>
     <ul class="nav nav-pills gap-1 mb-3">${tabs.map(([k, l]) => `<li class="nav-item"><button class="nav-link ${k === S.yr.tab ? "active" : ""}" data-action="yr-tab" data-tab="${k}">${l}</button></li>`).join("")}</ul>
+    <div class="mb-3"><button class="btn btn-sm btn-outline-secondary" data-action="yr-blank">${ic("file-down")}Download blank template</button>
+      <span class="small text-body-secondary ms-1">An empty ${{ full: "full report", stats: "statistics form", fin: "financial report" }[S.yr.tab]} to fill in yourself</span></div>
     <div id="yr-body">${S.yr.tab === "full" ? yrFullHtml(d, edit) : S.yr.tab === "stats" ? yrStatsHtml(d, edit) : yrFinHtml(d, edit)}</div>
     <div class="yr-foot"><span class="small text-warning-emphasis fw-bold me-auto" id="yr-dirty" ${d.dirty ? "" : "hidden"}>Not saved yet</span>
       ${edit ? `<button class="btn btn-outline-primary" data-action="yr-save">${ic("check")}Save</button>` : ""}<button class="btn btn-primary" data-action="yr-word">${ic("file-down")}Download Word</button></div>`;
@@ -6902,44 +6905,48 @@ async function yrSave(btn) {
   } catch (err) { toast(friendlyError(err)); } finally { if (btn) btn.disabled = false; }
 }
 /* ----- The Word files ----- */
-async function yrDownload(btn) {
+async function yrDownload(btn, blank = false) {
   const html = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Making Word file`;
   try {
     await loadScript(LIBS.docx);
-    const kind = S.yr.tab, doc = kind === "full" ? await yrDocFull() : kind === "stats" ? yrDocStats() : yrDocFin();
+    const kind = S.yr.tab, doc = kind === "full" ? await yrDocFull(blank) : kind === "stats" ? yrDocStats(blank) : yrDocFin(blank);
     const blob = await window.docx.Packer.toBlob(doc), a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = `${S.yr.year} ${S.yr.period === "FY" ? "full year" : S.yr.period === "H1" ? "half year Jan-Jun" : "half year Jul-Dec"} youth ${{ full: "report", stats: "statistics", fin: "financial report" }[kind]}.docx`;
+    a.href = URL.createObjectURL(blob); a.download = blank ? `Blank youth ${{ full: "report", stats: "statistics form", fin: "financial report" }[kind]} ${S.yr.period === "FY" ? "full year" : S.yr.period === "H1" ? "Jan-Jun" : "Jul-Dec"}.docx` : `${S.yr.year} ${S.yr.period === "FY" ? "full year" : S.yr.period === "H1" ? "half year Jan-Jun" : "half year Jul-Dec"} youth ${{ full: "report", stats: "statistics", fin: "financial report" }[kind]}.docx`;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    const blank = kind === "full" ? YR_TEXTS.filter(([k]) => !(yrDraft().texts[k] || "").trim()).map(([, l]) => l.replace(/^[\d.]+ /, "")) : [];
-    toast(blank.length ? `Downloaded. Still blank: ${blank.join(", ")}.` : "Word file downloaded");
+    if (blank) return toast("Blank template downloaded");
+    const empty = kind === "full" ? YR_TEXTS.filter(([k]) => !(yrDraft().texts[k] || "").trim()).map(([, l]) => l.replace(/^[\d.]+ /, "")) : [];
+    toast(empty.length ? `Downloaded. Still blank: ${empty.join(", ")}.` : "Word file downloaded");
   } catch (err) { toast(friendlyError(err)); } finally { btn.disabled = false; btn.innerHTML = html; }
 }
 const YR_PAGE = { size: { width: 12240, height: 15840 } };
-async function yrDocFull() {
-  const D = window.docx, { year: y, period: p } = S.yr, d = yrDraft(), C = D.AlignmentType.CENTER, ev = yrEvents(y, p).filter((e) => !YA_QUIET.includes(e.kind));
+async function yrDocFull(blank) {
+  const D = window.docx, { period: p } = S.yr, y = blank ? "20____" : S.yr.year, real = yrDraft(), C = D.AlignmentType.CENTER, ev = blank ? [] : yrEvents(y, p).filter((e) => !YA_QUIET.includes(e.kind));
+  const d = blank ? { texts: {}, district: real.district, leader: "", presiding: "", execs: ["Local Leader", "Asst. Leader", "Organizer", "Treasurer", "Secretary"].map((x) => `…………………………………………… (${x})`).join("\n") } : real;
   const P = (text, o = {}) => new D.Paragraph({ spacing: { after: 160, line: 360 }, ...o, children: String(text).split("\n").map((t, i) => new D.TextRun({ text: t, break: i ? 1 : 0, bold: o.bold, size: o.size || 24, italics: o.italics })) });
+  const dots = { tabStops: [{ type: D.TabStopType.RIGHT, position: 9360, leader: D.LeaderType.DOT }] }, tab = () => new D.TextRun({ children: [new D.Tab()], size: 24 });   // a dotted line right across the page
+  const rule = () => new D.Paragraph({ ...dots, spacing: { after: 160, line: 360 }, children: [tab()] });
   const H = (t) => P(t, { bold: true, keepNext: true, spacing: { before: 200, after: 120, line: 360 } });
-  const body = (t) => (t || "").trim() ? t.trim().split(/\n+/).map((x) => P(x, { italics: /^[“"].*\([^)]*\d+:\d+[^)]*\)$/.test(x.trim()) })) : [P("………………………………………………………………………………")];
+  const body = (t) => (t || "").trim() ? t.trim().split(/\n+/).map((x) => P(x, { italics: /^[“"].*\([^)]*\d+:\d+[^)]*\)$/.test(x.trim()) })) : Array.from({ length: blank ? 4 : 1 }, () => rule());
   const bul = (lines) => new D.Paragraph({ bullet: { level: 0 }, spacing: { after: 100, line: 340 }, children: lines.map((t, i) => new D.TextRun({ text: t, break: i ? 1 : 0, size: 24 })) });
   const name = (e) => `${e.title}${e.place && !e.title.toLowerCase().includes(e.place.toLowerCase()) ? ` at ${e.place}` : ""} – ${yaDates(e)}`;
-  const list = (l, f) => l.length ? l.map(f) : [P("None recorded.")];
+  const list = (l, f, eg) => blank ? Array.from({ length: 5 }, () => new D.Paragraph({ bullet: { level: 0 }, ...dots, spacing: { after: 100, line: 340 }, children: eg })) : l.length ? l.map(f) : [P("None recorded.")], day = "……/……/20……", txt = (t, br) => new D.TextRun({ text: t, size: 24, break: br ? 1 : 0 });
   let logo = []; try { const r = await fetch("youth-logo.png"); if (r.ok) logo = [new D.Paragraph({ alignment: C, spacing: { before: 200, after: 900 }, children: [new D.ImageRun({ data: await r.arrayBuffer(), transformation: { width: 130, height: 130 } })] })]; } catch {}
   const up = (t) => String(t || "").toUpperCase(), assembly = CFG.BRANCH_NAME, mid = { bold: true, size: 28, alignment: C };
   const none = { style: D.BorderStyle.NONE, size: 0, color: "FFFFFF" }, nb = { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none };
-  const sign = (n, role) => new D.TableCell({ borders: nb, width: { size: 4680, type: D.WidthType.DXA }, children: [P("…………………………….", { spacing: { before: 700, after: 60 } }), P(n || "", { spacing: { after: 60 } }), P(`(${role})`)] });
-  return new D.Document({ creator: "Church Manager", title: `${y} youth report`, styles: { default: { document: { run: { font: "Calibri", size: 24 } } } }, sections: [
+  const sign = (n, role) => new D.TableCell({ borders: nb, width: { size: 4680, type: D.WidthType.DXA }, children: [P("…………………………….", { spacing: { before: 700, after: 60 } }), P(n || (blank ? "Name: ………………………" : ""), { spacing: { after: 60 } }), P(`(${role})`)] });
+  return new D.Document({ creator: "Church Manager", title: blank ? "Youth report template" : `${y} youth report`, styles: { default: { document: { run: { font: "Calibri", size: 24 } } } }, sections: [
     { properties: { page: YR_PAGE }, children: [P("THE CHURCH OF PENTECOST", { ...mid, spacing: { before: 400, after: 200 } }), P(`${up(d.district)} DISTRICT`, mid), P(`${up(assembly)} ASSEMBLY YOUTH MINISTRY`, mid), ...logo,
       P(p === "FY" ? `${y} FULL YEAR REPORT` : `${y} HALF YEAR REPORT`, { ...mid, size: 32 }), ...(p === "FY" ? [] : [P(up(yrDates(y, p)), mid)])] },
     { properties: { page: YR_PAGE, type: D.SectionType.NEXT_PAGE }, footers: { default: new D.Footer({ children: [new D.Paragraph({ alignment: C, children: [new D.TextRun({ children: [D.PageNumber.CURRENT] })] })] }) }, children: [
       H("1.0. PREAMBLE"), ...body(d.texts.preamble), H("2.0. ACKNOWLEDGEMENT"), ...body(d.texts.ack), H("3.0. INTRODUCTION AND GENERAL ASSESSMENT"), ...body(d.texts.intro), H("4.0. REVIEWS AND APPOINTMENTS"), ...body(d.texts.reviews),
-      H("5.0. LOCAL EXECUTIVES"), ...body(d.execs), H("6.0. ACTIVITIES"), H("6.1. National and Area Activities"), ...list(ev.filter((e) => ["national", "area"].includes(e.level)), (e) => bul([name(e)])),
-      H("6.2. District Activities"), ...list(ev.filter((e) => e.level === "district"), (e) => bul([name(e)])),
-      H("6.3. Local Activities"), ...list(ev.filter((e) => e.level === "local"), (e) => bul([`${yrLong(e.event_date)} – ${e.title}${e.summary && !/[?!.:]$/.test(e.title.trim()) ? ":" : ""}`, ...(e.summary ? [e.summary] : [])])),
+      H("5.0. LOCAL EXECUTIVES"), ...body(d.execs), H("6.0. ACTIVITIES"), H("6.1. National and Area Activities"), ...list(ev.filter((e) => ["national", "area"].includes(e.level)), (e) => bul([name(e)]), [txt("………………………………………………………………………… – " + day)]),
+      H("6.2. District Activities"), ...list(ev.filter((e) => e.level === "district"), (e) => bul([name(e)]), [txt("………………………………………………………………………… – " + day)]),
+      H("6.3. Local Activities"), ...list(ev.filter((e) => e.level === "local"), (e) => bul([`${yrLong(e.event_date)} – ${e.title}${e.summary && !/[?!.:]$/.test(e.title.trim()) ? ":" : ""}`, ...(e.summary ? [e.summary] : [])]), [txt(`${day} – `), tab(), txt("", 1), tab()]),
       H("7.0. VISITATION"), ...body(d.texts.visitation), H("8.0. CHALLENGES"), ...body(d.texts.challenges), H("9.0. PROJECTIONS"), ...body(d.texts.projections), H("10.0. CONCLUSION"), ...body(d.texts.conclusion), P("Sincerely,", { spacing: { before: 200 } }),
       new D.Table({ borders: nb, width: { size: 9360, type: D.WidthType.DXA }, columnWidths: [4680, 4680], rows: [new D.TableRow({ cantSplit: true, children: [sign(d.leader, "Local Leader"), sign(d.presiding, "Presiding Elder")] })] })] }] });
 }
-function yrDocStats() {
-  const D = window.docx, { year: y, period: p } = S.yr, d = yrDraft(), v = yrValues(), C = D.AlignmentType.CENTER, font = "Arial";
+function yrDocStats(blank) {
+  const D = window.docx, { year: y, period: p } = S.yr, real = yrDraft(), d = blank ? { district: real.district } : real, v = blank ? { val: () => null, diff: () => null } : yrValues(), C = D.AlignmentType.CENTER, font = "Arial";
   const none = { style: D.BorderStyle.NONE, size: 0, color: "FFFFFF" }, line = { style: D.BorderStyle.SINGLE, size: 6, color: "000000" }, nb = { top: none, bottom: none, left: none, right: none };
   const run = (text, o = {}) => new D.TextRun({ text: String(text), font, size: 21, ...o }), para = (kids, o = {}) => new D.Paragraph({ spacing: { before: 30, after: 10 }, ...o, children: kids });
   const W = [5760, 1200, 1200, 1200], G = 140;
@@ -6951,30 +6958,30 @@ function yrDocStats() {
     list.forEach(([k, l, sub], i) => rows.push(new D.TableRow({ cantSplit: true, children: [cell([run(l)], 0, { p: { indent: { left: sub ? 1000 : 460 }, keepNext: i < list.length - 1 } }),
       ...[v.val(k, "cur"), v.val(k, "prev"), v.diff(k)].map((x, j) => cell([run(show(x))], j + 1, { line: 1, p: { alignment: C } }))] })));
   });
-  const sign = (who, n) => [para([run(`${who}:  `, { bold: true, italics: true }), run("NAME: "), run((n || "").toUpperCase(), { underline: {} })], { spacing: { before: 280, after: 120 }, keepNext: true }),
+  const sign = (who, n) => [para([run(`${who}:  `, { bold: true, italics: true }), run("NAME: "), run(n ? n.toUpperCase() : "…………………………………………", n ? { underline: {} } : {})], { spacing: { before: 280, after: 120 }, keepNext: true }),
     para([run("SIGNATURE: …………………………………………     DATE: …………………………………")], { spacing: { after: 120 } })];
   const note = (t) => new D.Paragraph({ bullet: { level: 0 }, spacing: { after: 40 }, children: [run(t, { size: 16 })] });
-  return new D.Document({ creator: "Church Manager", title: `${y} youth statistics`, sections: [{ properties: { page: { ...YR_PAGE, margin: { top: 620, bottom: 620, left: 1440, right: 1180 } } },
+  return new D.Document({ creator: "Church Manager", title: blank ? "Youth statistics form template" : `${y} youth statistics`, sections: [{ properties: { page: { ...YR_PAGE, margin: { top: 620, bottom: 620, left: 1440, right: 1180 } } },
     footers: { default: new D.Footer({ children: [new D.Paragraph({ alignment: C, children: [new D.TextRun({ children: [D.PageNumber.CURRENT], font, size: 18 })] })] }) }, children: [
       para([run("THE CHURCH OF PENTECOST – YOUTH MINISTRY", { bold: true, size: 26 })], { alignment: C }), para([run("LOCAL STATISTICAL REPORT FORM", { bold: true, size: 26 })], { alignment: C, spacing: { after: 160 } }),
-      para([run("ASSEMBLY: ", { bold: true }), run(CFG.BRANCH_NAME.toUpperCase()), run("   DISTRICT: ", { bold: true }), run((d.district || "").toUpperCase()), run("   PERIOD: ", { bold: true }), run(`${p === "H2" ? "JUL" : "JAN"} TO ${p === "H1" ? "JUN" : "DEC"} ${String(y).slice(2)}`)], { spacing: { after: 160 } }),
+      para([run("ASSEMBLY: ", { bold: true }), run(CFG.BRANCH_NAME.toUpperCase()), run("   DISTRICT: ", { bold: true }), run((d.district || "").toUpperCase()), run("   PERIOD: ", { bold: true }), run(`${p === "H2" ? "JUL" : "JAN"} TO ${p === "H1" ? "JUN" : "DEC"} ${blank ? "20___" : String(y).slice(2)}`)], { spacing: { after: 160 } }),
       new D.Table({ width: { size: W.reduce((a, b) => a + b), type: D.WidthType.DXA }, columnWidths: W, rows }),
       ...sign("PREPARED BY LOCAL LEADER", d.leader), ...sign("CERTIFIED BY PRESIDING ELDER", d.presiding),
       para([run("NOTE:", { bold: true, size: 16 })], { spacing: { before: 200 } }), note("Total Youth Membership is the total number of members 13 – 35 years, taken from the Local Assembly’s register."),
       note("Active Youth Membership is the total number of youth attending Youth Classes at least once in three months."), note("Respondent: an identifiable person who gave feedback on how the media programme has been a blessing to them. They may include souls that were won, people counselled, etc.")] }] });
 }
-function yrDocFin() {
-  const D = window.docx, { year: y, period: p } = S.yr, d = yrDraft(), f = yrFinance(), C = D.AlignmentType.CENTER, up = (t) => String(t || "").toUpperCase();
+function yrDocFin(blank) {
+  const D = window.docx, { period: p } = S.yr, y = blank ? "20____" : S.yr.year, d = blank ? {} : yrDraft(), f = blank ? { rows: yrFinance().rows.map((x) => ({ name: x.name })), share: 0, paid: 0 } : yrFinance(), C = D.AlignmentType.CENTER, up = (t) => String(t || "").toUpperCase();
   const P = (t, o = {}) => new D.Paragraph({ spacing: { after: 160 }, ...o, children: [new D.TextRun({ text: t, size: 24, bold: o.bold })] }), W = [2340, 2340, 2340, 2340], hasShare = f.share > 0;
   const cols = ["MONTHLY MEETINGS", "100% OFFERINGS FROM MONTHLY MEETINGS (A)", "PROCEEDS FROM SPECIAL PROGRAMMES (B)", "50% PROCEEDS FROM MONTHLY OFFERINGS", ...(hasShare ? ["DISTRICT'S PART OF SPECIAL PROGRAMMES"] : [])], w = hasShare ? [1900, 1865, 1865, 1865, 1865] : W;
   const row = (c, o = {}) => new D.TableRow({ cantSplit: true, tableHeader: o.head, children: c.map((t, i) => new D.TableCell({ width: { size: w[i], type: D.WidthType.DXA }, margins: { top: 50, bottom: 50, left: 80, right: 80 }, children: [P(t, { alignment: C, spacing: { after: 0 }, bold: o.bold })] })) });
-  const n = (x) => x ? num2(x) : "", line = (r, name) => [name, num2(r.off), n(r.special), num2(r.half), ...(hasShare ? [n(r.share)] : [])];
-  return new D.Document({ creator: "Church Manager", title: `${y} youth financial report`, styles: { default: { document: { run: { font: "Calibri", size: 24 } } } }, sections: [{ properties: { page: YR_PAGE }, children: [
+  const n = (x) => x ? num2(x) : "", line = (r, name) => blank ? [name, "", "", ""] : [name, num2(r.off), n(r.special), num2(r.half), ...(hasShare ? [n(r.share)] : [])];
+  return new D.Document({ creator: "Church Manager", title: blank ? "Youth financial report template" : `${y} youth financial report`, styles: { default: { document: { run: { font: "Calibri", size: 24 } } } }, sections: [{ properties: { page: YR_PAGE }, children: [
     P("THE CHURCH OF PENTECOST - YOUTH MINISTRY", { alignment: C, bold: true }), P(`${up(CFG.BRANCH_NAME)} ASSEMBLY`, { alignment: C, bold: true }), P("FINANCIAL REPORT", { alignment: C, bold: true }),
     P(`LOCAL: ${up(CFG.BRANCH_NAME)}     REPORTING PERIOD: ${up(yrDates(y, p))}`, { alignment: C }), P("SECTION 1: PROCEEDS FROM THE LOCAL", { alignment: C, spacing: { after: 240 } }),
     new D.Table({ width: { size: w.reduce((a, b) => a + b), type: D.WidthType.DXA }, columnWidths: w, rows: [row(cols, { head: true, bold: true }), ...f.rows.map((r) => row(line(r, up(r.name)))), row(line(f, "TOTAL"), { bold: true })] }),
-    P("Sign", { spacing: { before: 400, after: 200 } }), P("….……………………………..", { spacing: { before: 300 } }), P(`LOCAL YOUTH LEADER: ${d.finLeader || ""}`, { spacing: { after: 400 } }),
-    P(`NB: Money to be paid to District from ${yrDates(y, p)} is GHS ${num2(f.due)}`.replace("GHS", CFG.CURRENCY)), ...(f.paid > 0 ? [P(`Paid so far: ${CFG.CURRENCY} ${num2(f.paid)}. Balance: ${CFG.CURRENCY} ${num2(Math.max(0, pes(f.due) - pes(f.paid)) / 100)}`)] : [])] }] });
+    P("Sign", { spacing: { before: 400, after: 200 } }), P("….……………………………..", { spacing: { before: 300 } }), P(`LOCAL YOUTH LEADER: ${d.finLeader || (blank ? "…………………………………………" : "")}`, { spacing: { after: 400 } }),
+    P(`NB: Money to be paid to District from ${yrDates(y, p)} is ${CFG.CURRENCY} ${blank ? "…………………" : num2(f.due)}`), ...(f.paid > 0 ? [P(`Paid so far: ${CFG.CURRENCY} ${num2(f.paid)}. Balance: ${CFG.CURRENCY} ${num2(Math.max(0, pes(f.due) - pes(f.paid)) / 100)}`)] : [])] }] });
 }
 
 /* ----- Data checks: details that look wrong or are missing. A flag stays until the record is corrected. ----- */
