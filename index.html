@@ -234,7 +234,7 @@ body:not(.perm-assets):not(.perm-dispose) .needs-edit-item,
 body:not(.perm-members_edit) .needs-members-edit, body:not(.perm-outreach):not(.perm-members_edit) .needs-outreach { display: none !important; }
 body:not(.ws-assets) .ws-assets-only, body:not(.ws-people) .ws-people-only, body:not(.ws-ledger) .ws-ledger-only, body:not(.ws-youth) .ws-youth-only, body:not(.has-fab) .fab { display: none !important; }
 body:not(.perm-members_edit):not(.perm-members_add) .needs-add-member, body:not(.perm-outreach):not(.perm-members_edit):not(.perm-outreach_add) .needs-add-visitor,
-body:not(.perm-ledger) .needs-ledger, body:not(.perm-youth) .needs-youth { display: none !important; }
+body:not(.perm-ledger) .needs-ledger, body:not(.perm-youth) .needs-youth, body:not(.perm-youthact) .needs-youthact { display: none !important; }
 .ws-seg { display: flex; gap: 4px; padding: 4px; border-radius: .75rem; background: rgba(0,0,0,.22); margin-bottom: 1rem; }
 .ws-seg button { flex: 1; display: flex; align-items: center; justify-content: center; gap: .4rem; border: 0; border-radius: .55rem; padding: .5rem .4rem;
   background: transparent; color: rgba(255,255,255,.8); font-weight: 700; font-size: .9rem; }
@@ -658,6 +658,10 @@ body:not(.perm-ledger) .needs-ledger, body:not(.perm-youth) .needs-youth { displ
 .yf-amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .yf-amt.in { color: var(--bs-success-text-emphasis); } .yf-amt.out { color: var(--bs-danger-text-emphasis); }
 .ws-youth .an-value { font-size: clamp(1rem, 4.4vw, 1.5rem); font-variant-numeric: tabular-nums; }
 @media (min-width: 768px) { .ws-youth .row > .col-xxl-2 { width: 25%; } .ws-youth .an-value { font-size: clamp(1.05rem, 1.7vw, 1.6rem); } }
+.yr-foot { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: flex-end; padding: .75rem 0; background: var(--bs-body-bg); }
+@media (max-width: 991.98px) { .yr-foot { bottom: calc(4.2rem + env(safe-area-inset-bottom)); } body:has(.yr-foot) .fab { display: none !important; } }
+.yr-table td:not(:first-child), .yr-table th:not(:first-child) { width: 6.5rem; text-align: right; } .yr-table input { text-align: right; min-width: 4.2rem; } .yr-table .yr-h td { background: var(--bs-tertiary-bg); font-weight: 700; text-align: left; }
+.yr-table input::placeholder { color: var(--bs-secondary-color); opacity: 1; }
 .yf-big { font-size: 2rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .yf-table th:not(:first-child), .yf-table td:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .yf-table tfoot td { font-weight: 700; }
 .ws-seg.four { flex-wrap: wrap; } .ws-seg.four button { flex: 1 1 calc(50% - 4px); flex-direction: row; font-size: .8rem; }
@@ -857,6 +861,8 @@ h1, h2, h3, .page-title, .h4, .h5 { letter-spacing: -.015em; }
     <button type="button" class="ws-youth-only needs-youth" data-action="yf-new" data-kind="loan"><span data-icon="hand-coins"></span>Money borrowed</button>
     <button type="button" class="ws-youth-only needs-youth" data-action="yf-new" data-kind="expense"><span data-icon="receipt"></span>Money used</button>
     <button type="button" class="ws-youth-only needs-youth" data-action="yf-new" data-kind="offering"><span data-icon="banknote"></span>Record offering</button>
+    <button type="button" class="ws-youth-only needs-youthact" data-action="ya-new" data-kind="programme"><span data-icon="calendar-clock"></span>Other activity</button>
+    <button type="button" class="ws-youth-only needs-youthact" data-action="ya-new" data-kind="meeting"><span data-icon="users-round"></span>Log a meeting</button>
   </div></div>
 </div>
 
@@ -929,7 +935,7 @@ const CONDITIONS = ["New", "Good", "Fair", "Poor"];
 const STATUS_TONE = { "In use": "success", "In storage": "primary", "Under repair": "warning", "Lost": "danger", "Disposed": "secondary" };
 const ROLES = {
   admin:  { label: "Admin",  icon: "shield-check", tone: "primary",   text: "Everything in every module, plus inviting people, church details and daily reminders." },
-  custom: { label: "Chosen access", icon: "sliders-horizontal", tone: "info", text: "Pick the modules (Assets, Membership, Church Ledger, Youth Finance) and exactly which features in each. Nothing else is shown to them." },
+  custom: { label: "Chosen access", icon: "sliders-horizontal", tone: "info", text: "Pick the modules (Assets, Membership, Church Ledger, Youth Ministry) and exactly which features in each. Nothing else is shown to them." },
   editor: { label: "Asset editor", icon: "pencil", tone: "success", text: "All the day-to-day asset work.", legacy: true },
   viewer: { label: "Asset viewer", icon: "eye", tone: "secondary", text: "Looks at assets, reports and history.", legacy: true }
 };
@@ -958,8 +964,10 @@ const PERMS = [
   { key: "people_reports", mod: "people", sub: "More", icon: "chart-column", label: "Membership reports", hint: "Member register, birthdays, visitors and more; Excel or PDF", short: "Membership reports" },
   { key: "ledger_view", mod: "ledger", icon: "eye", label: "Read the ledger", hint: "Services, sermons, ceremonies and attendance", short: "Read ledger" },
   { key: "ledger", mod: "ledger", icon: "pencil", label: "Add and edit ledger entries", hint: "Including adding new activity types", short: "Write ledger" },
-  { key: "youth_view", mod: "youth", icon: "eye", label: "See the youth finances", hint: "Offerings, money used and borrowed, what is left, and the reports (read only)", short: "See youth finance" },
-  { key: "youth", mod: "youth", icon: "pencil", label: "Record youth money", hint: "Add, correct and delete offerings, money used and money borrowed", short: "Record youth finance" },
+  { key: "youthact_view", mod: "youth", sub: "Meetings, attendance and reports", icon: "eye", label: "See youth activities and reports", hint: "Topics, attendance, the full report and the statistics form (read only, no money)", short: "See youth activities" },
+  { key: "youthact", mod: "youth", sub: "Meetings, attendance and reports", icon: "pencil", label: "Log youth activities", hint: "Log meetings and programmes, and prepare the half-year and full-year reports", short: "Log youth activities" },
+  { key: "youth_view", mod: "youth", sub: "Youth money", icon: "eye", label: "See the youth finances", hint: "Offerings, money used and borrowed, what is left, and the reports (read only)", short: "See youth finance" },
+  { key: "youth", mod: "youth", sub: "Youth money", icon: "pencil", label: "Record youth money", hint: "Add, correct and delete offerings, money used and money borrowed", short: "Record youth finance" },
   { key: "analytics", mod: "general", icon: "chart-pie", label: "See analytics", hint: "Charts for the modules they can see", short: "Analytics" },
   { key: "activity", mod: "general", icon: "activity", label: "See the change history", hint: "Who changed what, and when, in the modules they can see", short: "History" }
 ];
@@ -967,18 +975,18 @@ const MODULES = [
   { key: "assets", label: "Assets", icon: "package", view: ["assets_view"] },
   { key: "people", label: "Membership", icon: "users-round", view: ["members", "outreach_view", "people_reports"] },
   { key: "ledger", label: "Church Ledger", icon: "notebook-text", view: ["ledger_view"] },
-  { key: "youth", label: "Youth Finance", icon: "wallet", view: ["youth_view"] },
+  { key: "youth", label: "Youth Ministry", icon: "users-round", view: ["youthact_view", "youth_view"] },
   { key: "general", label: "Across the modules they have", icon: "layers" }
 ];
 // Some features need others (the database applies the same rules).
 const IMPLIES = { import: ["assets"], assets: ["assets_view"], loans: ["assets_view"], maintenance: ["assets_view"], dispose: ["assets_view"], delete: ["assets_view"],
   labels: ["assets_view"], lists: ["assets_view"], reports: ["assets_view"], members_edit: ["members"], messages: ["members"], calls: ["members"], groups: ["members"],
-  people_reports: ["members"], review: ["members"], outreach: ["outreach_view"], ledger: ["ledger_view"], youth: ["youth_view"] };
+  people_reports: ["members"], review: ["members"], outreach: ["outreach_view"], ledger: ["ledger_view"], youth: ["youth_view"], youthact: ["youthact_view"] };
 const ALL_PERMS = PERMS.map((p) => p.key);
 const ASSET_PERMS = PERMS.filter((p) => p.mod === "assets").map((p) => p.key);
 const PEOPLE_PERMS = PERMS.filter((p) => p.mod === "people").map((p) => p.key);
 const ROLE_PERMS = { admin: ALL_PERMS, editor: [...ASSET_PERMS, "activity"], viewer: ["assets_view", "reports", "activity"] };
-const CHANGE_PERMS = ["assets", "dispose", "delete", "loans", "maintenance", "import", "labels", "lists", "members_add", "members_edit", "outreach_add", "outreach", "groups", "calls", "ledger", "youth"];
+const CHANGE_PERMS = ["assets", "dispose", "delete", "loans", "maintenance", "import", "labels", "lists", "members_add", "members_edit", "outreach_add", "outreach", "groups", "calls", "ledger", "youth", "youthact"];
 function permsOf(m) {
   if (!m) return [];
   let base = m.role === "custom" ? (m.perms || []) : (ROLE_PERMS[m.role] || []);
@@ -999,7 +1007,7 @@ const S = {
   me: null, session: null, settings: {}, members: [],
   assets: [], categories: [], locations: [], ministries: [], borrowings: [], maintenance: [], plans: [],
   photos: {}, view: "dashboard", offline: false, savedAt: null,
-  people: [], outreaches: [], followups: [], pPhotos: {}, reviews: [], checks: [], calls: [], msgs: [], cells: [], ledger: [], lgTypes: [], youth: [],
+  people: [], outreaches: [], followups: [], pPhotos: {}, reviews: [], checks: [], calls: [], msgs: [], cells: [], ledger: [], lgTypes: [], youth: [], yevents: [], yreps: [],
   act: { rows: [], type: "", q: "", done: false, loading: false },
   filters: { q: "", category: "", location: "", ministry: "", status: "" },
   loanTab: "out", maintTab: "upcoming", report: "register", importPlan: null
@@ -1012,9 +1020,11 @@ const NAV = [
   { id: "loans", label: "Borrowing", icon: "arrow-left-right", perm: "assets_view", ws: "assets" },
   { id: "maintenance", label: "Maintenance", icon: "wrench", perm: "assets_view", ws: "assets" },
   { id: "ledger", label: "Ledger", icon: "notebook-text", perm: "ledger_view", ws: "ledger" },
-  { id: "youth", label: "Records", icon: "notebook-text", perm: "youth_view", ws: "youth" },
+  { id: "yacts", label: "Activities", icon: "users-round", perm: "youthact_view", ws: "youth" },
+  { id: "youth", label: "Money records", icon: "wallet", perm: "youth_view", ws: "youth" },
   { id: "youthloans", label: "Borrowed money", icon: "hand-coins", perm: "youth_view", ws: "youth" },
-  { id: "youthsum", label: "Summary", icon: "chart-column", perm: "youth_view", ws: "youth" },
+  { id: "youthsum", label: "Money summary", icon: "chart-pie", perm: "youth_view", ws: "youth" },
+  { id: "yreps", label: "Half / full-year report", icon: "file-text", perm: ["youthact_view", "youth_view"], ws: "youth" },
   { id: "members", label: "Members", icon: "users-round", perm: ["members", "members_add"], ws: "people" },
   { id: "groups", label: "Bible study groups", icon: "book-open", perm: "members", ws: "people" },
   { id: "gallery", label: "Gallery", icon: "images", perm: "members", ws: "people" },
@@ -1035,7 +1045,7 @@ const WS = {
   assets: { label: "Assets", icon: "package", sub: "Property, lending and maintenance" },
   people: { label: "Membership", icon: "users-round", sub: "Members, outreach and follow-up" },
   ledger: { label: "Ledger", icon: "notebook-text", sub: "Services, sermons and attendance" },
-  youth: { label: "Youth", icon: "wallet", sub: "Offerings, spending and what is left" }
+  youth: { label: "Youth", icon: "users-round", sub: "Meetings, attendance, money and reports" }
 };
 const peopleAccess = () => ["members", "members_add", "outreach_view", "outreach_add", "outreach"].some(can);
 const WS_KEY = "cam-ws";
@@ -1044,7 +1054,7 @@ const wsList = () => [
   ...(can("assets_view") ? ["assets"] : []),
   ...(peopleAccess() && (!S.peopleUpgrade || isAdmin()) ? ["people"] : []),
   ...(can("ledger_view") && (!S.ledgerUpgrade || isAdmin()) ? ["ledger"] : []),
-  ...(can("youth_view") && (!S.youthUpgrade || isAdmin()) ? ["youth"] : [])];
+  ...((can("youth_view") && !S.youthUpgrade) || (can("youthact_view") && !S.yactUpgrade) || (isAdmin() && can("youth_view")) ? ["youth"] : [])];
 function curWs() {
   const list = wsList();
   if (!list.includes(S.ws)) {
@@ -1390,7 +1400,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
-const DATA_KEYS = ["assets", "categories", "locations", "ministries", "borrowings", "maintenance", "plans", "members", "photos", "people", "outreaches", "followups", "pPhotos", "reviews", "checks", "calls", "msgs", "cells", "ledger", "lgTypes", "youth"];
+const DATA_KEYS = ["assets", "categories", "locations", "ministries", "borrowings", "maintenance", "plans", "members", "photos", "people", "outreaches", "followups", "pPhotos", "reviews", "checks", "calls", "msgs", "cells", "ledger", "lgTypes", "youth", "yevents", "yreps"];
 const isNetErr = (err) => /Failed to fetch|NetworkError|Load failed|fetch failed|network request|ERR_INTERNET|ERR_NAME_NOT_RESOLVED/i.test(err?.message || String(err || ""));
 const isOffline = () => S.offline || navigator.onLine === false;
 let tempSeq = 0;
@@ -1475,7 +1485,7 @@ const ACTION_PERMS = {
   "lend": ["loans"], "quick-return": ["loans"], "return-loan": ["loans"],
   "log-service": ["maintenance"], "add-plan": ["maintenance"], "edit-plan": ["maintenance"], "toggle-plan": ["maintenance"], "delete-plan": ["maintenance"], "delete-service": ["maintenance"],
   "open-import": ["import"], "print-labels": ["labels"], "delete-item": ["lists"], "list-edit": ["lists"],
-  "export-xlsx": ["reports", "people_reports", "outreach", "ledger_view", "youth_view"], "export-pdf": ["reports", "people_reports", "outreach", "ledger_view", "youth_view"], "report-cols": ["reports", "people_reports", "outreach", "ledger_view", "youth_view"], "export-activity": ["activity"],
+  "export-xlsx": ["reports", "people_reports", "outreach", "ledger_view", "youth_view", "youthact_view"], "export-pdf": ["reports", "people_reports", "outreach", "ledger_view", "youth_view", "youthact_view"], "report-cols": ["reports", "people_reports", "outreach", "ledger_view", "youth_view", "youthact_view"], "export-activity": ["activity"],
   "add-member": ["members_edit", "members_add"], "import-people": ["members_edit"], "run-people-import": ["members_edit"], "make-member": ["members_edit"],
   "add-visitor": ["outreach", "members_edit", "outreach_add"], "add-contact": ["outreach", "members_edit", "outreach_add"], "add-outreach": ["outreach", "members_edit"],
   "edit-outreach": ["outreach", "members_edit"], "delete-outreach": ["outreach", "members_edit"], "log-followup": ["outreach", "members_edit"],
@@ -1483,7 +1493,7 @@ const ACTION_PERMS = {
   "p-report": ["people_reports"], "nav-report": ["people_reports", "outreach"], "teen-edit": ["members_edit"], "teen-move": ["members_edit"], "teen-move-all": ["members_edit"], "rv-confirm": ["review"], "rv-excuse": ["review"], "rv-undo": ["review"], "rv-close": ["members"],
   "rv-late": ["members"], "rv-inactive": ["members"], "rv-inactive-all": ["members"], "rv-start": ["members"],
   "call-log": ["calls", "members_edit"], "p-message": ["messages"], "msg-group": ["messages"], "msg-new": ["messages"], "msg-pick": ["messages"], "p-idcard": ["members"], "p-idcards": ["members"], "p-msg-one": ["messages"], "rv-message": ["messages"], "cl-message": ["messages"], "bday-sms": ["messages"], "group-new": ["groups", "members_edit"], "group-edit": ["groups", "members_edit"], "group-add": ["groups", "members_edit"], "group-remove": ["groups", "members_edit"], "group-delete": ["groups", "members_edit"],
-  "lg-new": ["ledger"], "lg-edit": ["ledger"], "lg-delete": ["ledger"], "lg-types": ["ledger"], "yf-new": ["youth"], "yf-edit": ["youth"], "yf-delete": ["youth"]
+  "lg-new": ["ledger"], "lg-edit": ["ledger"], "lg-delete": ["ledger"], "lg-types": ["ledger"], "yf-new": ["youth"], "yf-edit": ["youth"], "yf-delete": ["youth"], "ya-new": ["youthact"], "ya-edit": ["youthact"], "ya-delete": ["youthact"], "yr-save": ["youthact", "youth"], "yr-last": ["youthact"]
 };
 const OFFLINE_FORMS = new Set(["list-rename", "asset", "loan", "return", "service", "find-tag", "person", "followup", "visit", "outreach"]);
 const ONLINE_ACTIONS = new Set(["lbl-tags", "push-on", "push-off", "push-test", "reminders-now", "split-asset", "delete-asset", "delete-service", "delete-item", "open-import", "run-import", "invite-user",
@@ -1516,7 +1526,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v46";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v47";   // keep in step with VERSION in sw.js
 let refreshing = false;
 /* Is a newer version of the app on the website? Returns its version, or "" if this one is current. */
 async function liveVersion() {
@@ -1638,7 +1648,7 @@ async function init() {
   if (linkedP) { S.pendingPerson = linkedP; S.view = "members"; S.ws = "people"; history.replaceState(null, "", location.pathname); }
   const want = new URLSearchParams(location.search).get("view");
   if (new URLSearchParams(location.search).get("open") === "birthdays") S.pendingOpen = "birthdays";
-  if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings", "members", "outreach", "analytics", "gallery", "review", "calls", "messages", "groups", "ledger", "youth", "youthloans", "youthsum", "assistant"].includes(want)) {
+  if (want && ["dashboard", "assets", "loans", "maintenance", "reports", "lists", "activity", "users", "settings", "members", "outreach", "analytics", "gallery", "review", "calls", "messages", "groups", "ledger", "youth", "youthloans", "youthsum", "yacts", "yreps", "assistant"].includes(want)) {
     S.view = want; if (VIEW_WS[want]) S.ws = VIEW_WS[want]; history.replaceState(null, "", location.pathname);
   }
   if (S.pendingOpen) { S.ws = "people"; history.replaceState(null, "", location.pathname); }
@@ -1688,7 +1698,7 @@ async function loadMe(session) {
 /* The database quietly leaves out any permission it doesn't know yet (when an upgrade file hasn't been run). Say so instead of hiding it. */
 const lostAccess = (want, got) => want.role === "custom" && Array.isArray(got?.perms) ? (want.perms || []).filter((k) => !got.perms.includes(k)) : [];
 function lostAccessModal(m, lost, next) {
-  const files = [...new Set(lost.map((k) => k.startsWith("youth") ? "upgrade-youth-finance.sql" : k === "review" ? "upgrade-review-access.sql" : "upgrade-access-ledger.sql"))].sort();
+  const files = [...new Set(lost.map((k) => k.startsWith("youth") ? "upgrade-youth.sql" : k === "review" ? "upgrade-review-access.sql" : "upgrade-access-ledger.sql"))].sort();
   openModal(`${ic("triangle-alert")}Some access was not saved`, `
     <p>The database did not accept these for <b>${esc(m.full_name || m.email)}</b>:</p>
     <ul>${lost.map((k) => `<li>${esc(PERMS.find((p) => p.key === k)?.label || k)}</li>`).join("")}</ul>
@@ -1840,7 +1850,7 @@ function render() {
   renderWsSwitch();
   document.title = `${WS[ws].label} · ${CFG.BRANCH_NAME}`;
   document.body.classList.toggle("has-fab", S.view !== "assistant" && (ws === "people" ? ["members_edit", "members_add", "outreach", "outreach_add"].some(can)
-    : ws === "ledger" ? can("ledger") : ws === "youth" ? can("youth") : ASSET_PERMS.some((k) => !["reports", "assets_view"].includes(k) && can(k))));
+    : ws === "ledger" ? can("ledger") : ws === "youth" ? can("youth") || can("youthact") : ASSET_PERMS.some((k) => !["reports", "assets_view"].includes(k) && can(k))));
   $("#nav").innerHTML = navItems.map((n) => n.divider ? "<hr>" : `
     <button class="nav-link ${S.view === n.id ? "active" : ""}" data-action="nav" data-view="${n.id}" ${S.view === n.id ? 'aria-current="page"' : ""}>
       ${ic(n.icon)}${n.label}
@@ -1852,7 +1862,7 @@ function render() {
     ul.scrollLeft += a.getBoundingClientRect().left - ul.getBoundingClientRect().left - 12;
   }));
   const views = { dashboard: viewDashboard, assets: viewAssets, loans: viewLoans, maintenance: viewMaintenance, reports: viewReports, lists: viewLists, users: viewUsers, settings: viewSettings, activity: viewActivity,
-    members: viewMembers, outreach: viewOutreach, analytics: viewAnalytics, gallery: viewGallery, review: viewReview, calls: viewCalls, messages: viewMessages, groups: viewGroups, ledger: viewLedger, youth: viewYouth, youthloans: viewYouthLoans, youthsum: viewYouthSummary, assistant: viewAssistant };
+    members: viewMembers, outreach: viewOutreach, analytics: viewAnalytics, gallery: viewGallery, review: viewReview, calls: viewCalls, messages: viewMessages, groups: viewGroups, ledger: viewLedger, youth: viewYouth, youthloans: viewYouthLoans, youthsum: viewYouthSummary, yacts: viewYouthActs, yreps: viewYouthReports, assistant: viewAssistant };
   $("#view").innerHTML = (views[S.view] || viewDashboard)();
   if (S.view === "assets") renderAssetResults();
   if (S.view === "members") renderPeopleResults();
@@ -1861,6 +1871,8 @@ function render() {
   if (S.view === "calls") renderCallsResults();
   if (S.view === "ledger") renderLedgerResults();
   if (S.view === "youth") renderYouthResults();
+  if (S.view === "yacts") renderYouthActs();
+  if (S.view === "yreps") { yrPaintStats(); yrPaintFin(); if (S.yr.year) yrLoadCounts(); }
   if (S.view === "assistant") renderAiChat();
   if (S.view === "analytics") addAnalyticsExport();
   if (S.view === "reports" && S.report === "ledger") filterBar("rep-lg-fbar", "ledger", ledgerChips());
@@ -2046,7 +2058,7 @@ function pager(pg, noun, extra = "") {
         <li class="page-item ${pg.page === pg.pages ? "disabled" : ""}">${btn(pg.page + 1, ic("chevron-right"), `aria-label="Next page" ${pg.page === pg.pages ? "disabled" : ""}`)}</li>
       </ul></nav>` : ""}</div></div>`;
 }
-const PAGERS = { assets: () => renderAssetResults(), members: () => renderPeopleResults(), ot: () => renderOutreachResults(), report: () => renderReport(), loans: () => render(), gallery: () => renderGalleryResults(), review: () => renderReviewResults(), calls: () => renderCallsResults(), ledger: () => renderLedgerResults(), youth: () => renderYouthResults() };
+const PAGERS = { assets: () => renderAssetResults(), members: () => renderPeopleResults(), ot: () => renderOutreachResults(), report: () => renderReport(), loans: () => render(), gallery: () => renderGalleryResults(), review: () => renderReviewResults(), calls: () => renderCallsResults(), ledger: () => renderLedgerResults(), youth: () => renderYouthResults(), yacts: () => renderYouthActs() };
 
 /* ----- "Filtered by" bar with a Clear all filters button ----- */
 function filterBar(id, scope, chips) {
@@ -2066,6 +2078,7 @@ const FILTER_SCOPES = {
   report: { get: () => S.repF, def: {}, reset: () => (S.repF = {}) },
   ledger: { get: () => S.lg, def: () => LG0, reset: () => Object.assign(S.lg, LG0) },
   youth: { get: () => S.yf, def: () => YF0, reset: () => Object.assign(S.yf, YF0) },
+  yacts: { get: () => S.ya, def: () => YA0, reset: () => Object.assign(S.ya, YA0) },
   calls: { get: () => S.cl, def: { q: "", cell: "", ministry: "", title: "", kids: false }, reset: () => Object.assign(S.cl, { q: "", cell: "", ministry: "", title: "", kids: false }) }
 };
 const qChip = (q) => (q.trim() ? `Search: “${q.trim()}”` : "");
@@ -2176,6 +2189,7 @@ function viewMaintenance() {
 /* ----- Reports ----- */
 const REPORTS = {
   ledger: { noun: "Entries", title: "Church ledger", ws: "ledger", perm: "ledger_view", when: () => !S.ledgerUpgrade, hide: ["Notes", "Recorded by", "Scriptures"], rows: () => ledgerReportRows() },
+  yacts: { noun: "Activities", title: "Youth activities and attendance", area: "Youth Ministry", ws: "youth", perm: "youthact_view", when: () => !S.yactUpgrade, hide: ["Speaker", "For", "About", "Place", "Visited by", "Souls won", "Recorded by"], rows: () => youthActRows() },
   youth: { noun: "Records", title: "Youth finance records", area: "Youth Finance", ws: "youth", perm: "youth_view", when: () => !S.youthUpgrade, hide: ["Day", "Paid to", "Approved by", "Note", "Recorded by"], rows: () => youthReportRows() },
   youthsum: { noun: "Months", title: "Youth finance summary", area: "Youth Finance", ws: "youth", perm: "youth_view", when: () => !S.youthUpgrade, rows: () => youthSummaryRows() },
   register: { noun: "Asset records", title: "Asset register", rows: () => S.assets.map((a) => ({
@@ -2217,8 +2231,8 @@ const COLS_KEY = "cam-report-cols";
 S.repHidden = (() => { try { return JSON.parse(localStorage.getItem(COLS_KEY)) || {}; } catch { return {}; } })();
 S.repQ = ""; S.colsOpen = false;
 const saveHidden = () => { try { localStorage.setItem(COLS_KEY, JSON.stringify(S.repHidden)); } catch {} };
-const isMoneyCol = (c) => /^(Cost|Total value|Amount received|Money (in|out|used|borrowed|paid back)$|Balance|Youth offering|Offering so far|Other money in)/.test(c);
-const isNumCol = (c) => isMoneyCol(c) || LG_ATT.some(([, l]) => l === c) || ["Adults", "Total attendance", "Communicants"].includes(c) || ["Quantity", "Items", "Records", "Came back", "Age", "Day", "Turning", "Reached", "Accepted Christ", "Now visitors", "Now members"].includes(c);
+const isMoneyCol = (c) => /^(Cost|Total value|Amount received|Money (in|out|used|borrowed|paid back)$|Balance|Youth offering|Offering so far|Other money in|Paid to District)/.test(c);
+const isNumCol = (c) => isMoneyCol(c) || LG_ATT.some(([, l]) => l === c) || ["Adults", "Total attendance", "Communicants", "Souls won"].includes(c) || ["Quantity", "Items", "Records", "Came back", "Age", "Day", "Turning", "Reached", "Accepted Christ", "Now visitors", "Now members"].includes(c);
 const isDateVal = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const num2 = (n) => Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const num0 = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
@@ -2390,6 +2404,7 @@ async function exportPdf(btn) {
     if (S.report === "members" && S.repMembers) notes.push(describeFilter(S.repMembers));
     if (S.report === "members" && Object.values(S.repF).some(Boolean)) notes.push(REP_FIELDS.filter(([k]) => S.repF[k]).map(([k, label]) => `${label}: ${repFValueLabel(k, S.repF[k])}`).join(" · "));
     if (S.report === "ledger") notes.push(ledgerFilterText() || "All entries");
+    if (S.report === "yacts") notes.push(yaChips().map(([, l]) => l).filter(Boolean).join(" · ") || "All activities");
     if (S.report === "youth") { notes.push(yfChips().map(([, l]) => l).filter(Boolean).join(" · ") || "All records"); }
     if (S.report.startsWith("youth")) notes.push(`Money left on ${fmtDate(today())}: ${CFG.CURRENCY} ${num2(yfNet(S.youth))}`);
     if (S.report === "calls") notes.push(`${PERIODS[S.cl.period]} (from ${fmtDate(periodStart(S.cl.period))})${S.cl.cell ? ` · Home cell: ${S.cl.cell}` : ""}${S.cl.ministry ? ` · ${S.cl.ministry}` : ""}${S.cl.kids ? "" : " · adults only"}`);
@@ -2618,6 +2633,7 @@ function inviteMessage(m) {
     p.has("review") && "confirm members during the membership review",
     p.has("people_reports") && "download membership reports",
     p.has("ledger_view") && (p.has("ledger") ? "keep the church ledger: services, sermons, ceremonies and attendance" : "read the church ledger"),
+    p.has("youthact_view") && (p.has("youthact") ? "log youth meetings and attendance, and prepare the youth reports" : "see the youth activities and reports"),
     p.has("youth_view") && (p.has("youth") ? "keep the youth finances: Monday offerings, money used and money borrowed" : "see the youth finances"),
     p.has("analytics") && "see analytics",
     p.has("activity") && "see the change history (who changed what)",
@@ -2828,7 +2844,7 @@ function clearDataForm() {
       ${hasPeople ? box("people", "Members, visitors and outreach", `${plural(people, "person", "people")}, ${plural(S.outreaches.length, "outreach event")}, ${plural(S.followups.length, "follow-up")} and their photos`) : ""}
       ${!S.ledgerUpgrade && can("ledger_view") ? box("ledger", "The church ledger", `${plural(S.ledger.length, "entry", "entries")}. The activity types are kept.`, false) : ""}
       ${box("history", "The change history", "Every recorded change. One entry saying who cleared the data is always kept.")}
-      <div class="small text-body-secondary mb-3 d-flex gap-2">${ic("info")}<span>Always kept: users and their access, the youth finances, church details, daily reminders and notification settings.</span></div>
+      <div class="small text-body-secondary mb-3 d-flex gap-2">${ic("info")}<span>Always kept: users and their access, the youth records, church details, daily reminders and notification settings.</span></div>
       <label class="form-label fw-bold" for="clr_word">Type <code>DELETE</code> to confirm</label>
       <input class="form-control" id="clr_word" name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
       <div class="alert alert-danger mt-3 mb-0 js-error" hidden></div>
@@ -2883,8 +2899,8 @@ ADMIN_FORMS["clear-data"] = async (form) => {
 };
 
 /* ----- Activity: the change history ----- */
-const ACT_TYPES = { "": "All changes", assets: "Items", borrowings: "Borrowing", maintenance: "Maintenance and schedules", lists: "Lists", people: "Members and outreach", youth: "Youth finance", app_settings: "Church details", members: "Users" };
-const ACT_TABLES = { assets: ["assets"], borrowings: ["borrowings"], maintenance: ["maintenance", "maintenance_plans"], lists: ["categories", "locations", "ministries"], people: ["people", "outreaches", "followups"], youth: ["youth_money"], app_settings: ["app_settings", "reset"], members: ["members"] };
+const ACT_TYPES = { "": "All changes", assets: "Items", borrowings: "Borrowing", maintenance: "Maintenance and schedules", lists: "Lists", people: "Members and outreach", youth: "Youth", app_settings: "Church details", members: "Users" };
+const ACT_TABLES = { assets: ["assets"], borrowings: ["borrowings"], maintenance: ["maintenance", "maintenance_plans"], lists: ["categories", "locations", "ministries"], people: ["people", "outreaches", "followups"], youth: ["youth_money", "youth_events"], app_settings: ["app_settings", "reset"], members: ["members"] };
 const ACT_INFO = {
   assets: { icon: "package", insert: "added", update: "edited", delete: "deleted" },
   borrowings: { icon: "arrow-left-right", insert: "lent", update: "updated the loan of", delete: "deleted the loan of" },
@@ -2899,7 +2915,8 @@ const ACT_INFO = {
   people: { icon: "user-round", insert: "added", update: "updated", delete: "deleted" },
   outreaches: { icon: "megaphone", insert: "created the outreach", update: "edited the outreach", delete: "deleted the outreach" },
   followups: { icon: "calendar-check", insert: "logged a follow-up with", update: "edited a follow-up with", delete: "deleted a follow-up with" },
-  youth_money: { icon: "wallet", insert: "recorded", update: "changed", delete: "deleted" }
+  youth_money: { icon: "wallet", insert: "recorded", update: "changed", delete: "deleted" },
+  youth_events: { icon: "users-round", insert: "logged the youth activity", update: "changed the youth activity", delete: "deleted the youth activity" }
 };
 const yesNo = (v) => (v ? "Yes" : "No");
 const FIELDS = {
@@ -2920,12 +2937,13 @@ const FIELDS = {
   date_of_birth: ["Date of birth", fmtDate], phone: "Phone", marital_status: "Marital status", member_type: "Member type", home_cell: "Home cell",
   category: "Category", title: "Title", follow_up: "Follow-up", next_follow_up: ["Next follow-up", fmtDate], response: "Response",
   water_baptism: ["Water baptism", yesNo], holy_spirit_baptism: ["Holy Ghost baptism", yesNo], communicant: ["Communicant", yesNo], dedicated: ["Dedicated", yesNo],
-  held_on: ["Date", fmtDate], place: "Place", method: "How", note: "Note", amount: ["Amount", money], entry_date: ["Date", fmtDate], person: "Person", approved_by: "Approved by"
+  held_on: ["Date", fmtDate], place: "Place", method: "How", note: "Note", amount: ["Amount", money], entry_date: ["Date", fmtDate], person: "Person", approved_by: "Approved by", event_date: ["Date", fmtDate], end_date: ["Last day", fmtDate], scripture: "Scripture", speaker: "Speaker", summary: "About", brothers: "Brothers", sisters: "Sisters", total: "Attendance",
+  souls_won: "Souls won", hg_baptised: "Holy Ghost baptism", converts_baptised: "Converts baptised"
 };
 const ACT_SHOW_ON_ADD = {
   assets: ["quantity", "status", "location_id", "cost"], borrowings: ["quantity", "due_on", "purpose"],
   maintenance: ["service_date", "cost", "performed_by"], maintenance_plans: ["every", "unit", "next_due"], members: ["role"],
-  people: ["phone", "member_type", "response"], outreaches: ["held_on", "place"], followups: ["method", "note"], youth_money: ["entry_date", "category", "person", "note"]
+  people: ["phone", "member_type", "response"], outreaches: ["held_on", "place"], followups: ["method", "note"], youth_money: ["entry_date", "person", "note"], youth_events: ["event_date", "scripture", "total"]
 };
 function fmtField(key, v) {
   if (v === null || v === undefined || v === "") return "—";
@@ -3247,7 +3265,7 @@ function renderBottomNav(urgent) {
        ["analytics", "chart-pie", "Analytics", "analytics"], ["reports", "chart-column", "Reports", ["people_reports", "outreach"]]].filter(([, , , perm]) => !perm || [].concat(perm).some(can)).slice(0, 4)
     : curWs() === "ledger" ? [["dashboard", "layout-dashboard", "Home"], ["ledger", "notebook-text", "Ledger"], ["analytics", "chart-pie", "Analytics", "analytics"],
        ["reports", "chart-column", "Reports", "ledger_view"]].filter(([, , , perm]) => !perm || [].concat(perm).some(can))
-    : curWs() === "youth" ? [["dashboard", "layout-dashboard", "Home"], ["youth", "notebook-text", "Records"], ["youthloans", "hand-coins", "Borrowed"], ["youthsum", "chart-column", "Summary"]]
+    : curWs() === "youth" ? [["dashboard", "layout-dashboard", "Home"], ["yacts", "users-round", "Activities", "youthact_view"], ["youth", "wallet", "Money", "youth_view"], ["yreps", "file-text", "Report"], ["youthsum", "chart-pie", "Summary", "youth_view"]].filter(([, , , perm]) => !perm || can(perm)).slice(0, 4)
     : [["dashboard", "layout-dashboard", "Home"], ["assets", "package", "Assets"], ["loans", "arrow-left-right", "Loans"], ["maintenance", "wrench", "Service"]];
   const inMain = BOTTOM_NAV.some(([v]) => v === S.view);
   el.innerHTML = BOTTOM_NAV.map(([v, icon, label]) => `<button type="button" class="${S.view === v ? "active" : ""}" data-action="nav" data-view="${v}" ${S.view === v ? 'aria-current="page"' : ""}>
@@ -3364,7 +3382,8 @@ const LIBS = {
   qr: "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js",
   jsqr: "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js",
   jspdf: "https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js",
-  autotable: "https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.7/dist/jspdf.plugin.autotable.min.js"
+  autotable: "https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.7/dist/jspdf.plugin.autotable.min.js",
+  docx: "https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"
 };
 const scriptLoads = {};
 function loadScript(src) {
@@ -4881,6 +4900,14 @@ async function peopleAction(action, el, id) {
     case "group-new": groupForm(); return true;
     case "lg-new": lgForm(); return true;
     case "yf-new": yfForm(null, { kind: el.dataset.kind || "offering", ...(el.dataset.date ? { entry_date: el.dataset.date } : {}), ...(el.dataset.loan ? { loan_id: Number(el.dataset.loan) } : {}) }); return true;
+    case "ya-new": yaForm(null, { kind: el.dataset.kind || "meeting", ...(el.dataset.date ? { event_date: el.dataset.date } : {}) }); return true;
+    case "ya-open": yaDetail(Number(id)); return true;
+    case "ya-edit": yaForm(Number(id)); return true;
+    case "ya-delete": yaDelete(Number(id)); return true;
+    case "yr-tab": S.yr.tab = el.dataset.tab; render(); return true;
+    case "yr-save": yrSave(el); return true;
+    case "yr-word": yrDownload(el); return true;
+    case "yr-last": { const d = yrDraft(), k = el.dataset.key, t = yrLastText(k, S.yr.year, S.yr.period), box = document.getElementById(`yr-texts.${k}`); d.texts[k] = t; box.value = t; d.dirtyMain = true; yrTouch(d); box.focus(); return true; }
     case "yf-open": yfDetail(Number(id)); return true;
     case "yf-edit": yfForm(Number(id)); return true;
     case "yf-delete": yfDelete(Number(id)); return true;
@@ -6160,6 +6187,7 @@ const YF_KINDS = {
   expense: { label: "Money used", icon: "receipt", sign: -1, btn: "Money used" },
   loan: { label: "Money borrowed", icon: "hand-coins", sign: -1, btn: "Money borrowed" },
   repayment: { label: "Money paid back", icon: "undo-2", sign: 1, btn: "Money paid back" },
+  district: { label: "Paid to the District", icon: "church", sign: -1, btn: "Paid to the District" },
   income: { label: "Other money in", icon: "plus", sign: 1, btn: "Other money in" },
   opening: { label: "Balance brought forward", icon: "wallet", sign: 1, btn: "Balance brought forward" }
 };
@@ -6177,19 +6205,23 @@ const yfWhat = (e) => {
   if (e.kind === "repayment") { const l = S.youth.find((x) => x.id === e.loan_id); return `Paid back by ${l?.person || "someone"}`; }
   if (e.kind === "loan") return `Borrowed by ${e.person || "someone"}`;
   if (e.kind === "offering") return new Date(e.entry_date + "T00:00").getDay() === 1 ? "Monday youth offering" : `Youth offering (${weekday(e.entry_date)})`;
+  if (e.kind === "district") return `Paid to the District${e.category ? ` for ${halfLabel(e.category)}` : ""}`;
   return e.category || YF_KINDS[e.kind].label;
 };
 const lastMonday = () => { const d = new Date(today() + "T00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoLocal(d); };
 const yfYears = () => [...new Set([today().slice(0, 4), ...S.youth.map((e) => e.entry_date.slice(0, 4))])].sort().reverse();
 async function loadYouth() {
-  S.youth = [];
-  if (!can("youth_view")) return;
-  const { data, error } = await fetchAll(() => sb.from("youth_money").select("*").order("entry_date", { ascending: false }).order("id", { ascending: false }));
-  if (error) { if (isNetErr(error)) throw error; S.youthUpgrade = true; return; }
-  S.youthUpgrade = false; S.youth = data || []; yfSort();
+  S.youth = []; S.yevents = []; S.yreps = [];
+  const money = can("youth_view"), act = can("youthact_view"); if (!money && !act) return;
+  const none = { data: [], error: null };
+  const [m, e, rp] = await Promise.all([money ? fetchAll(() => sb.from("youth_money").select("*").order("entry_date", { ascending: false }).order("id", { ascending: false })) : none,
+    act ? fetchAll(() => sb.from("youth_events").select("*").order("event_date", { ascending: false }).order("id", { ascending: false })) : none, sb.from("youth_reports").select("*").order("id")]);
+  const net = [m, e, rp].find((x) => x.error && isNetErr(x.error)); if (net) throw net.error;
+  S.youthUpgrade = !!m.error; S.yactUpgrade = !!(e.error || rp.error);
+  S.youth = m.data || []; S.yevents = e.data || []; S.yreps = rp.data || []; yfSort(); yaSort();
 }
-const youthUpgradeNote = () => `<div class="alert alert-warning d-flex gap-2">${ic("triangle-alert")}<div>Youth Finance isn't set up in the database yet.
-  Run <b>upgrade-youth-finance.sql</b> in Supabase (SQL Editor → New query → Run), then refresh this page.</div></div>`;
+const youthUpgradeNote = () => `<div class="alert alert-warning d-flex gap-2">${ic("triangle-alert")}<div>The youth section isn't fully set up in the database yet.
+  Run <b>upgrade-youth.sql</b> in Supabase (SQL Editor → New query → Run), then refresh this page.</div></div>`;
 /* One line per month of a year: what came in, what went out and what was left */
 function yfMonths(y) {
   let bal = yfNet(S.youth.filter((e) => e.entry_date < `${y}-01-01`)), acc = 0;
@@ -6198,7 +6230,7 @@ function yfMonths(y) {
     const k = `${y}-${pad2(i + 1)}`, list = S.youth.filter((e) => e.entry_date.startsWith(k)), of = (...ks) => yfSum(list.filter((e) => ks.includes(e.kind)));
     const start = bal; bal = (pes(bal) + pes(yfNet(list))) / 100;
     const offering = of("offering"); acc = (pes(acc) + pes(offering)) / 100;
-    return { name, k, start, offering, acc, other: of("income", "opening"), repaid: of("repayment"), used: of("expense"), lent: of("loan"), end: bal, n: list.filter((e) => e.kind === "offering").length };
+    return { name, k, start, offering, acc, other: of("income", "opening"), repaid: of("repayment"), used: of("expense"), district: of("district"), lent: of("loan"), end: bal, n: list.filter((e) => e.kind === "offering").length };
   });
 }
 function yfFiltered() {
@@ -6219,9 +6251,9 @@ function yfFilterControls(pre) {
 function yfRerender() { if (S.view === "youth") renderYouthResults(); else if (S.view === "reports") { renderReport(); filterBar("rep-yf-fbar", "youth", yfChips()); } }
 const yfYearPick = (id) => `<label class="d-flex align-items-center gap-2 small">Year <select class="form-select" id="${id}" style="width:auto">${yfYears().map((y) => `<option ${y === S.yfYear ? "selected" : ""}>${y}</option>`).join("")}</select></label>`;
 const yfFixYear = () => { if (!yfYears().includes(S.yfYear)) S.yfYear = yfYears()[0]; return S.yfYear; };
-const yfActions = () => can("youth") && !S.youthUpgrade ? `<button class="btn btn-primary" data-action="yf-new" data-kind="offering">${ic("banknote")}Record offering</button>
+const yfActions = (extra = "") => extra + (can("youth") && !S.youthUpgrade ? `<button class="btn btn-primary" data-action="yf-new" data-kind="offering">${ic("banknote")}Record offering</button>
   <button class="btn btn-outline-primary" data-action="yf-new" data-kind="expense">${ic("receipt")}Money used</button>
-  <button class="btn btn-outline-primary" data-action="yf-new" data-kind="loan">${ic("hand-coins")}Money borrowed</button>` : "";
+  <button class="btn btn-outline-primary" data-action="yf-new" data-kind="loan">${ic("hand-coins")}Money borrowed</button>` : "");
 function yfRow(e) {
   const k = YF_KINDS[e.kind], d = new Date(e.entry_date + "T00:00"), owed = e.kind === "loan" ? yfOwed(e) : 0;
   const sub = [e.kind === "loan" || e.kind === "repayment" ? e.category : e.person && `To ${e.person}`, e.note].filter(Boolean).map(esc).join(" · ");
@@ -6233,18 +6265,37 @@ function yfRow(e) {
       ${e.kind === "loan" ? `<div class="small ${owed ? "text-danger" : "text-body-secondary"}">${owed ? `${esc(num2(owed))} owed` : "Paid back"}</div>` : ""}</div></a>`;
 }
 function viewYouthDashboard() {
-  const head = pageHead(`Welcome${S.me?.full_name ? `, ${esc(S.me.full_name.split(" ")[0])}` : ""}`, "Youth Finance", yfActions());
-  if (S.youthUpgrade) return head + (isAdmin() ? youthUpgradeNote() : "");
-  if (!S.youth.length) return head + `<div class="card">${emptyState("wallet", `<h2 class="h5 text-body">Start the youth finances</h2>Record each Monday's offering, and any money used or borrowed. The app works out what is left.`,
+  const act = can("youthact_view") && !S.yactUpgrade, money = can("youth_view") && !S.youthUpgrade, note = isAdmin() && (S.youthUpgrade || S.yactUpgrade) ? youthUpgradeNote() : "";
+  const head = pageHead(`Welcome${S.me?.full_name ? `, ${esc(S.me.full_name.split(" ")[0])}` : ""}`, "Youth Ministry", `${act && can("youthact") ? `<button class="btn btn-primary" data-action="ya-new" data-kind="meeting">${ic("plus")}Log a meeting</button>` : ""}${yfActions().replace("btn btn-primary", act && can("youthact") ? "btn btn-outline-primary" : "btn btn-primary")}`);
+  return head + note + (act ? yaDash() : "") + (money ? yfDash(act) : "");
+}
+function yaDash() {
+  const y = today().slice(0, 4), list = yaMeetings(y), all = yaMeetings(), last = all[0], lm = lastMonday(), counted = all.filter((e) => yaTotal(e) !== null).slice(0, 10).reverse();
+  const missing = can("youthact") && all.length && !all.some((e) => e.event_date === lm) && all.some((e) => e.event_date < lm);
+  if (!S.yevents.length) return `<div class="card mb-4">${emptyState("users-round", `<h2 class="h5 text-body">Log your Monday meetings</h2>Record the topic, scripture, attendance and offering in one form. The half-year and full-year reports are made from it.`,
+    can("youthact") ? `<button class="btn btn-primary" data-action="ya-new" data-kind="meeting">${ic("plus")}Log the first meeting</button>` : "")}</div>`;
+  return `${missing ? `<div class="alert alert-info d-flex flex-wrap gap-2 align-items-center" role="status">${ic("calendar-clock")}<div class="flex-grow-1" style="min-width:12rem">No meeting logged for <b>Monday ${fmtDate(lm)}</b>.</div>
+      <button class="btn btn-sm btn-primary" data-action="ya-new" data-kind="meeting" data-date="${lm}">Log it</button></div>` : ""}
+    <div class="row g-3 mb-4">${statTile("Last meeting", last ? yaTotal(last) ?? "—" : "—", last ? `present on ${fmtDate(last.event_date)}` : "", "users-round")}${statTile("Average attendance", yaAvg(list) ?? "—", y, "trending-up")}
+      ${statTile("Meetings held", list.length, `in ${y}`, "calendar-check")}${statTile("Souls won", S.yevents.filter((e) => e.event_date.startsWith(y)).reduce((t, e) => t + (e.souls_won || 0), 0), `in ${y}`, "megaphone")}</div>
+    <div class="row g-4 mb-4"><div class="col-lg-7"><div class="card h-100"><div class="card-header">${ic("users-round")}<span class="me-auto">Latest activities</span><button class="btn btn-sm btn-outline-primary" data-action="nav" data-view="yacts">See all</button></div>
+      <div class="list-group list-group-flush">${S.yevents.slice(0, 5).map(yaRow).join("")}</div></div></div>
+      ${chartCard("chart-column", "Attendance", "The last meetings with a count", counted.length ? groupedBars(counted.map((e) => ({ label: fmtDate(e.event_date).slice(0, 5), values: e.brothers == null && e.sisters == null ? [yaTotal(e), 0] : [e.brothers || 0, e.sisters || 0] })), ["Brothers", "Sisters"], { minWidth: counted.length * 48 })
+        : `<p class="small text-body-secondary mb-0">Enter the attendance when you log a meeting to see it here.</p>`, "col-lg-5")}</div>`;
+}
+function yfDash(act) {
+  const head = "";
+  if (!S.youth.length) return `<div class="card">${emptyState("wallet", `<h2 class="h5 text-body">Start the youth finances</h2>Record each Monday's offering, and any money used or borrowed. The app works out what is left.`,
     can("youth") ? `<button class="btn btn-primary" data-action="yf-new" data-kind="offering">${ic("banknote")}Record an offering</button>
       <button class="btn btn-outline-primary" data-action="yf-new" data-kind="opening">${ic("wallet")}Enter the money you already have</button>` : "")}</div>`;
   const y = today().slice(0, 4), m = today().slice(0, 7), bal = yfNet(S.youth), loans = yfOpenLoans(), owed = loans.reduce((t, l) => t + pes(yfOwed(l)), 0) / 100;
   const months = yfMonths(y), offs = yfOf("offering"), lm = lastMonday();
-  const missing = can("youth") && offs.length && !offs.some((e) => e.entry_date === lm) && offs.some((e) => e.entry_date < lm);
+  const toDistrict = yfDistrictOwed(), missing = !(act && can("youthact")) && can("youth") && offs.length && !offs.some((e) => e.entry_date === lm) && offs.some((e) => e.entry_date < lm);
   return head + `${missing ? `<div class="alert alert-info d-flex flex-wrap gap-2 align-items-center" role="status">${ic("calendar-clock")}<div class="flex-grow-1" style="min-width:12rem">No offering recorded for <b>Monday ${fmtDate(lm)}</b>.</div>
       <button class="btn btn-sm btn-primary" data-action="yf-new" data-kind="offering" data-date="${lm}">Record it</button></div>` : ""}
     <div class="card yf-balance mb-3"><div class="card-body"><div class="small">Money left</div><div class="yf-big ${bal < 0 ? "text-danger" : ""}">${money(bal)}</div>
-      <div class="small">${owed ? `${money(owed)} more is still to be paid back` : "Nothing is owed to the youth fund"}</div></div></div>
+      <div class="small">${owed ? `${money(owed)} more is still to be paid back` : "Nothing is owed to the youth fund"}</div>
+      ${toDistrict ? `<div class="small mt-1">${ic("church")}<b>${money(toDistrict)}</b> of the offerings is due to the District. ${can("youth") ? `<a href="#" data-action="yf-new" data-kind="district">Record a payment</a>` : ""}</div>` : ""}</div></div>
     <div class="row g-3 mb-4">
       ${statTile("Offering this month", money(yfSum(yfOf("offering", m))), plural(yfOf("offering", m).length, "offering"), "banknote")}
       ${statTile(`Offering in ${y}`, money(yfSum(yfOf("offering", y))), plural(yfOf("offering", y).length, "offering"), "trending-up")}
@@ -6257,7 +6308,7 @@ function viewYouthDashboard() {
       ${chartCard("chart-column", `Offering by month, ${y}`, "Rounded to the nearest cedi", groupedBars(months.map((r) => ({ label: r.name.slice(0, 3), values: [Math.round(r.offering)] })), ["Offering"], { minWidth: months.length * 44 }), "col-12")}</div>`;
 }
 function viewYouth() {
-  const head = pageHead("Youth records", "Every offering, amount used and amount borrowed", yfActions() + (can("youth") && !S.youthUpgrade ? `<button class="btn btn-outline-secondary" data-action="yf-new" data-kind="income">${ic("plus")}Other money in</button>` : ""));
+  const head = pageHead("Youth records", "Every offering, amount used and amount borrowed", yfActions() + (can("youth") && !S.youthUpgrade ? `<button class="btn btn-outline-secondary" data-action="yf-new" data-kind="district">${ic("church")}Paid to the District</button><button class="btn btn-outline-secondary" data-action="yf-new" data-kind="income">${ic("plus")}Other money in</button>` : ""));
   if (S.youthUpgrade) return head + (isAdmin() ? youthUpgradeNote() : "");
   return head + `<div class="card mb-3 filter-card"><div class="card-body">${yfFilterControls("yf")}<div class="fbar" id="yf-fbar" hidden></div></div></div><div id="yf-results"></div>`;
 }
@@ -6302,10 +6353,10 @@ function viewYouthSummary() {
       ${statTile("Borrowed", money(sum("lent")), `${money(sum("repaid"))} paid back`, "hand-coins")}
       ${statTile(y === today().slice(0, 4) ? "Money left now" : `Left at the end of ${y}`, money(rows.at(-1).end), "", "wallet")}</div>
     <p class="small text-body-secondary d-md-none no-print">${ic("arrow-left-right")} Swipe the table sideways to see every column.</p>
-    <div class="card mb-4"><div class="table-responsive"><table class="table align-middle mb-0 yf-table"><thead><tr><th>Month</th><th>Start</th><th>Offering</th><th>Offering so far</th><th>Other in</th><th>Paid back</th><th>Used</th><th>Borrowed</th><th>Left</th></tr></thead>
-      <tbody>${rows.map((r) => `<tr><td>${r.name}</td><td>${v(r.start)}</td><td class="fw-bold">${v(r.offering)}</td><td>${v(r.acc)}</td><td>${v(r.other)}</td><td>${v(r.repaid)}</td><td>${v(r.used)}</td><td>${v(r.lent)}</td><td class="fw-bold">${esc(num2(r.end))}</td></tr>`).join("")}</tbody>
-      <tfoot class="table-group-divider"><tr><td>${y}</td><td>${v(rows[0].start)}</td><td>${v(sum("offering"))}</td><td>${v(rows.at(-1).acc)}</td><td>${v(sum("other"))}</td><td>${v(sum("repaid"))}</td><td>${v(sum("used"))}</td><td>${v(sum("lent"))}</td><td>${esc(num2(rows.at(-1).end))}</td></tr></tfoot></table></div>
-      <div class="card-footer bg-body small text-body-secondary">All amounts in ${esc(CFG.CURRENCY)}. Left = start + offering + other in + paid back − used − borrowed.</div></div>
+    <div class="card mb-4"><div class="table-responsive"><table class="table align-middle mb-0 yf-table"><thead><tr><th>Month</th><th>Start</th><th>Offering</th><th>Offering so far</th><th>Other in</th><th>Paid back</th><th>Used</th><th>To District</th><th>Borrowed</th><th>Left</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr><td>${r.name}</td><td>${v(r.start)}</td><td class="fw-bold">${v(r.offering)}</td><td>${v(r.acc)}</td><td>${v(r.other)}</td><td>${v(r.repaid)}</td><td>${v(r.used)}</td><td>${v(r.district)}</td><td>${v(r.lent)}</td><td class="fw-bold">${esc(num2(r.end))}</td></tr>`).join("")}</tbody>
+      <tfoot class="table-group-divider"><tr><td>${y}</td><td>${v(rows[0].start)}</td><td>${v(sum("offering"))}</td><td>${v(rows.at(-1).acc)}</td><td>${v(sum("other"))}</td><td>${v(sum("repaid"))}</td><td>${v(sum("used"))}</td><td>${v(sum("district"))}</td><td>${v(sum("lent"))}</td><td>${esc(num2(rows.at(-1).end))}</td></tr></tfoot></table></div>
+      <div class="card-footer bg-body small text-body-secondary">All amounts in ${esc(CFG.CURRENCY)}. Left = start + offering + other in + paid back − used − paid to the District − borrowed.</div></div>
     <div class="row g-4">${chartCard("chart-column", "Offering and money used", "By month, rounded to the nearest cedi", groupedBars(rows.map((r) => ({ label: r.name.slice(0, 3), values: [Math.round(r.offering), Math.round(r.used)] })), ["Offering", "Used"], { minWidth: rows.length * 52 }), "col-lg-7")}
       ${chartCard("receipt", "What the money was used for", y, cat.length ? hbars(cat, { fmt: (n) => money(n) }) : `<p class="small text-body-secondary mb-0">No money used in ${y}.</p>`, "col-lg-5")}</div>`;
 }
@@ -6315,7 +6366,7 @@ function yfDetail(id) {
   const pays = e.kind === "loan" ? S.youth.filter((x) => x.loan_id === e.id) : [], owed = e.kind === "loan" ? yfOwed(e) : 0;
   openModal(`${ic(YF_KINDS[e.kind].icon)}${YF_KINDS[e.kind].label}`, `<div class="mb-3"><div class="yf-big">${money(e.amount)}</div><div class="text-body-secondary">${weekday(e.entry_date)}, ${fmtDate(e.entry_date)}</div></div>
     ${row(e.kind === "loan" ? "Borrowed by" : "Paid to", e.person)}${e.kind === "repayment" ? row("Paid back by", S.youth.find((x) => x.id === e.loan_id)?.person) : ""}
-    ${row(e.kind === "loan" ? "Reason" : e.kind === "income" ? "Where from" : "Used for", e.category)}${row("Approved by", e.approved_by)}${row("To be paid back by", e.due_on && fmtDate(e.due_on))}${row("Note", e.note)}
+    ${row(e.kind === "loan" ? "Reason" : e.kind === "income" ? "Where from" : e.kind === "district" ? "For" : "Used for", e.kind === "district" && e.category ? halfLabel(e.category) : e.category)}${row("Approved by", e.approved_by)}${row("To be paid back by", e.due_on && fmtDate(e.due_on))}${row("Note", e.note)}
     ${e.kind === "loan" ? `<h3 class="h6 fw-bold mt-3">Payments</h3>${pays.length ? pays.map((p) => `<div class="d-flex justify-content-between py-1"><span>${fmtDate(p.entry_date)}</span><b>${money(p.amount)}</b></div>`).join("") : `<p class="small text-body-secondary mb-1">Nothing paid back yet.</p>`}
       <div class="d-flex justify-content-between py-1 border-top fw-bold"><span>Still owed</span><span>${money(owed)}</span></div>` : ""}
     <div class="small text-body-secondary mt-3">Recorded by ${esc(e.created_by_name || "—")}${e.created_at ? `, ${fmtWhen(e.created_at)}` : ""}${e.updated_by_name ? ` · changed by ${esc(e.updated_by_name)}, ${fmtWhen(e.updated_at)}` : ""}</div>
@@ -6339,9 +6390,11 @@ function yfForm(id, pre = {}) {
     repayment: `<div class="col-12"><label class="form-label" for="p_loan_id">Which borrowed money? *</label><select class="form-select" id="p_loan_id" name="loan_id" required ${id ? "disabled" : ""}><option value="">— Choose —</option>
       ${loans.map((l) => `<option value="${l.id}" ${l === loan ? "selected" : ""}>${esc(l.person || "Someone")}, ${fmtDate(l.entry_date)}: ${esc(num2(yfOwed(l)))} owed</option>`).join("")}</select></div>`,
     income: fld("category", "Where did it come from?", e.category, { col: "col-12", req: true, attrs: 'maxlength="80"', hint: "e.g. Donation, Fundraising, Sale of T-shirts" }),
+    district: `<div class="col-12"><label class="form-label" for="p_category">For which half year? *</label><select class="form-select" id="p_category" name="category" required>${[...new Set([...yfDistrict().map((h) => h.k), halfKey(today()), e.category].filter(Boolean))].sort().reverse().map((h) => { const x = yfDistrict().find((z) => z.k === h); return `<option value="${h}" ${h === (e.category || yfDistrict().find((z) => z.owed > 0)?.k) ? "selected" : ""}>${halfLabel(h)}${x ? `: ${num2(x.owed)} left to pay` : ""}</option>`; }).join("")}</select></div>`
+      + fld("person", "Paid to", e.person, { list: "yf-people" }),
     opening: `<div class="col-12 small text-body-secondary">The money the youth already had when you started using this section. Record it once.</div>`
   }[k];
-  const amount = e.amount ?? (k === "repayment" && loan ? yfOwed(loan) : "");
+  const amount = e.amount ?? (k === "repayment" && loan ? yfOwed(loan) : k === "district" ? yfDistrict().find((z) => z.owed > 0)?.owed ?? "" : "");
   openModal(`${ic(YF_KINDS[k].icon)}${id ? `Edit: ${YF_KINDS[k].label.toLowerCase()}` : YF_KINDS[k].label}`, `<form data-form="youth" data-id="${id || ""}" data-kind="${k}" novalidate>
     ${id ? "" : `<div class="mb-3"><label class="form-label" for="yf-kind-new">What are you recording?</label><select class="form-select" id="yf-kind-new">${Object.entries(YF_KINDS).map(([key, x]) => `<option value="${key}" ${key === k ? "selected" : ""}>${x.label}</option>`).join("")}</select></div>`}
     <div class="row g-3">${fld("entry_date", "Date", date, { type: "date", req: true, attrs: `max="${today()}"` })}
@@ -6405,7 +6458,436 @@ function youthReportRows() {
     "Paid to": e.kind === "expense" ? e.person || "" : "", "Approved by": e.approved_by || "", "Note": e.note || "", "Recorded by": e.created_by_name || "" }));
 }
 const youthSummaryRows = () => yfMonths(yfFixYear()).map((r) => ({ "Month": `${r.name} ${S.yfYear}`, "Balance at start": r.start, "Youth offering": r.offering, "Offering so far": r.acc, "Other money in": r.other, "Money paid back": r.repaid,
-  "Money used": r.used, "Money borrowed": r.lent, "Balance at end": r.end }));
+  "Money used": r.used, "Paid to District": r.district, "Money borrowed": r.lent, "Balance at end": r.end }));
+
+/* ----- Youth meetings, activities and attendance ----- */
+const YA_KINDS = {
+  meeting: { label: "Youth meeting", icon: "users-round" }, programme: { label: "Programme or event", icon: "calendar-clock" }, evangelism: { label: "Evangelism / outreach", icon: "megaphone" },
+  holyghost: { label: "Holy Ghost baptism session", icon: "sparkles" }, watchnight: { label: "Watch night prayer session", icon: "moon" }, retreat: { label: "Fasting and prayer retreat", icon: "book-open" },
+  camp: { label: "Youth camp meeting", icon: "map-pin" }, smallgroup: { label: "Small group meeting", icon: "users" }, counselling: { label: "Counselling and rehabilitation", icon: "message-circle" },
+  media: { label: "Media ministry", icon: "message-square" }, pbus: { label: "Business and Entrepreneurship Chamber", icon: "user-check", part: 1 }, ppol: { label: "Political Chamber", icon: "user-check", part: 1 },
+  papo: { label: "School of Apologetics", icon: "user-check", part: 1 }, pquiz: { label: "Quiz competition", icon: "user-check", part: 1 }, pwri: { label: "Writers contest", icon: "user-check", part: 1 },
+  pmus: { label: "Music and drama", icon: "user-check", part: 1 }, ppym: { label: "PYM", icon: "user-check", part: 1 }, visit: { label: "Home visitation", icon: "footprints" },
+  appoint: { label: "Review or appointment", icon: "shield-check" }, other: { label: "Other activity", icon: "notebook-text" }
+};
+const YA_QUIET = ["counselling", "smallgroup", "visit", "appoint"];   // counted or written up elsewhere in the report, so not listed under Activities
+const YA_LEVELS = { local: "Local", district: "District", area: "Area", national: "National" };
+const YA_AUD = { both: "Teens and young adults", teens: "Teens (13–19)", young: "Young adults (20–35)" };
+const YA_VIS = { district_pastor: "District Pastor", presiding_elder: "Presiding Elder", area_youth: "Area Youth Pastor / Leader" };
+const YA0 = { q: "", kind: "", year: "", month: "" };
+S.ya = { ...YA0 };
+const yaKind = (e) => YA_KINDS[e.kind] || YA_KINDS.other;
+const yaTotal = (e) => e.total ?? (e.brothers != null || e.sisters != null ? (e.brothers || 0) + (e.sisters || 0) : null);
+const yaSort = () => S.yevents.sort((a, b) => b.event_date.localeCompare(a.event_date) || b.id - a.id);
+const yaMeetings = (prefix = "") => S.yevents.filter((e) => e.kind === "meeting" && e.event_date.startsWith(prefix));
+const yaAvg = (list) => { const c = list.filter((e) => yaTotal(e) !== null); return c.length ? Math.round(c.reduce((t, e) => t + yaTotal(e), 0) / c.length) : null; };
+const yaYears = () => [...new Set([today().slice(0, 4), ...S.yevents.map((e) => e.event_date.slice(0, 4))])].sort().reverse();
+const yaDates = (e) => !e.end_date || e.end_date === e.event_date ? fmtDate(e.event_date)
+  : e.end_date.slice(0, 7) === e.event_date.slice(0, 7) ? `${e.event_date.slice(8)}-${fmtDate(e.end_date)}` : `${fmtDate(e.event_date)} - ${fmtDate(e.end_date)}`;
+const offeringOn = (d) => S.youth.find((x) => x.kind === "offering" && x.entry_date === d);
+const youthActNote = () => youthUpgradeNote();
+function yaFiltered() {
+  const f = S.ya, q = f.q.trim().toLowerCase();
+  return S.yevents.filter((e) => (!f.kind || e.kind === f.kind) && (!f.year || e.event_date.startsWith(f.year)) && (!f.month || e.event_date.slice(5, 7) === f.month)
+    && (!q || [e.title, e.scripture, e.speaker, e.summary, e.place, e.notes, yaKind(e).label].some((v) => (v || "").toLowerCase().includes(q))));
+}
+const yaChips = () => { const f = S.ya; return [["q", qChip(f.q)], ["kind", f.kind && YA_KINDS[f.kind].label], ["year", f.year && `Year: ${f.year}`], ["month", f.month && `Month: ${MONTH_NAMES[Number(f.month) - 1]}`]]; };
+function yaRow(e) {
+  const d = new Date(e.event_date + "T00:00"), t = yaTotal(e), off = e.kind === "meeting" && can("youth_view") ? offeringOn(e.event_date) : null;
+  const sub = [e.level !== "local" && YA_LEVELS[e.level], e.scripture, e.speaker, e.place].filter(Boolean).map(esc).join(" · ");
+  return `<a href="#" class="list-group-item list-group-item-action lg-row" data-action="ya-open" data-id="${e.id}">
+    <div class="lg-date" aria-hidden="true"><b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined, { weekday: "short" })}</span></div>
+    <div class="flex-grow-1 min-w-0"><div class="small text-primary fw-bold">${yaKind(e).label}</div><div class="fw-bold text-truncate">${esc(e.title)}</div>
+      ${sub ? `<div class="small text-body-secondary text-truncate">${sub}</div>` : ""}</div>
+    <div class="text-end flex-none">${t !== null ? `<div class="lg-total">${t}</div><div class="small text-body-secondary">present</div>` : ""}${off ? `<div class="small text-body-secondary">${esc(num2(off.amount))}</div>` : ""}</div></a>`;
+}
+function viewYouthActs() {
+  const head = pageHead("Youth activities", "Monday meetings, programmes and attendance", can("youthact") && !S.yactUpgrade ? `<button class="btn btn-primary" data-action="ya-new" data-kind="meeting">${ic("plus")}Log a meeting</button>
+    <button class="btn btn-outline-primary" data-action="ya-new" data-kind="programme">${ic("calendar-clock")}Other activity</button>` : "");
+  if (S.yactUpgrade) return head + (isAdmin() ? youthActNote() : "");
+  const f = S.ya;
+  return head + `<div class="card mb-3 filter-card"><div class="card-body"><div class="input-group"><span class="input-group-text">${ic("search")}</span><input type="search" class="form-control" id="ya-q" placeholder="Search topic, scripture, speaker…" value="${esc(f.q)}" aria-label="Search the youth activities"></div>
+    <div class="filter-grid"><div><select class="form-select" id="ya-kind" aria-label="Type of activity"><option value="">All activities</option>${Object.entries(YA_KINDS).map(([k, v]) => `<option value="${k}" ${k === f.kind ? "selected" : ""}>${v.label}</option>`).join("")}</select></div>
+      <div><select class="form-select" id="ya-year" aria-label="Year"><option value="">All years</option>${yaYears().map((y) => `<option ${y === f.year ? "selected" : ""}>${y}</option>`).join("")}</select></div>
+      <div><select class="form-select" id="ya-month" aria-label="Month"><option value="">All months</option>${MONTH_NAMES.map((m, i) => `<option value="${pad2(i + 1)}" ${pad2(i + 1) === f.month ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
+    <div class="fbar" id="ya-fbar" hidden></div></div></div><div id="ya-results"></div>`;
+}
+function renderYouthActs() {
+  const el = $("#ya-results"); if (!el || S.yactUpgrade) return;
+  filterBar("ya-fbar", "yacts", yaChips());
+  const list = yaFiltered(), pg = pageSlice("yacts", list, JSON.stringify(S.ya)), avg = yaAvg(list);
+  if (!list.length) { el.innerHTML = `<div class="card">${emptyState(S.yevents.length ? "search" : "users-round", S.yevents.length ? "No activities match these filters." : "Nothing logged yet.",
+    !S.yevents.length && can("youthact") ? `<button class="btn btn-primary" data-action="ya-new" data-kind="meeting">${ic("plus")}Log the first meeting</button>` : "")}</div>`; return; }
+  let cur = "", html = "";
+  pg.rows.forEach((e) => { const m = e.event_date.slice(0, 7); if (m !== cur) { cur = m; html += `<div class="list-group-item lg-month">${monthLabel(m)}</div>`; } html += yaRow(e); });
+  el.innerHTML = `<div class="d-flex flex-wrap gap-2 align-items-center mb-2 small text-body-secondary">${plural(list.length, "activity", "activities")}${avg !== null ? ` · average attendance <b class="text-body">${avg}</b>` : ""}
+      <button class="btn btn-sm btn-outline-primary ms-auto" data-action="yf-report" data-report="yacts">${ic("file-down")}Export</button></div>
+    <div class="card"><div class="list-group list-group-flush">${html}</div><div class="card-footer bg-body small">${pager(pg, "activities")}</div></div>`;
+}
+const YA_NUMS = [["hg_baptised", "Baptised in the Holy Ghost"], ["souls_won", "Souls won"], ["converts_baptised", "Converts baptised"], ["converts_followed", "Converts being followed up"], ["took_part", "Youth who took part"],
+  ["counselled", "Counselled"], ["rehabilitated", "Rehabilitated"], ["respondents", "Media respondents"]];
+function yaDetail(id) {
+  const e = S.yevents.find((x) => x.id === id); if (!e) return;
+  const row = (label, v) => v || v === 0 ? `<div class="d-flex gap-3 py-2 border-bottom"><span class="text-body-secondary flex-none" style="width:8.5rem">${label}</span><span class="min-w-0" style="white-space:pre-wrap">${esc(v)}</span></div>` : "";
+  const off = e.kind === "meeting" && can("youth_view") ? offeringOn(e.event_date) : null, t = yaTotal(e);
+  openModal(`${ic(yaKind(e).icon)}${yaKind(e).label}`, `<div class="mb-3"><div class="fw-bold fs-5">${esc(e.title)}</div><div class="text-body-secondary">${weekday(e.event_date)}, ${yaDates(e)}</div></div>
+    ${row("Scripture", e.scripture)}${row("Speaker", e.speaker)}${row("What it was about", e.summary)}${row("Place", e.place)}${row("Level", e.level !== "local" && YA_LEVELS[e.level])}${row("For", e.kind === "meeting" && YA_AUD[e.audience])}
+    ${row("Attendance", t === null ? "" : `${t}${e.brothers != null || e.sisters != null ? ` (${e.brothers || 0} brothers, ${e.sisters || 0} sisters)` : ""}`)}${row("Offering", off && money(off.amount))}
+    ${row("Visited by", (e.visitors || []).map((v) => YA_VIS[v]).filter(Boolean).join(", "))}${YA_NUMS.map(([k, l]) => row(l, e[k])).join("")}${row("Notes", e.notes)}
+    <div class="small text-body-secondary mt-3">Recorded by ${esc(e.created_by_name || "—")}${e.updated_by_name ? ` · changed by ${esc(e.updated_by_name)}, ${fmtWhen(e.updated_at)}` : ""}</div>
+    ${can("youthact") ? `<div class="d-flex gap-2 justify-content-end mt-4"><button class="btn btn-outline-danger me-auto" data-action="ya-delete" data-id="${e.id}">${ic("trash-2")}Delete</button>
+      <button class="btn btn-primary" data-action="ya-edit" data-id="${e.id}">${ic("pencil")}Edit</button></div>` : ""}`);
+}
+function yaForm(id, pre = {}) {
+  const e = id ? S.yevents.find((x) => x.id === id) : { kind: "meeting", ...pre }; if (!e) return;
+  const date = e.event_date || (e.kind === "meeting" ? lastMonday() : today());
+  const num = (k, label, only) => `<div class="col-6 col-sm-4" ${only ? `data-only="${only}"` : ""}>${lgNum(k, label, e[k], "w-100")}</div>`;
+  openModal(`${ic("users-round")}${id ? "Edit activity" : "Log an activity"}`, `<form data-form="youthact" data-id="${id || ""}" novalidate><div class="row g-3">
+    <div class="col-12"><label class="form-label" for="p_kind">What was it?</label><select class="form-select" id="p_kind" name="kind">${Object.entries(YA_KINDS).map(([k, v]) => `<option value="${k}" ${k === e.kind ? "selected" : ""}>${v.label}</option>`).join("")}</select></div>
+    ${fld("event_date", "Date", date, { type: "date", req: true, attrs: `max="${today()}"` })}
+    <div class="col-sm-6" data-only="meeting"><label class="form-label" for="p_audience">Who was it for?</label><select class="form-select" id="p_audience" name="audience">${Object.entries(YA_AUD).map(([k, l]) => `<option value="${k}" ${k === (e.audience || "both") ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div class="col-sm-6" data-not="meeting"><label class="form-label" for="p_end_date">Last day, if more than one</label><input type="date" class="form-control" id="p_end_date" name="end_date" value="${esc(e.end_date || "")}"></div>
+    <div class="col-sm-6" data-not="meeting"><label class="form-label" for="p_level">Organised by</label><select class="form-select" id="p_level" name="level">${Object.entries(YA_LEVELS).map(([k, l]) => `<option value="${k}" ${k === (e.level || "local") ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div class="col-sm-6" data-not="meeting"><label class="form-label" for="p_place">Place</label><input class="form-control" id="p_place" name="place" value="${esc(e.place || "")}"></div>
+    ${fld("title", '<span id="ya-title-label">Topic</span>', e.title, { col: "col-12", attrs: 'maxlength="160"' })}
+    <div class="col-sm-6" data-not="counselling visit appoint">${fld("scripture", "Scripture", e.scripture, { col: "w-100", attrs: 'placeholder="e.g. Philippians 2:13"' })}</div>
+    <div class="col-sm-6" data-not="counselling visit appoint">${fld("speaker", "Speaker", e.speaker, { col: "w-100", list: "ya-speakers" })}</div>
+    <div class="col-12"><label class="form-label" for="p_summary">What was it about? (one sentence)</label><textarea class="form-control" id="p_summary" name="summary" rows="2">${esc(e.summary || "")}</textarea><div class="form-text">This goes into the half-year or full-year report.</div></div></div>
+    <fieldset class="p-sec mt-3" data-not="counselling visit appoint"><legend>${ic("users-round")}Attendance</legend><div class="row g-2">${num("brothers", "Brothers")}${num("sisters", "Sisters")}${num("total", "Total")}</div><div class="small text-body-secondary mt-1" id="ya-hint"></div></fieldset>
+    ${can("youth") ? `<fieldset class="p-sec mt-3" data-only="meeting"><legend>${ic("banknote")}Offering</legend><div id="ya-off"></div></fieldset>` : ""}
+    <fieldset class="p-sec mt-3" data-only="meeting"><legend>${ic("footprints")}Who visited?</legend><div class="d-grid gap-2">${Object.entries(YA_VIS).map(([k, l]) => `<div class="form-check"><input class="form-check-input" type="checkbox" name="visitors" value="${k}" id="ya-v-${k}" ${(e.visitors || []).includes(k) ? "checked" : ""}><label class="form-check-label" for="ya-v-${k}">${l}</label></div>`).join("")}</div></fieldset>
+    <fieldset class="p-sec mt-3" data-not="visit appoint smallgroup"><legend>${ic("chart-column")}Results, if any</legend><div class="row g-2">
+      ${num("hg_baptised", "Baptised in the Holy Ghost", "meeting programme evangelism holyghost watchnight retreat camp other")}${num("souls_won", "Souls won", "meeting programme evangelism holyghost watchnight retreat camp other media")}
+      ${num("converts_baptised", "Converts baptised", "evangelism programme camp other")}${num("converts_followed", "Converts being followed up", "evangelism programme camp other")}
+      ${num("took_part", "Youth who took part", "pbus ppol papo pquiz pwri pmus ppym")}${num("counselled", "Number counselled", "counselling")}${num("rehabilitated", "Number rehabilitated", "counselling")}${num("respondents", "Number of respondents", "media")}</div></fieldset>
+    <div class="row g-3 mt-0">${area("notes", "Notes (not in the report)", e.notes)}</div>${datalist("ya-speakers", S.yevents.map((x) => x.speaker))}
+    ${formFoot(id ? "Save changes" : "Save")}</form>`);
+  syncYouthAct();
+}
+function syncYouthAct(changed) {
+  const f = document.querySelector('form[data-form="youthact"]'); if (!f) return;
+  const k = f.elements.kind.value;
+  f.querySelectorAll("[data-only]").forEach((el) => (el.hidden = !el.dataset.only.split(" ").includes(k)));
+  f.querySelectorAll("[data-not]").forEach((el) => (el.hidden = el.dataset.not.split(" ").includes(k)));
+  $("#ya-title-label").textContent = k === "meeting" ? "Topic *" : k === "programme" || k === "other" ? "Name of the activity *" : "Topic or name";
+  const v = (n) => f.elements[n].value === "" ? null : Number(f.elements[n].value), b = v("brothers"), s = v("sisters"), auto = b !== null || s !== null, tot = f.elements.total;
+  if (auto) { tot.value = (b || 0) + (s || 0); tot.readOnly = true; } else if (tot.readOnly) { tot.value = ""; tot.readOnly = false; }
+  $("#ya-hint").textContent = auto ? "Added up for you." : "No breakdown? Just type the total.";
+  const off = $("#ya-off"); if (!off) return;
+  const d = f.elements.event_date.value, had = offeringOn(d), key = `${d}|${had?.id || ""}`;
+  if (off.dataset.key !== key) { const typed = f.elements.offering?.value || ""; off.dataset.key = key;
+    off.innerHTML = had ? `<div>${money(had.amount)} is already recorded for this day. To change it, open it under Money records.</div>`
+      : `<label class="visually-hidden" for="p_offering">Offering amount</label><div class="input-group"><span class="input-group-text">${esc(CFG.CURRENCY)}</span><input type="number" inputmode="decimal" min="0" step="0.01" class="form-control" id="p_offering" name="offering" value="${esc(typed)}"></div><div class="form-text">Goes straight into the youth money records. Leave blank if there was none.</div>`; }
+}
+YOUTH_FORMS.youthact = async (form) => {
+  const fd = new FormData(form), id = Number(form.dataset.id) || null, k = fd.get("kind"), old = id && S.yevents.find((x) => x.id === id), meeting = k === "meeting";
+  const shown = (n) => { const el = form.elements[n]; return el && !el.closest("[hidden]"); };
+  const int = (n) => { if (!shown(n)) return null; const v = String(fd.get(n) ?? "").trim(); if (!v) return null; const x = Number(v); if (!Number.isInteger(x) || x < 0) throw new Error("Numbers of people must be whole numbers, 0 or more."); return x; };
+  const rec = { event_date: fd.get("event_date"), end_date: meeting ? null : fd.get("end_date") || null, kind: k, level: meeting ? "local" : fd.get("level"), audience: meeting ? fd.get("audience") : null,
+    title: textOrNull(fd.get("title")), scripture: shown("scripture") ? textOrNull(fd.get("scripture")) : null, speaker: shown("speaker") ? textOrNull(fd.get("speaker")) : null, summary: textOrNull(fd.get("summary")), place: meeting ? null : textOrNull(fd.get("place")),
+    visitors: meeting ? fd.getAll("visitors") : [], notes: textOrNull(fd.get("notes")), brothers: int("brothers"), sisters: int("sisters"), total: int("total") };
+  YA_NUMS.forEach(([n]) => (rec[n] = int(n)));
+  if (!rec.event_date) throw new Error("Choose the date.");
+  if (rec.event_date > today()) throw new Error("The date can't be in the future.");
+  if (rec.end_date && rec.end_date < rec.event_date) throw new Error("The last day can't be before the first day.");
+  if (!rec.title) { if (["meeting", "programme", "other"].includes(k)) throw new Error(meeting ? "Type the topic." : "Type the name of the activity."); rec.title = YA_KINDS[k].label; }
+  const offering = meeting && form.elements.offering ? pes(fd.get("offering")) / 100 : 0;
+  if (offering < 0) throw new Error("The offering can't be less than 0.");
+  const same = meeting && S.yevents.find((x) => x.id !== id && x.kind === "meeting" && x.event_date === rec.event_date && (x.audience === rec.audience || x.audience === "both" || rec.audience === "both"));
+  if (same && form.dataset.ok !== rec.event_date) { form.dataset.ok = rec.event_date; throw new Error(`A meeting (“${same.title}”) is already logged for ${fmtDate(rec.event_date)}. If this is a second one, tap Save again.`); }
+  const label = `Youth activity: ${rec.title}, ${fmtDate(rec.event_date)}`;
+  let r;
+  if (id) { r = await save({ kind: "update", table: "youth_events", id, rec, label }, () => Object.assign(old, rec)); if (!r.queued) Object.assign(old, rec); }
+  else {
+    const row = { ...rec, id: tempId() }, add = (nid) => S.yevents.push({ ...row, id: nid, created_by_name: myName(), created_at: new Date().toISOString() });
+    r = await save({ kind: "insert", table: "youth_events", rows: [row], label }, () => add(row.id)); if (!r.queued) add(r.data?.[0]?.id || row.id);
+  }
+  yaSort();
+  if (offering > 0) {   // the meeting is saved by now, so a problem here must not make them save it twice
+    try {
+      const m = { entry_date: rec.event_date, kind: "offering", amount: offering, id: tempId() }, addM = (nid) => { S.youth.push({ ...m, id: nid, created_by_name: myName(), created_at: new Date().toISOString() }); yfSort(); };
+      const q = await save({ kind: "insert", table: "youth_money", rows: [m], label: `Youth finance: Youth offering ${num2(offering)}, ${fmtDate(rec.event_date)}` }, () => addM(m.id)); if (!q.queued) addM(q.data?.[0]?.id || m.id);
+    } catch (err) { return { msg: `The meeting is saved, but the offering is not: ${friendlyError(err)} Record it under Money records.` }; }
+  }
+  return { msg: r.queued ? QUEUED_MSG : id ? "Changes saved" : `Saved${offering > 0 ? `, with ${money(offering)} offering` : ""}` };
+};
+OFFLINE_FORMS.add("youthact");
+async function yaDelete(id) {
+  const e = S.yevents.find((x) => x.id === id); if (!e) return;
+  if (isOffline()) return toast("Deleting needs an internet connection.");
+  if (!(await confirmDialog("Delete this activity?", `<p class="mb-0"><b>${esc(e.title)}</b>, ${fmtDate(e.event_date)}. An offering recorded for that day stays in the money records.</p>`, "Delete activity"))) return;
+  try { const { error } = await sb.from("youth_events").delete().eq("id", id); if (error) throw error;
+    S.yevents = S.yevents.filter((x) => x.id !== id); saveSnapshot(); closeModal(); toast("Activity deleted"); render(); }
+  catch (err) { toast(friendlyError(err)); }
+}
+const youthActRows = () => yaFiltered().slice().reverse().map((e) => ({ "Date": e.event_date, "Activity": yaKind(e).label, "Topic": e.title, "Scripture": e.scripture || "", "Speaker": e.speaker || "", "For": e.kind === "meeting" ? YA_AUD[e.audience] || "" : YA_LEVELS[e.level],
+  "Brothers": e.brothers ?? "", "Sisters": e.sisters ?? "", "Total attendance": yaTotal(e) ?? "", ...(can("youth_view") ? { "Youth offering": e.kind === "meeting" ? offeringOn(e.event_date)?.amount ?? "" : "" } : {}),
+  "About": e.summary || "", "Place": e.place || "", "Visited by": (e.visitors || []).map((v) => YA_VIS[v]).join(", "), "Souls won": e.souls_won ?? "", "Recorded by": e.created_by_name || "" }));
+
+/* ----- What goes to the District: half of each month's offering, plus any part of special programmes typed in the report ----- */
+const halfKey = (d) => `${d.slice(0, 4)}-${Number(d.slice(5, 7)) <= 6 ? "H1" : "H2"}`;
+const halfLabel = (k) => `${k.endsWith("H1") ? "January to June" : "July to December"} ${k.slice(0, 4)}`;
+const yfinRow = (y) => S.yreps.find((r) => r.part === "finance" && r.year === Number(y))?.data || {};
+function yfDistrict() {
+  const keys = new Set(S.youth.filter((e) => e.kind === "offering").map((e) => halfKey(e.entry_date)));
+  S.youth.filter((e) => e.kind === "district" && e.category).forEach((e) => keys.add(e.category));
+  S.yreps.filter((r) => r.part === "finance").forEach((r) => Object.entries(r.data.share || {}).forEach(([m, v]) => Number(v) && keys.add(halfKey(`${r.year}-${m}-01`))));
+  return [...keys].sort().map((k) => {
+    const y = k.slice(0, 4), ms = k.endsWith("H1") ? [1, 2, 3, 4, 5, 6] : [7, 8, 9, 10, 11, 12], fin = yfinRow(y);
+    const due = ms.reduce((t, m) => t + Math.round(pes(yfSum(yfOf("offering", `${y}-${pad2(m)}`))) / 2) + pes(fin.share?.[pad2(m)]), 0);
+    const paid = pes(yfSum(S.youth.filter((e) => e.kind === "district" && e.category === k)));
+    return { k, label: halfLabel(k), due: due / 100, paid: paid / 100, owed: Math.max(0, due - paid) / 100 };
+  });
+}
+const yfDistrictOwed = () => yfDistrict().reduce((t, h) => t + pes(h.owed), 0) / 100;
+
+/* ----- Half-year and full-year reports, as Word documents in the church's own layout ----- */
+const YR_TEXTS = [["preamble", "1.0. Preamble", 1], ["ack", "2.0. Acknowledgement", 1], ["intro", "3.0. Introduction and general assessment", 1], ["reviews", "4.0. Reviews and appointments", 0], ["visitation", "7.0. Visitation", 0],
+  ["challenges", "8.0. Challenges", 0], ["projections", "9.0. Projections", 0], ["conclusion", "10.0. Conclusion", 1]];
+/* key, label. A key starting with = is worked out from others. */
+const YR_STATS = [
+  ["1. Total youth membership (13–35 years)", [["=tm+tf+ym+yf", "Total (a+b)"], ["=tm+tf", "Teens (13–19) total (a)"], ["tm", "Male", 1], ["tf", "Female", 1], ["=ym+yf", "Young adults (20–35) total (b)"], ["ym", "Male", 1], ["yf", "Female", 1]]],
+  ["2. Active youth membership (13–35 years)", [["=atm+atf+aym+ayf", "Total (a+b)"], ["=atm+atf", "Teens (13–19) total (a)"], ["atm", "Male", 1], ["atf", "Female", 1], ["=aym+ayf", "Young adults (20–35) total (b)"], ["aym", "Male", 1], ["ayf", "Female", 1]]],
+  ["3. Holy Ghost baptism", [["hgs", "Sessions"], ["hgn", "No. baptised"]]],
+  ["4. Youth classes: teens weekly", [["tce", "Existing number of classes"], ["tcn", "Newly opened classes"], ["=tce+tcn", "Total number of classes"], ["tmeet", "Meetings held"]]],
+  ["4. Youth classes: young adults", [["yce", "Existing number of classes"], ["ycn", "Newly opened classes"], ["=yce+ycn", "Total number of classes"], ["ymeet", "Meetings held"]]],
+  ["5. Evangelism activities (summary of all types)", [["evo", "No. of outreaches"], ["evs", "Souls won"], ["evb", "Converts baptised"], ["evf", "Converts being followed"]]],
+  ["6. Participation in", [["pbus", "Business and Ent. Chamber"], ["ppol", "Political Chamber"], ["papo", "School of Apologetics"], ["pquiz", "Quiz competition"], ["pwri", "Writers contest"], ["pmus", "Music and drama"], ["ppym", "PYM"]]],
+  ["7–9. Prayer sessions and camps", [["wn", "7. Watch night prayer sessions held"], ["fr", "8. Fasting and prayer retreats held"], ["camp", "9. Youth camp meetings held"]]],
+  ["10. Visits to local meetings by", [["vdp", "District Pastor"], ["vpe", "Presiding Elder"], ["vay", "Area Youth Pastor / Leader"]]],
+  ["11. Small groups", [["sge", "Existing groups"], ["sgn", "New groups opened"], ["=sge+sgn", "Total number of groups"], ["sgm", "Meetings held"]]],
+  ["12. Counselling and rehabilitation", [["cos", "Sessions"], ["con", "No. counselled"], ["cor", "No. rehabilitated"]]],
+  ["13. Media ministry", [["mes", "Sessions"], ["men", "No. of respondents"]]]];
+const YR_TYPED = ["atm", "atf", "aym", "ayf"];   // left for the leader to fill in
+const yrDefault = () => { const y = Number(today().slice(0, 4)), m = Number(today().slice(5, 7)); return m <= 2 ? { year: y - 1, period: "FY" } : m >= 6 && m <= 8 ? { year: y, period: "H1" } : { year: y, period: "FY" }; };
+S.yr = { year: 0, period: "", tab: "full", draft: {}, counts: {} };
+const yrRange = (y, p) => [`${y}-${p === "H2" ? "07-01" : "01-01"}`, `${y}-${p === "H1" ? "06-30" : "12-31"}`];
+const yrDates = (y, p) => `${p === "H2" ? "July" : "January"} to ${p === "H1" ? "June" : "December"} ${y}`;
+const yrWord = (p) => p === "FY" ? "the year" : "the half year";
+const yrName = (y, p) => `${y} ${p === "FY" ? "Full year" : p === "H1" ? "Half year (January to June)" : "Half year (July to December)"}`;
+const yrMain = () => S.yreps.filter((r) => r.part === "main");
+/* The last report that ended before this one starts; a report of the same kind is preferred. */
+function yrBefore(y, p) {
+  const from = yrRange(y, p)[0];
+  return yrMain().filter((r) => yrRange(r.year, r.period)[1] < from).sort((a, b) => yrRange(b.year, b.period)[1].localeCompare(yrRange(a.year, a.period)[1]) || ((b.period === "FY") === (p === "FY")) - ((a.period === "FY") === (p === "FY")))[0] || null;
+}
+const yrFill = (t, y, p, d) => String(t || "").replaceAll("{dates}", yrDates(y, p)).replaceAll("{period}", yrWord(p)).replaceAll("{presiding}", d.presiding || "the Presiding Elder");
+function yrLastText(k, y, p) {   // last time's wording, with its dates moved on to this report
+  const b = yrBefore(y, p); if (!b) return "";
+  return yrFill(b.data.texts?.[k], y, p, b.data).replaceAll(yrDates(b.year, b.period), yrDates(y, p)).replaceAll(`throughout ${yrWord(b.period)}`, `throughout ${yrWord(p)}`).replaceAll(`Throughout ${yrWord(b.period)}`, `Throughout ${yrWord(p)}`);
+}
+const yrEvents = (y, p) => { const [a, b] = yrRange(y, p); return S.yevents.filter((e) => e.event_date >= a && e.event_date <= b).slice().reverse(); };
+/* The report being worked on: what was saved, or a new one started from the last. Unsaved typing is kept on this device. */
+function yrDraft() {
+  if (!S.yr.year) Object.assign(S.yr, yrDefault());
+  const { year: y, period: p } = S.yr, key = `${y}-${p}`;
+  if (S.yr.draft[key]?.dirty) return S.yr.draft[key];
+  const kept = store.get("cam-yr-draft"); if (kept?.key === key && kept.user === S.me?.email) return (S.yr.draft[key] = { ...kept.d, dirty: true });
+  const row = yrMain().find((r) => r.year === y && r.period === p), fin = yfinRow(y), b = yrBefore(y, p);
+  let d;
+  if (row) { d = structuredClone(row.data); d.texts = Object.fromEntries(YR_TEXTS.map(([k]) => [k, yrFill(d.texts?.[k], y, p, d)])); }
+  else {
+    const ev = yrEvents(y, p), about = (k) => ev.filter((e) => e.kind === k).map((e) => `${yrLong(e.event_date)}: ${e.summary || e.title}`).join("\n");
+    d = { texts: Object.fromEntries(YR_TEXTS.map(([k, , keep]) => [k, keep ? yrLastText(k, y, p) : k === "reviews" ? about("appoint") : k === "visitation" ? about("visit") : ""])),
+      execs: b?.data.execs || "", leader: b?.data.leader || "", presiding: b?.data.presiding || "", district: b?.data.district || "", cur: {}, prev: {} };
+  }
+  d.cur ||= {}; d.prev ||= {}; d.special = { ...(fin.special || {}) }; d.share = { ...(fin.share || {}) };
+  d.finLeader = fin.leader || S.yreps.filter((r) => r.part === "finance" && r.data.leader).sort((a, c) => c.year - a.year)[0]?.data.leader || d.leader || "";
+  return (S.yr.draft[key] = d);
+}
+function yrTouch(d) { d.dirty = true; S.yr.draft[`${S.yr.year}-${S.yr.period}`] = d; store.set("cam-yr-draft", { key: `${S.yr.year}-${S.yr.period}`, user: S.me?.email, d }); const b = $("#yr-dirty"); if (b) b.hidden = false; }
+function ordinal(n) { return n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); }
+const yrLong = (iso) => `${ordinal(Number(iso.slice(8)))} ${MONTH_NAMES[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+/* Everything the app can count by itself for the statistics form */
+function yrAuto(y, p) {
+  const ev = yrEvents(y, p), of = (k) => ev.filter((e) => e.kind === k), sum = (k) => ev.reduce((t, e) => t + (e[k] || 0), 0), b = yrBefore(y, p)?.data.snap || {}, c = S.yr.counts[yrRange(y, p)[1]] || {};
+  const add = (a, z) => b[a] == null && b[z] == null ? null : (b[a] || 0) + (b[z] || 0);
+  const part = (k) => of(k).reduce((t, e) => t + (e.took_part ?? 1), 0), vis = (v) => ev.filter((e) => (e.visitors || []).includes(v)).length;
+  return { tm: c.tm ?? null, tf: c.tf ?? null, ym: c.ym ?? null, yf: c.yf ?? null, atm: null, atf: null, aym: null, ayf: null,
+    hgs: ev.filter((e) => e.kind === "holyghost" || e.hg_baptised > 0).length, hgn: sum("hg_baptised"),
+    tce: add("tce", "tcn"), tcn: null, tmeet: of("meeting").filter((e) => e.audience !== "young").length, yce: add("yce", "ycn"), ycn: null, ymeet: of("meeting").filter((e) => e.audience !== "teens").length,
+    evo: of("evangelism").length, evs: sum("souls_won"), evb: sum("converts_baptised"), evf: sum("converts_followed"),
+    pbus: part("pbus"), ppol: part("ppol"), papo: part("papo"), pquiz: part("pquiz"), pwri: part("pwri"), pmus: part("pmus"), ppym: part("ppym"),
+    wn: of("watchnight").length, fr: of("retreat").length, camp: of("camp").length, vdp: vis("district_pastor"), vpe: vis("presiding_elder"), vay: vis("area_youth"),
+    sge: add("sge", "sgn"), sgn: null, sgm: of("smallgroup").length, cos: of("counselling").length, con: sum("counselled"), cor: sum("rehabilitated"), mes: of("media").length, men: sum("respondents") };
+}
+function yrValues() {
+  const { year: y, period: p } = S.yr, d = yrDraft(), auto = yrAuto(y, p), before = yrBefore(y, p)?.data.snap || {}, given = (v) => v !== undefined && v !== null && v !== "";
+  const one = (k, side) => side === "cur" ? (given(d.cur[k]) ? Number(d.cur[k]) : auto[k]) : (given(d.prev[k]) ? Number(d.prev[k]) : before[k] ?? null);
+  const val = (k, side) => { if (k[0] !== "=") return one(k, side); const v = k.slice(1).split("+").map((x) => one(x, side)); return v.every((x) => x == null) || (/\b(a?t[mf]|a?y[mf])\b/.test(k) && v.some((x) => x == null)) ? null : v.reduce((t, x) => t + (x || 0), 0); };   // a total of people needs every part
+  const diff = (k) => { const a = val(k, "cur"), b = val(k, "prev"); return a == null || b == null ? null : a - b; };
+  return { val, diff, auto, before };
+}
+function yrFinance() {
+  const { year: y, period: p } = S.yr, d = yrDraft(), ms = p === "H1" ? [0, 6] : p === "H2" ? [6, 12] : [0, 12];
+  const rows = MONTH_NAMES.slice(...ms).map((name, i) => { const k = pad2(ms[0] + i + 1), off = yfSum(yfOf("offering", `${y}-${k}`)); return { k, name, off, half: Math.round(pes(off) / 2) / 100, special: Number(d.special[k]) || 0, share: Number(d.share[k]) || 0 }; });
+  const sum = (f) => rows.reduce((t, r) => t + pes(r[f]), 0) / 100, keys = p === "FY" ? [`${y}-H1`, `${y}-H2`] : [`${y}-${p}`];
+  const paid = yfSum(S.youth.filter((e) => e.kind === "district" && keys.includes(e.category))), due = (pes(sum("half")) + pes(sum("share"))) / 100;
+  return { rows, off: sum("off"), half: sum("half"), special: sum("special"), share: sum("share"), due, paid };
+}
+async function yrLoadCounts() {
+  const to = yrRange(S.yr.year, S.yr.period)[1]; if (S.yr.counts[to] || isOffline() || !can("youthact_view") || S.yactUpgrade) return;
+  S.yr.counts[to] = {};
+  const { data, error } = await sb.rpc("youth_counts", { p_on: to > today() ? today() : to });
+  if (error) { delete S.yr.counts[to]; return; }
+  S.yr.counts[to] = data || {}; if (S.view === "yreps" && S.yr.tab === "stats") yrPaintStats(true);
+}
+function viewYouthReports() {
+  const head = (a = "") => pageHead("Half-year and full-year report", "Made from what you log, ready to download in Word", a);
+  if (S.yactUpgrade) return head() + (isAdmin() ? youthActNote() : "");
+  const d = yrDraft(), { year: y, period: p } = S.yr, tabs = [...(can("youthact_view") ? [["full", "Full report"], ["stats", "Statistics form"]] : []), ...(can("youth_view") && !S.youthUpgrade ? [["fin", "Financial report"]] : [])];
+  if (!tabs.some(([k]) => k === S.yr.tab)) S.yr.tab = tabs[0][0];
+  const years = [...new Set([Number(today().slice(0, 4)), Number(today().slice(0, 4)) - 1, ...S.yreps.map((r) => r.year), ...S.yevents.map((e) => Number(e.event_date.slice(0, 4))), ...S.youth.map((e) => Number(e.entry_date.slice(0, 4)))])].sort((a, b) => b - a);
+  const edit = S.yr.tab === "fin" ? can("youth") : can("youthact");
+  return head() + `<div class="card mb-3"><div class="card-body d-flex flex-wrap gap-2 align-items-end">
+      <div><label class="form-label small mb-1" for="yr-year">Year</label><select class="form-select" id="yr-year">${years.map((v) => `<option ${v === y ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <div class="flex-grow-1"><label class="form-label small mb-1" for="yr-period">Period</label><select class="form-select" id="yr-period">${[["FY", "Full year"], ["H1", "Half year: January to June"], ["H2", "Half year: July to December"]].map(([k, l]) => `<option value="${k}" ${k === p ? "selected" : ""}>${l}</option>`).join("")}</select></div></div></div>
+    <ul class="nav nav-pills gap-1 mb-3">${tabs.map(([k, l]) => `<li class="nav-item"><button class="nav-link ${k === S.yr.tab ? "active" : ""}" data-action="yr-tab" data-tab="${k}">${l}</button></li>`).join("")}</ul>
+    <div id="yr-body">${S.yr.tab === "full" ? yrFullHtml(d, edit) : S.yr.tab === "stats" ? yrStatsHtml(d, edit) : yrFinHtml(d, edit)}</div>
+    <div class="yr-foot"><span class="small text-warning-emphasis fw-bold me-auto" id="yr-dirty" ${d.dirty ? "" : "hidden"}>Not saved yet</span>
+      ${edit ? `<button class="btn btn-outline-primary" data-action="yr-save">${ic("check")}Save</button>` : ""}<button class="btn btn-primary" data-action="yr-word">${ic("file-down")}Download Word</button></div>`;
+}
+const yrIn = (path, label, v, edit, col = "col-sm-6") => `<div class="${col}"><label class="form-label" for="yr-${path}">${label}</label><input class="form-control" id="yr-${path}" data-yr="${path}" value="${esc(v || "")}" ${edit ? "" : "readonly"}></div>`;
+function yrFullHtml(d, edit) {
+  const { year: y, period: p } = S.yr, ev = yrEvents(y, p).filter((e) => !YA_QUIET.includes(e.kind)), n = (...l) => ev.filter((e) => l.includes(e.level)).length, b = yrBefore(y, p);
+  const noAbout = ev.filter((e) => e.level === "local" && !e.summary).length, box = ([k, label, keep]) => { const last = !keep && b?.data.texts?.[k];
+    return `<div class="mb-3"><div class="d-flex justify-content-between align-items-end gap-2"><label class="form-label mb-1 fw-bold" for="yr-texts.${k}">${label}</label>${last && edit ? `<button class="btn btn-link btn-sm p-0" data-action="yr-last" data-key="${k}">Copy ${b.year} wording</button>` : ""}</div>
+      <textarea class="form-control" rows="${keep ? 5 : 3}" id="yr-texts.${k}" data-yr="texts.${k}" ${edit ? "" : "readonly"}>${esc(d.texts[k] || "")}</textarea></div>`; };
+  return `<div class="card mb-3"><div class="card-body"><h2 class="h6 fw-bold">${ic("shield-check")}Names</h2><div class="row g-3">${yrIn("leader", "Local Youth Leader", d.leader, edit)}${yrIn("presiding", "Presiding Elder", d.presiding, edit)}${yrIn("district", "District", d.district, edit)}
+      <div class="col-12"><label class="form-label" for="yr-execs">5.0. Local executives (one per line)</label><textarea class="form-control" rows="5" id="yr-execs" data-yr="execs" ${edit ? "" : "readonly"}>${esc(d.execs || "")}</textarea></div></div></div></div>
+    <div class="card mb-3"><div class="card-body"><h2 class="h6 fw-bold">${ic("notebook-text")}6.0. Activities, filled in from what you logged</h2>
+      <div class="d-flex flex-wrap gap-1">${badge("primary", `${n("national", "area")} National and Area`)}${badge("primary", `${n("district")} District`)}${badge("primary", `${n("local")} Local`)}</div>
+      ${ev.length ? "" : `<p class="small text-body-secondary mt-2 mb-0">Nothing is logged for ${yrDates(y, p)} yet. You can still log past meetings: choose the date when you add them.</p>`}
+      ${noAbout ? `<p class="small text-warning-emphasis mt-2 mb-0">${plural(noAbout, "local activity has", "local activities have")} no “what was it about” sentence.</p>` : ""}</div></div>
+    <div class="card mb-3"><div class="card-body">${b ? `<p class="small text-body-secondary">Started from your ${b.year} wording. Read it through and change what is different this time.</p>` : ""}${YR_TEXTS.map(box).join("")}</div></div>`;
+}
+function yrStatsHtml(d, edit) {
+  const inp = (k, side) => `<input type="number" min="0" step="1" inputmode="numeric" class="form-control form-control-sm" data-yr="${side}.${k}" data-k="${k}" data-side="${side}" value="${esc(d[side][k] ?? "")}" aria-label="${side === "cur" ? "Current" : "Previous"}" ${edit ? "" : "readonly"}>`;
+  return `<div class="alert alert-light border small">Grey numbers are worked out for you and go on the form as they are. Type over one to change it. Boxes with nothing in them, such as active youth, stay blank on the form until you fill them in.<div id="yr-count-note"></div></div>
+    <div class="card mb-3"><div class="table-responsive"><table class="table align-middle mb-0 yr-table"><thead><tr><th>Description</th><th>Current</th><th>Previous</th><th>Variance</th></tr></thead><tbody>
+    ${YR_STATS.map(([h, rows]) => `<tr class="yr-h"><td colspan="4">${h}</td></tr>` + rows.map(([k, l, sub]) => `<tr><td class="${sub ? "ps-4" : ""}">${l}</td>${k[0] === "=" ? `<td class="fw-bold" data-out="${k}" data-side="cur"></td><td class="fw-bold" data-out="${k}" data-side="prev"></td>` : `<td>${inp(k, "cur")}</td><td>${inp(k, "prev")}</td>`}<td data-diff="${k}"></td></tr>`).join("")).join("")}</tbody></table></div></div>`;
+}
+function yrPaintStats() {
+  if (S.view !== "yreps" || S.yr.tab !== "stats") return;
+  const v = yrValues(), show = (x) => x == null ? "" : x;
+  document.querySelectorAll("[data-out]").forEach((el) => (el.textContent = show(v.val(el.dataset.out, el.dataset.side))));
+  document.querySelectorAll("[data-diff]").forEach((el) => { const x = v.diff(el.dataset.diff); el.textContent = x == null ? "" : x; });
+  document.querySelectorAll(".yr-table input").forEach((el) => (el.placeholder = show(el.dataset.side === "cur" ? v.auto[el.dataset.k] : v.before[el.dataset.k])));
+  const c = S.yr.counts[yrRange(S.yr.year, S.yr.period)[1]], note = $("#yr-count-note"), miss = c && [c.no_dob && `${plural(c.no_dob, "member has", "members have")} no date of birth`, c.no_gender && `${c.no_gender} of the youth have no gender`].filter(Boolean);
+  if (note) note.innerHTML = miss?.length ? `<div class="text-warning-emphasis mt-1">${miss.join(", and ")}, so they aren't in the membership numbers.</div>` : "";
+}
+function yrFinHtml(d, edit) {
+  const f = yrFinance(), inp = (o, r) => `<input type="number" min="0" step="0.01" inputmode="decimal" class="form-control form-control-sm" data-yr="${o}.${r.k}" value="${esc(d[o][r.k] ?? "")}" aria-label="${o === "special" ? "Special programmes" : "District's part"}, ${r.name}" ${edit ? "" : "readonly"}>`;
+  return `<div class="alert alert-light border small">Offerings and the 50% come from your records. Fill in the special programme boxes yourself, or leave them blank. They only fill the report, so record the money itself under Money records.</div>
+    <div class="card mb-3"><div class="table-responsive"><table class="table align-middle mb-0 yf-table yr-table"><thead><tr><th>Month</th><th>Offerings (A)</th><th>Special programmes (B)</th><th>50% of offerings</th><th>District's part of (B)</th></tr></thead>
+      <tbody>${f.rows.map((r) => `<tr><td>${r.name}</td><td>${num2(r.off)}</td><td>${inp("special", r)}</td><td>${num2(r.half)}</td><td>${inp("share", r)}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td>Total</td><td>${num2(f.off)}</td><td id="yr-f-special"></td><td>${num2(f.half)}</td><td id="yr-f-share"></td></tr></tfoot></table></div><div class="card-footer bg-body" id="yr-f-due"></div></div>
+    <div class="card mb-3"><div class="card-body"><div class="row g-3">${yrIn("finLeader", "Local Youth Leader (signs the report)", d.finLeader, edit)}</div></div></div>`;
+}
+function yrPaintFin() {
+  if (S.view !== "yreps" || S.yr.tab !== "fin") return;
+  const f = yrFinance(); $("#yr-f-special").textContent = f.special ? num2(f.special) : ""; $("#yr-f-share").textContent = f.share ? num2(f.share) : "";
+  $("#yr-f-due").innerHTML = `To the District for ${yrDates(S.yr.year, S.yr.period)}: <b>${money(f.due)}</b> · paid <b>${money(f.paid)}</b> · left to pay <b>${money(Math.max(0, pes(f.due) - pes(f.paid)) / 100)}</b>`;
+}
+document.addEventListener("input", (e) => {
+  const path = e.target.dataset?.yr; if (!path || e.target.readOnly) return;
+  const d = yrDraft(), [a, b] = path.split("."); if (b) (d[a] ||= {})[b] = e.target.value; else d[a] = e.target.value;
+  d[["special", "share", "finLeader"].includes(a) ? "dirtyFin" : "dirtyMain"] = true; yrTouch(d); yrPaintStats(); yrPaintFin();
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "yr-year") { S.yr.year = Number(e.target.value); render(); }
+  if (e.target.id === "yr-period") { S.yr.period = e.target.value; render(); }
+});
+const yrClean = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== "" && v != null).map(([k, v]) => [k, Number(v)]));
+async function yrSave(btn) {
+  if (isOffline()) return toast("Saving the report needs an internet connection. What you typed is kept on this device.");
+  const { year, period } = S.yr, d = yrDraft(), v = yrValues(); if (btn) btn.disabled = true;
+  try {
+    const bad = Object.values({ ...yrClean(d.cur), ...yrClean(d.prev) }).some((n) => !Number.isInteger(n) || n < 0) || Object.values({ ...yrClean(d.special), ...yrClean(d.share) }).some((n) => !(n >= 0));
+    if (bad) throw new Error("Some boxes have a number that isn't right. People must be whole numbers, and nothing can be below 0.");
+    const put = async (part, per, data) => { const { data: r, error } = await sb.from("youth_reports").upsert({ year, period: per, part, data }, { onConflict: "year,period,part" }).select(); if (error) throw error;
+      S.yreps = S.yreps.filter((x) => !(x.year === year && x.period === per && x.part === part)); S.yreps.push(r?.[0] || { year, period: per, part, data }); };
+    if (can("youthact") && (d.dirtyMain || S.yr.tab !== "fin")) await put("main", period, { texts: d.texts, execs: d.execs, leader: d.leader, presiding: d.presiding, district: d.district, cur: yrClean(d.cur), prev: yrClean(d.prev),
+      snap: Object.fromEntries(Object.keys(v.auto).map((k) => [k, v.val(k, "cur")]).filter(([, x]) => x != null)) });
+    if (can("youth") && !S.youthUpgrade && (d.dirtyFin || S.yr.tab === "fin")) await put("finance", "FY", { special: yrClean(d.special), share: yrClean(d.share), leader: d.finLeader });
+    delete S.yr.draft[`${year}-${period}`]; store.del("cam-yr-draft"); saveSnapshot(); if ($("#yr-dirty")) $("#yr-dirty").hidden = true; toast(`${yrName(year, period)} report saved`);
+  } catch (err) { toast(friendlyError(err)); } finally { if (btn) btn.disabled = false; }
+}
+/* ----- The Word files ----- */
+async function yrDownload(btn) {
+  const html = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Making Word file`;
+  try {
+    await loadScript(LIBS.docx);
+    const kind = S.yr.tab, doc = kind === "full" ? await yrDocFull() : kind === "stats" ? yrDocStats() : yrDocFin();
+    const blob = await window.docx.Packer.toBlob(doc), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = `${S.yr.year} ${S.yr.period === "FY" ? "full year" : S.yr.period === "H1" ? "half year Jan-Jun" : "half year Jul-Dec"} youth ${{ full: "report", stats: "statistics", fin: "financial report" }[kind]}.docx`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    const blank = kind === "full" ? YR_TEXTS.filter(([k]) => !(yrDraft().texts[k] || "").trim()).map(([, l]) => l.replace(/^[\d.]+ /, "")) : [];
+    toast(blank.length ? `Downloaded. Still blank: ${blank.join(", ")}.` : "Word file downloaded");
+  } catch (err) { toast(friendlyError(err)); } finally { btn.disabled = false; btn.innerHTML = html; }
+}
+const YR_PAGE = { size: { width: 12240, height: 15840 } };
+async function yrDocFull() {
+  const D = window.docx, { year: y, period: p } = S.yr, d = yrDraft(), C = D.AlignmentType.CENTER, ev = yrEvents(y, p).filter((e) => !YA_QUIET.includes(e.kind));
+  const P = (text, o = {}) => new D.Paragraph({ spacing: { after: 160, line: 360 }, ...o, children: String(text).split("\n").map((t, i) => new D.TextRun({ text: t, break: i ? 1 : 0, bold: o.bold, size: o.size || 24, italics: o.italics })) });
+  const H = (t) => P(t, { bold: true, keepNext: true, spacing: { before: 200, after: 120, line: 360 } });
+  const body = (t) => (t || "").trim() ? t.trim().split(/\n+/).map((x) => P(x, { italics: /^[“"].*\([^)]*\d+:\d+[^)]*\)$/.test(x.trim()) })) : [P("………………………………………………………………………………")];
+  const bul = (lines) => new D.Paragraph({ bullet: { level: 0 }, spacing: { after: 100, line: 340 }, children: lines.map((t, i) => new D.TextRun({ text: t, break: i ? 1 : 0, size: 24 })) });
+  const name = (e) => `${e.title}${e.place && !e.title.toLowerCase().includes(e.place.toLowerCase()) ? ` at ${e.place}` : ""} – ${yaDates(e)}`;
+  const list = (l, f) => l.length ? l.map(f) : [P("None recorded.")];
+  let logo = []; try { const r = await fetch("youth-logo.png"); if (r.ok) logo = [new D.Paragraph({ alignment: C, spacing: { before: 200, after: 900 }, children: [new D.ImageRun({ data: await r.arrayBuffer(), transformation: { width: 130, height: 130 } })] })]; } catch {}
+  const up = (t) => String(t || "").toUpperCase(), assembly = CFG.BRANCH_NAME, mid = { bold: true, size: 28, alignment: C };
+  const none = { style: D.BorderStyle.NONE, size: 0, color: "FFFFFF" }, nb = { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none };
+  const sign = (n, role) => new D.TableCell({ borders: nb, width: { size: 4680, type: D.WidthType.DXA }, children: [P("…………………………….", { spacing: { before: 700, after: 60 } }), P(n || "", { spacing: { after: 60 } }), P(`(${role})`)] });
+  return new D.Document({ creator: "Church Manager", title: `${y} youth report`, styles: { default: { document: { run: { font: "Calibri", size: 24 } } } }, sections: [
+    { properties: { page: YR_PAGE }, children: [P("THE CHURCH OF PENTECOST", { ...mid, spacing: { before: 400, after: 200 } }), P(`${up(d.district)} DISTRICT`, mid), P(`${up(assembly)} ASSEMBLY YOUTH MINISTRY`, mid), ...logo,
+      P(p === "FY" ? `${y} FULL YEAR REPORT` : `${y} HALF YEAR REPORT`, { ...mid, size: 32 }), ...(p === "FY" ? [] : [P(up(yrDates(y, p)), mid)])] },
+    { properties: { page: YR_PAGE, type: D.SectionType.NEXT_PAGE }, footers: { default: new D.Footer({ children: [new D.Paragraph({ alignment: C, children: [new D.TextRun({ children: [D.PageNumber.CURRENT] })] })] }) }, children: [
+      H("1.0. PREAMBLE"), ...body(d.texts.preamble), H("2.0. ACKNOWLEDGEMENT"), ...body(d.texts.ack), H("3.0. INTRODUCTION AND GENERAL ASSESSMENT"), ...body(d.texts.intro), H("4.0. REVIEWS AND APPOINTMENTS"), ...body(d.texts.reviews),
+      H("5.0. LOCAL EXECUTIVES"), ...body(d.execs), H("6.0. ACTIVITIES"), H("6.1. National and Area Activities"), ...list(ev.filter((e) => ["national", "area"].includes(e.level)), (e) => bul([name(e)])),
+      H("6.2. District Activities"), ...list(ev.filter((e) => e.level === "district"), (e) => bul([name(e)])),
+      H("6.3. Local Activities"), ...list(ev.filter((e) => e.level === "local"), (e) => bul([`${yrLong(e.event_date)} – ${e.title}${e.summary && !/[?!.:]$/.test(e.title.trim()) ? ":" : ""}`, ...(e.summary ? [e.summary] : [])])),
+      H("7.0. VISITATION"), ...body(d.texts.visitation), H("8.0. CHALLENGES"), ...body(d.texts.challenges), H("9.0. PROJECTIONS"), ...body(d.texts.projections), H("10.0. CONCLUSION"), ...body(d.texts.conclusion), P("Sincerely,", { spacing: { before: 200 } }),
+      new D.Table({ borders: nb, width: { size: 9360, type: D.WidthType.DXA }, columnWidths: [4680, 4680], rows: [new D.TableRow({ cantSplit: true, children: [sign(d.leader, "Local Leader"), sign(d.presiding, "Presiding Elder")] })] })] }] });
+}
+function yrDocStats() {
+  const D = window.docx, { year: y, period: p } = S.yr, d = yrDraft(), v = yrValues(), C = D.AlignmentType.CENTER, font = "Arial";
+  const none = { style: D.BorderStyle.NONE, size: 0, color: "FFFFFF" }, line = { style: D.BorderStyle.SINGLE, size: 6, color: "000000" }, nb = { top: none, bottom: none, left: none, right: none };
+  const run = (text, o = {}) => new D.TextRun({ text: String(text), font, size: 21, ...o }), para = (kids, o = {}) => new D.Paragraph({ spacing: { before: 30, after: 10 }, ...o, children: kids });
+  const W = [5760, 1200, 1200, 1200], G = 140;
+  const cell = (kids, i, o = {}) => new D.TableCell({ borders: { ...nb, ...(o.line ? { bottom: line } : {}) }, width: { size: W[i], type: D.WidthType.DXA }, verticalAlign: D.VerticalAlign.BOTTOM, margins: { left: i ? 60 : 0, right: i ? 60 : 100 }, columnSpan: o.span, children: [para(kids, o.p)] });
+  const show = (x) => x == null ? "" : String(x);
+  const rows = [new D.TableRow({ tableHeader: true, children: ["DESCRIPTION", "CURRENT", "PREVIOUS", "VARIANCE"].map((t, i) => cell([run(t, { bold: true, underline: {}, size: i ? 18 : 21 })], i, { p: i ? { alignment: C } : {} })) })];
+  YR_STATS.forEach(([h, list]) => {
+    rows.push(new D.TableRow({ cantSplit: true, children: [cell([run(h, { bold: true })], 0, { span: 4, p: { keepNext: true, spacing: { before: G, after: 20 } } })] }));
+    list.forEach(([k, l, sub], i) => rows.push(new D.TableRow({ cantSplit: true, children: [cell([run(l)], 0, { p: { indent: { left: sub ? 1000 : 460 }, keepNext: i < list.length - 1 } }),
+      ...[v.val(k, "cur"), v.val(k, "prev"), v.diff(k)].map((x, j) => cell([run(show(x))], j + 1, { line: 1, p: { alignment: C } }))] })));
+  });
+  const sign = (who, n) => [para([run(`${who}:  `, { bold: true, italics: true }), run("NAME: "), run((n || "").toUpperCase(), { underline: {} })], { spacing: { before: 280, after: 120 }, keepNext: true }),
+    para([run("SIGNATURE: …………………………………………     DATE: …………………………………")], { spacing: { after: 120 } })];
+  const note = (t) => new D.Paragraph({ bullet: { level: 0 }, spacing: { after: 40 }, children: [run(t, { size: 16 })] });
+  return new D.Document({ creator: "Church Manager", title: `${y} youth statistics`, sections: [{ properties: { page: { ...YR_PAGE, margin: { top: 620, bottom: 620, left: 1440, right: 1180 } } },
+    footers: { default: new D.Footer({ children: [new D.Paragraph({ alignment: C, children: [new D.TextRun({ children: [D.PageNumber.CURRENT], font, size: 18 })] })] }) }, children: [
+      para([run("THE CHURCH OF PENTECOST – YOUTH MINISTRY", { bold: true, size: 26 })], { alignment: C }), para([run("LOCAL STATISTICAL REPORT FORM", { bold: true, size: 26 })], { alignment: C, spacing: { after: 160 } }),
+      para([run("ASSEMBLY: ", { bold: true }), run(CFG.BRANCH_NAME.toUpperCase()), run("   DISTRICT: ", { bold: true }), run((d.district || "").toUpperCase()), run("   PERIOD: ", { bold: true }), run(`${p === "H2" ? "JUL" : "JAN"} TO ${p === "H1" ? "JUN" : "DEC"} ${String(y).slice(2)}`)], { spacing: { after: 160 } }),
+      new D.Table({ width: { size: W.reduce((a, b) => a + b), type: D.WidthType.DXA }, columnWidths: W, rows }),
+      ...sign("PREPARED BY LOCAL LEADER", d.leader), ...sign("CERTIFIED BY PRESIDING ELDER", d.presiding),
+      para([run("NOTE:", { bold: true, size: 16 })], { spacing: { before: 200 } }), note("Total Youth Membership is the total number of members 13 – 35 years, taken from the Local Assembly’s register."),
+      note("Active Youth Membership is the total number of youth attending Youth Classes at least once in three months."), note("Respondent: an identifiable person who gave feedback on how the media programme has been a blessing to them. They may include souls that were won, people counselled, etc.")] }] });
+}
+function yrDocFin() {
+  const D = window.docx, { year: y, period: p } = S.yr, d = yrDraft(), f = yrFinance(), C = D.AlignmentType.CENTER, up = (t) => String(t || "").toUpperCase();
+  const P = (t, o = {}) => new D.Paragraph({ spacing: { after: 160 }, ...o, children: [new D.TextRun({ text: t, size: 24, bold: o.bold })] }), W = [2340, 2340, 2340, 2340], hasShare = f.share > 0;
+  const cols = ["MONTHLY MEETINGS", "100% OFFERINGS FROM MONTHLY MEETINGS (A)", "PROCEEDS FROM SPECIAL PROGRAMMES (B)", "50% PROCEEDS FROM MONTHLY OFFERINGS", ...(hasShare ? ["DISTRICT'S PART OF SPECIAL PROGRAMMES"] : [])], w = hasShare ? [1900, 1865, 1865, 1865, 1865] : W;
+  const row = (c, o = {}) => new D.TableRow({ cantSplit: true, tableHeader: o.head, children: c.map((t, i) => new D.TableCell({ width: { size: w[i], type: D.WidthType.DXA }, margins: { top: 50, bottom: 50, left: 80, right: 80 }, children: [P(t, { alignment: C, spacing: { after: 0 }, bold: o.bold })] })) });
+  const n = (x) => x ? num2(x) : "", line = (r, name) => [name, num2(r.off), n(r.special), num2(r.half), ...(hasShare ? [n(r.share)] : [])];
+  return new D.Document({ creator: "Church Manager", title: `${y} youth financial report`, styles: { default: { document: { run: { font: "Calibri", size: 24 } } } }, sections: [{ properties: { page: YR_PAGE }, children: [
+    P("THE CHURCH OF PENTECOST - YOUTH MINISTRY", { alignment: C, bold: true }), P(`${up(CFG.BRANCH_NAME)} ASSEMBLY`, { alignment: C, bold: true }), P("FINANCIAL REPORT", { alignment: C, bold: true }),
+    P(`LOCAL: ${up(CFG.BRANCH_NAME)}     REPORTING PERIOD: ${up(yrDates(y, p))}`, { alignment: C }), P("SECTION 1: PROCEEDS FROM THE LOCAL", { alignment: C, spacing: { after: 240 } }),
+    new D.Table({ width: { size: w.reduce((a, b) => a + b), type: D.WidthType.DXA }, columnWidths: w, rows: [row(cols, { head: true, bold: true }), ...f.rows.map((r) => row(line(r, up(r.name)))), row(line(f, "TOTAL"), { bold: true })] }),
+    P("Sign", { spacing: { before: 400, after: 200 } }), P("….……………………………..", { spacing: { before: 300 } }), P(`LOCAL YOUTH LEADER: ${d.finLeader || ""}`, { spacing: { after: 400 } }),
+    P(`NB: Money to be paid to District from ${yrDates(y, p)} is GHS ${num2(f.due)}`.replace("GHS", CFG.CURRENCY)), ...(f.paid > 0 ? [P(`Paid so far: ${CFG.CURRENCY} ${num2(f.paid)}. Balance: ${CFG.CURRENCY} ${num2(Math.max(0, pes(f.due) - pes(f.paid)) / 100)}`)] : [])] }] });
+}
 
 /* ----- Data checks: details that look wrong or are missing. A flag stays until the record is corrected. ----- */
 const DQ_KINDS = {
@@ -8547,6 +9029,8 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "ai-input") { S.ai.draft = e.target.value; e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 180) + "px"; }
   if (e.target.id === "lg-q" || e.target.id === "rlg-q") { S.lg.q = e.target.value; ledgerRerender(); }
   if (e.target.id === "yf-q" || e.target.id === "ryf-q") { S.yf.q = e.target.value; yfRerender(); }
+  if (e.target.id === "ya-q") { S.ya.q = e.target.value; renderYouthActs(); }
+  if (e.target.closest?.('form[data-form="youthact"]')) syncYouthAct();
   if (e.target.closest?.('form[data-form="ledger"]')) syncLedgerForm();
   if (e.target.id === "gp-q" || e.target.id === "gp-scope") groupPickerFilter();
   if (e.target.name === "gp") groupPickerCount();
@@ -8595,6 +9079,8 @@ document.addEventListener("change", (e) => {
   if (e.target.id === "ai-photo") aiPickPhoto(e.target);
   const lmap = { "lg-type": "type", "lg-year": "year", "lg-month": "month", "rlg-type": "type", "rlg-year": "year", "rlg-month": "month" };
   if (lmap[e.target.id]) { S.lg[lmap[e.target.id]] = e.target.value; ledgerRerender(); }
+  const ak = /^ya-(kind|year|month)$/.exec(e.target.id || ""); if (ak) { S.ya[ak[1]] = e.target.value; renderYouthActs(); }
+  if (e.target.closest?.('form[data-form="youthact"]')) syncYouthAct();
   const yk = /^r?yf-(kind|year|month)$/.exec(e.target.id || ""); if (yk) { S.yf[yk[1]] = e.target.value; yfRerender(); }
   if (e.target.id === "yf-year-pick" || e.target.id === "ryf-year-pick") { S.yfYear = e.target.value; render(); }
   if (e.target.id === "yf-kind-new") { const f = e.target.form.elements, was = e.target.form.dataset.kind; yfForm(null, { kind: e.target.value, amount: f.amount.value || undefined, note: f.note.value, ...(was === "offering" || e.target.value === "offering" ? {} : { entry_date: f.entry_date.value }) }); if ($("#yf-kind-new")) $("#yf-kind-new").value = $('form[data-form="youth"]').dataset.kind; }

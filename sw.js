@@ -2,8 +2,8 @@
    The app's own files: network first (so updates arrive), saved copy when offline.
    Libraries and fonts: saved copy first. Item photos: saved after first view.
    Database requests are never cached here; the app keeps its own saved copy of the data. */
-const VERSION = "cam-v46";
-const APP_FILES = ["./", "./index.html", "./config.js", "./logo.png", "./apple-touch-icon.png",
+const VERSION = "cam-v47";
+const APP_FILES = ["./", "./index.html", "./config.js", "./logo.png", "./youth-logo.png", "./apple-touch-icon.png",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "./manifest.webmanifest"];
 const LIBS = [
   "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css",
@@ -14,6 +14,7 @@ const LIBS = [
   "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js",
   "https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js",
   "https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.7/dist/jspdf.plugin.autotable.min.js",
+  "https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js",
   "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
 ];
 const LIB_HOSTS = ["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
