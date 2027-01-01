@@ -2,9 +2,10 @@
    The app's own files: network first (so updates arrive), saved copy when offline.
    Libraries and fonts: saved copy first. Item photos: saved after first view.
    Database requests are never cached here; the app keeps its own saved copy of the data. */
-const VERSION = "cam-v51";
+const VERSION = "cam-v52";
 const APP_FILES = ["./", "./index.html", "./config.js", "./logo.png", "./youth-logo.png", "./apple-touch-icon.png",
-  "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "./manifest.webmanifest"];
+  "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "./manifest.webmanifest",
+  "./forms/childrens-registration-form.pdf", "./forms/adult-registration-form.pdf"];
 const LIBS = [
   "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css",
   "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js",

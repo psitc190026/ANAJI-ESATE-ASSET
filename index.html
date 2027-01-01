@@ -1539,7 +1539,7 @@ async function syncOutbox() {
   }
 }
 /* The Refresh button: send changes saved on this phone, fetch everything again, and pick up a new version of the app. */
-const APP_VERSION = "cam-v51";   // keep in step with VERSION in sw.js
+const APP_VERSION = "cam-v52";   // keep in step with VERSION in sw.js
 let refreshing = false;
 /* Is a newer version of the app on the website? Returns its version, or "" if this one is current. */
 async function liveVersion() {
@@ -4366,6 +4366,61 @@ function filteredPeople(f = S.pf) {
 }
 const peopleUpgradeNote = () => `<div class="alert alert-warning d-flex gap-2">${ic("triangle-alert")}<div>The member register isn't set up in the database yet.
   ${isAdmin() ? "Run <b>upgrade-members.sql</b> in Supabase (SQL Editor → New query → Run), then refresh this page." : "Ask an admin to run the member register upgrade."}</div></div>`;
+/* Blank registration forms to print or send to people outside the app. They hold no one's details. */
+const REG_FORMS = {
+  child: { title: "Children's form", hint: "A parent or guardian fills in one for each child", file: "forms/childrens-registration-form.pdf", name: "Childrens registration form.pdf" },
+  adult: { title: "Adult form", hint: "For anyone 18 and above", file: "forms/adult-registration-form.pdf", name: "Adult registration form.pdf" }
+};
+function regFormText(k) {
+  const L = (...x) => x.map((t) => t + ":").join("\n"), ask = "I agree that the church may keep these details in its membership register and use them for church work only. (Yes/No):";
+  return k === "child" ? `*CHILDREN'S REGISTRATION*
+The Church of Pentecost, ${CFG.BRANCH_NAME}
+
+Please copy this, fill it in and send it back to me privately. Send one for each child. Leave blank anything you don't know.
+
+*CHILD*
+${L("First name", "Middle name", "Last name", "Boy or girl", "Date of birth (day/month/year)", "Place of birth", "Hometown", "School, and where it is", "Level of education", "Bible study group or home cell")}
+
+*DEDICATION AND BAPTISM*
+${L("Dedicated? (Yes/No)", "Date of dedication", "Minister who dedicated the child", "Church where it was done", "Baptised in water? (Yes/No, and date)", "Baptised in the Holy Ghost? (Yes/No, and date)")}
+
+*PARENT OR GUARDIAN*
+${L("Full name", "Relationship to the child", "Phone number", "Area or town", "Street name or landmark", "GPS address")}
+
+*PERMISSION*
+${ask}
+May we keep a photo of the child? (Yes/No):` : `*MEMBER REGISTRATION*
+The Church of Pentecost, ${CFG.BRANCH_NAME}
+
+Please copy this, fill it in and send it back to me privately. Leave blank anything you don't know.
+
+*PERSONAL DETAILS*
+${L("Title (Mr., Mrs., Elder, Ing.)", "First name", "Middle name", "Last name", "Male or female", "Date of birth (day/month/year)", "Place of birth", "Hometown", "Marital status", "Phone number", "Email address", "Area or town", "Street name or landmark", "GPS address", "Postal address", "Occupation", "School or workplace, and where", "Course (higher institution)", "Level of education")}
+
+*CHURCH LIFE*
+${L("Member type (Member, New convert, Officer...)", "Ministry", "Bible study group or home cell", "Date you joined this church", "Date of conversion", "Baptised in water? (Yes/No, and date)", "Town where you were baptised", "Minister who baptised you", "Minister's district or church", "Baptised in the Holy Ghost? (Yes/No, and date)", "Communicant? (Yes/No)")}
+
+*PERMISSION*
+${ask}
+May we keep your photo? (Yes/No):`;
+}
+const regFiles = {};   // fetched when the window opens, because phones only allow sharing straight after a tap
+function regFormsDialog() {
+  const canShare = (() => { try { return !!navigator.canShare?.({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] }); } catch { return false; } })();
+  openModal(`${ic("file-text")}Registration forms`, `<p class="text-body-secondary">Blank forms for people to fill in outside the app. When one comes back, tap <b>Add member</b> and copy the answers in.</p>
+    ${Object.entries(REG_FORMS).map(([k, x]) => `<div class="card mb-3"><div class="card-body"><div class="fw-bold">${x.title}</div><div class="small text-body-secondary mb-3">${x.hint}</div>
+      <div class="d-grid gap-2"><a class="btn btn-primary" href="${x.file}" download="${x.name}">${ic("file-down")}Download PDF</a>
+        ${canShare ? `<button type="button" class="btn btn-outline-primary" data-action="reg-share" data-k="${k}">${ic("message-circle")}Share PDF on WhatsApp</button>` : ""}
+        <a class="btn btn-outline-primary" href="https://wa.me/?text=${encodeURIComponent(regFormText(k))}" target="_blank" rel="noopener">${ic("message-square")}Send as a WhatsApp message</a>
+        <button type="button" class="btn btn-outline-secondary" data-action="reg-copy" data-k="${k}">${ic("clipboard-check")}Copy the message</button></div></div></div>`).join("")}
+    <p class="small text-body-secondary mb-0">The message is for people without a printer: they copy it, type their answers and send it back. Ask them to reply to you privately, not in a group.</p>`);
+  if (canShare) Object.entries(REG_FORMS).forEach(([k, x]) => { if (!regFiles[k]) fetch(x.file).then((q) => (q.ok ? q.blob() : null)).then((b) => { if (b) regFiles[k] = new File([b], x.name, { type: "application/pdf" }); }).catch(() => {}); });
+}
+async function regShare(k) {
+  const file = regFiles[k]; if (!file) return toast("The form is still loading. Try again in a moment, or use Download PDF.");
+  try { await navigator.share({ files: [file], title: REG_FORMS[k].title }); }
+  catch (err) { if (err?.name !== "AbortError") toast("This phone couldn't share the file. Use Download PDF, then attach it in WhatsApp."); }
+}
 function viewMembers() {
   if (S.peopleUpgrade) return pageHead("Members", "") + peopleUpgradeNote();
   const all = S.people.filter((p) => p.stage === "member"), act = all.filter((p) => p.status === "Active");
@@ -4377,7 +4432,8 @@ function viewMembers() {
     <span class="badge rounded-pill ${f.tab === id ? "bg-white text-dark" : "text-bg-primary"}">${n}</span></button></li>`;
   return pageHead("Members", can("members") ? `${plural(act.length, "active member")} · ${plural(adults, "adult")} · ${kids} ${kids === 1 ? "child" : "children"}`
       : `The ${plural(all.length, "member")} you registered`,
-      `<button class="btn btn-outline-primary needs-members-edit" data-action="import-people">${ic("file-up")}Import from Excel</button>
+      `<button class="btn btn-outline-primary" data-action="reg-forms">${ic("file-text")}Registration forms</button>
+       <button class="btn btn-outline-primary needs-members-edit" data-action="import-people">${ic("file-up")}Import from Excel</button>
        <button class="btn btn-primary needs-add-member" data-action="add-member">${ic("user-plus")}Add member</button>`) + `
     ${reviewAlerts()}${teenAlert()}${dqAlert("members")}
     <ul class="nav nav-pills mb-3 gap-1">${tab("all", "All", act.length)}${tab("adults", "Adults", adults)}${tab("children", "Children", kids)}</ul>
@@ -4906,6 +4962,9 @@ async function peopleAction(action, el, id) {
     case "msg-new": msgPickDialog(); return true;
     case "msg-pick": msgPicker(); return true;
     case "p-idcard": { const p = personById(Number(el.dataset.id)); if (p) { closeModal(); setTimeout(() => idCardDialog([p]), 350); } return true; }
+    case "reg-forms": regFormsDialog(); return true;
+    case "reg-share": regShare(el.dataset.k); return true;
+    case "reg-copy": copyText(regFormText(el.dataset.k)).then((ok) => toast(ok ? "Copied. Paste it in WhatsApp." : "Couldn't copy. Use Send as a WhatsApp message instead.")); return true;
     case "p-idcards": { const list = filteredPeople(); if (list.length > 300) return toast("That's a lot of cards. Filter the list to 300 people or fewer first."), true; idCardDialog(list); return true; }
     case "p-msg-one": { const p = personById(Number(el.dataset.id)); if (p) { closeModal(); setTimeout(() => openComposer([p], pName(p, true)), 350); } return true; }
     case "msg-group": { const g = msgGroups().find((x) => x[0] === el.dataset.group); if (g) openComposer(g[2], g[1], g[3] || {}); return true; }
